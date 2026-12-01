@@ -1,0 +1,1099 @@
+{
+ "started": "2026-11-27 19:05:50",
+ "recordings": {
+  "e11": {
+   "chain_wait": {
+    "status": "ok",
+    "until": "19:05:50"
+   },
+   "bundle": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 4,
+    "log": "D:\\githubdesk\\medaka-3d\\analyses\\20261127_appearance_60s\\run_e11_bundle.log"
+   },
+   "extract": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 1718,
+    "log": "D:\\githubdesk\\medaka-3d\\analyses\\20261127_appearance_60s\\run_e11_extract.log"
+   },
+   "prepare": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 506,
+    "log": "D:\\githubdesk\\medaka-3d\\analyses\\20261127_appearance_60s\\run_e11_prepare.log"
+   },
+   "train": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 759,
+    "log": "D:\\githubdesk\\medaka-3d\\analyses\\20261127_appearance_60s\\run_e11_train.log"
+   },
+   "evaluate": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 86,
+    "log": "D:\\githubdesk\\medaka-3d\\analyses\\20261127_appearance_60s\\run_e11_evaluate.log"
+   },
+   "export_S": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 10,
+    "log": "D:\\githubdesk\\medaka-3d\\analyses\\20261127_appearance_60s\\run_e11_export_S.log"
+   },
+   "export_G": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 6,
+    "log": "D:\\githubdesk\\medaka-3d\\analyses\\20261127_appearance_60s\\run_e11_export_G.log"
+   }
+  },
+  "e12": {
+   "chain_wait": {
+    "status": "ok",
+    "until": "19:42:58"
+   },
+   "bundle": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 5,
+    "log": "D:\\githubdesk\\medaka-3d\\analyses\\20261127_appearance_60s\\run_e12_bundle.log"
+   },
+   "extract": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 1944,
+    "log": "D:\\githubdesk\\medaka-3d\\analyses\\20261127_appearance_60s\\run_e12_extract.log"
+   },
+   "prepare": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 398,
+    "log": "D:\\githubdesk\\medaka-3d\\analyses\\20261127_appearance_60s\\run_e12_prepare.log"
+   },
+   "train": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 605,
+    "log": "D:\\githubdesk\\medaka-3d\\analyses\\20261127_appearance_60s\\run_e12_train.log"
+   },
+   "evaluate": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 111,
+    "log": "D:\\githubdesk\\medaka-3d\\analyses\\20261127_appearance_60s\\run_e12_evaluate.log"
+   },
+   "export_S": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 1,
+    "log": "D:\\githubdesk\\medaka-3d\\analyses\\20261127_appearance_60s\\run_e12_export_S.log"
+   },
+   "export_G": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 1,
+    "log": "D:\\githubdesk\\medaka-3d\\analyses\\20261127_appearance_60s\\run_e12_export_G.log"
+   }
+  },
+  "e13": {
+   "chain_wait": {
+    "status": "ok",
+    "until": "20:22:04"
+   },
+   "bundle": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 4,
+    "log": "D:\\githubdesk\\medaka-3d\\analyses\\20261127_appearance_60s\\run_e13_bundle.log"
+   },
+   "extract": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 1711,
+    "log": "D:\\githubdesk\\medaka-3d\\analyses\\20261127_appearance_60s\\run_e13_extract.log"
+   },
+   "prepare": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 444,
+    "log": "D:\\githubdesk\\medaka-3d\\analyses\\20261127_appearance_60s\\run_e13_prepare.log"
+   },
+   "train": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 642,
+    "log": "D:\\githubdesk\\medaka-3d\\analyses\\20261127_appearance_60s\\run_e13_train.log"
+   },
+   "evaluate": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 81,
+    "log": "D:\\githubdesk\\medaka-3d\\analyses\\20261127_appearance_60s\\run_e13_evaluate.log"
+   },
+   "export_S": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 3,
+    "log": "D:\\githubdesk\\medaka-3d\\analyses\\20261127_appearance_60s\\run_e13_export_S.log"
+   },
+   "export_G": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 2,
+    "log": "D:\\githubdesk\\medaka-3d\\analyses\\20261127_appearance_60s\\run_e13_export_G.log"
+   }
+  },
+  "g11": {
+   "chain_wait": {
+    "status": "ok",
+    "until": "20:58:04"
+   },
+   "bundle": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 5,
+    "log": "D:\\githubdesk\\medaka-3d\\analyses\\20261127_appearance_60s\\run_g11_bundle.log"
+   },
+   "extract": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 1745,
+    "log": "D:\\githubdesk\\medaka-3d\\analyses\\20261127_appearance_60s\\run_g11_extract.log"
+   },
+   "prepare": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 499,
+    "log": "D:\\githubdesk\\medaka-3d\\analyses\\20261127_appearance_60s\\run_g11_prepare.log"
+   },
+   "train": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 425,
+    "log": "D:\\githubdesk\\medaka-3d\\analyses\\20261127_appearance_60s\\run_g11_train.log"
+   },
+   "evaluate": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 86,
+    "log": "D:\\githubdesk\\medaka-3d\\analyses\\20261127_appearance_60s\\run_g11_evaluate.log"
+   },
+   "export_S": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 2,
+    "log": "D:\\githubdesk\\medaka-3d\\analyses\\20261127_appearance_60s\\run_g11_export_S.log"
+   },
+   "export_G": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 2,
+    "log": "D:\\githubdesk\\medaka-3d\\analyses\\20261127_appearance_60s\\run_g11_export_G.log"
+   }
+  },
+  "g_e11": {
+   "bundle": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 138,
+    "log": "D:\\githubdesk\\medaka-3d\\analyses\\20261127_appearance_60s\\run_g_e11_bundle.log"
+   },
+   "prepare": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 3,
+    "log": "D:\\githubdesk\\medaka-3d\\analyses\\20261127_appearance_60s\\run_g_e11_prepare.log"
+   },
+   "evaluate": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 59,
+    "log": "D:\\githubdesk\\medaka-3d\\analyses\\20261127_appearance_60s\\run_g_e11_evaluate.log"
+   },
+   "export_S": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 1,
+    "log": "D:\\githubdesk\\medaka-3d\\analyses\\20261127_appearance_60s\\run_g_e11_export_S.log"
+   },
+   "export_G": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 1,
+    "log": "D:\\githubdesk\\medaka-3d\\analyses\\20261127_appearance_60s\\run_g_e11_export_G.log"
+   }
+  },
+  "g_e12": {
+   "bundle": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 234,
+    "log": "D:\\githubdesk\\medaka-3d\\analyses\\20261127_appearance_60s\\run_g_e12_bundle.log"
+   },
+   "prepare": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 1,
+    "log": "D:\\githubdesk\\medaka-3d\\analyses\\20261127_appearance_60s\\run_g_e12_prepare.log"
+   },
+   "evaluate": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 83,
+    "log": "D:\\githubdesk\\medaka-3d\\analyses\\20261127_appearance_60s\\run_g_e12_evaluate.log"
+   },
+   "export_S": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 1,
+    "log": "D:\\githubdesk\\medaka-3d\\analyses\\20261127_appearance_60s\\run_g_e12_export_S.log"
+   },
+   "export_G": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 2,
+    "log": "D:\\githubdesk\\medaka-3d\\analyses\\20261127_appearance_60s\\run_g_e12_export_G.log"
+   }
+  },
+  "g_e13": {
+   "bundle": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 45,
+    "log": "D:\\githubdesk\\medaka-3d\\analyses\\20261127_appearance_60s\\run_g_e13_bundle.log"
+   },
+   "prepare": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 3,
+    "log": "D:\\githubdesk\\medaka-3d\\analyses\\20261127_appearance_60s\\run_g_e13_prepare.log"
+   },
+   "evaluate": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 82,
+    "log": "D:\\githubdesk\\medaka-3d\\analyses\\20261127_appearance_60s\\run_g_e13_evaluate.log"
+   },
+   "export_S": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 2,
+    "log": "D:\\githubdesk\\medaka-3d\\analyses\\20261127_appearance_60s\\run_g_e13_export_S.log"
+   },
+   "export_G": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 2,
+    "log": "D:\\githubdesk\\medaka-3d\\analyses\\20261127_appearance_60s\\run_g_e13_export_G.log"
+   }
+  },
+  "E_1": {
+   "train_group": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 1087,
+    "log": "D:\\githubdesk\\medaka-3d\\analyses\\20261127_appearance_60s\\run_E_1_train_group.log"
+   }
+  },
+  "g12": {
+   "chain_wait": {
+    "status": "ok",
+    "until": "21:35:33"
+   },
+   "bundle": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 4,
+    "log": "D:\\githubdesk\\medaka-3d\\analyses\\20261127_appearance_60s\\run_g12_bundle.log"
+   },
+   "extract": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 1662,
+    "log": "D:\\githubdesk\\medaka-3d\\analyses\\20261127_appearance_60s\\run_g12_extract.log"
+   },
+   "prepare": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 471,
+    "log": "D:\\githubdesk\\medaka-3d\\analyses\\20261127_appearance_60s\\run_g12_prepare.log"
+   },
+   "train": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 582,
+    "log": "D:\\githubdesk\\medaka-3d\\analyses\\20261127_appearance_60s\\run_g12_train.log"
+   },
+   "evaluate": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 82,
+    "log": "D:\\githubdesk\\medaka-3d\\analyses\\20261127_appearance_60s\\run_g12_evaluate.log"
+   },
+   "export_S": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 2,
+    "log": "D:\\githubdesk\\medaka-3d\\analyses\\20261127_appearance_60s\\run_g12_export_S.log"
+   },
+   "export_G": {
+    "status": "absent",
+    "note": "candidate not produced by evaluate"
+   }
+  },
+  "g13": {
+   "chain_wait": {
+    "status": "ok",
+    "until": "22:11:11"
+   },
+   "bundle": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 4,
+    "log": "D:\\githubdesk\\medaka-3d\\analyses\\20261127_appearance_60s\\run_g13_bundle.log"
+   },
+   "extract": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 1632,
+    "log": "D:\\githubdesk\\medaka-3d\\analyses\\20261127_appearance_60s\\run_g13_extract.log"
+   },
+   "prepare": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 460,
+    "log": "D:\\githubdesk\\medaka-3d\\analyses\\20261127_appearance_60s\\run_g13_prepare.log"
+   },
+   "train": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 567,
+    "log": "D:\\githubdesk\\medaka-3d\\analyses\\20261127_appearance_60s\\run_g13_train.log"
+   },
+   "evaluate": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 86,
+    "log": "D:\\githubdesk\\medaka-3d\\analyses\\20261127_appearance_60s\\run_g13_evaluate.log"
+   },
+   "export_S": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 2,
+    "log": "D:\\githubdesk\\medaka-3d\\analyses\\20261127_appearance_60s\\run_g13_export_S.log"
+   },
+   "export_G": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 2,
+    "log": "D:\\githubdesk\\medaka-3d\\analyses\\20261127_appearance_60s\\run_g13_export_G.log"
+   }
+  },
+  "o11": {
+   "chain_wait": {
+    "status": "ok",
+    "until": "22:46:06"
+   },
+   "bundle": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 5,
+    "log": "D:\\githubdesk\\medaka-3d\\analyses\\20261127_appearance_60s\\run_o11_bundle.log"
+   },
+   "extract": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 1718,
+    "log": "D:\\githubdesk\\medaka-3d\\analyses\\20261127_appearance_60s\\run_o11_extract.log"
+   },
+   "prepare": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 459,
+    "log": "D:\\githubdesk\\medaka-3d\\analyses\\20261127_appearance_60s\\run_o11_prepare.log"
+   },
+   "train": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 921,
+    "log": "D:\\githubdesk\\medaka-3d\\analyses\\20261127_appearance_60s\\run_o11_train.log"
+   },
+   "evaluate": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 71,
+    "log": "D:\\githubdesk\\medaka-3d\\analyses\\20261127_appearance_60s\\run_o11_evaluate.log"
+   },
+   "export_S": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 2,
+    "log": "D:\\githubdesk\\medaka-3d\\analyses\\20261127_appearance_60s\\run_o11_export_S.log"
+   },
+   "export_G": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 2,
+    "log": "D:\\githubdesk\\medaka-3d\\analyses\\20261127_appearance_60s\\run_o11_export_G.log"
+   }
+  },
+  "g_g11": {
+   "bundle": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 138,
+    "log": "D:\\githubdesk\\medaka-3d\\analyses\\20261127_appearance_60s\\run_g_g11_bundle.log"
+   },
+   "prepare": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 3,
+    "log": "D:\\githubdesk\\medaka-3d\\analyses\\20261127_appearance_60s\\run_g_g11_prepare.log"
+   },
+   "evaluate": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 44,
+    "log": "D:\\githubdesk\\medaka-3d\\analyses\\20261127_appearance_60s\\run_g_g11_evaluate.log"
+   },
+   "export_S": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 2,
+    "log": "D:\\githubdesk\\medaka-3d\\analyses\\20261127_appearance_60s\\run_g_g11_export_S.log"
+   },
+   "export_G": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 2,
+    "log": "D:\\githubdesk\\medaka-3d\\analyses\\20261127_appearance_60s\\run_g_g11_export_G.log"
+   }
+  },
+  "g_g12": {
+   "bundle": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 194,
+    "log": "D:\\githubdesk\\medaka-3d\\analyses\\20261127_appearance_60s\\run_g_g12_bundle.log"
+   },
+   "prepare": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 6,
+    "log": "D:\\githubdesk\\medaka-3d\\analyses\\20261127_appearance_60s\\run_g_g12_prepare.log"
+   },
+   "evaluate": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 40,
+    "log": "D:\\githubdesk\\medaka-3d\\analyses\\20261127_appearance_60s\\run_g_g12_evaluate.log"
+   },
+   "export_S": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 2,
+    "log": "D:\\githubdesk\\medaka-3d\\analyses\\20261127_appearance_60s\\run_g_g12_export_S.log"
+   },
+   "export_G": {
+    "status": "absent",
+    "note": "candidate not produced by evaluate"
+   }
+  },
+  "g_g13": {
+   "bundle": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 48,
+    "log": "D:\\githubdesk\\medaka-3d\\analyses\\20261127_appearance_60s\\run_g_g13_bundle.log"
+   },
+   "prepare": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 1,
+    "log": "D:\\githubdesk\\medaka-3d\\analyses\\20261127_appearance_60s\\run_g_g13_prepare.log"
+   },
+   "evaluate": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 51,
+    "log": "D:\\githubdesk\\medaka-3d\\analyses\\20261127_appearance_60s\\run_g_g13_evaluate.log"
+   },
+   "export_S": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 2,
+    "log": "D:\\githubdesk\\medaka-3d\\analyses\\20261127_appearance_60s\\run_g_g13_export_S.log"
+   },
+   "export_G": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 2,
+    "log": "D:\\githubdesk\\medaka-3d\\analyses\\20261127_appearance_60s\\run_g_g13_export_G.log"
+   }
+  },
+  "G_1": {
+   "train_group": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 1026,
+    "log": "D:\\githubdesk\\medaka-3d\\analyses\\20261127_appearance_60s\\run_G_1_train_group.log"
+   }
+  },
+  "o12": {
+   "chain_wait": {
+    "status": "ok",
+    "until": "23:22:28"
+   },
+   "bundle": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 4,
+    "log": "D:\\githubdesk\\medaka-3d\\analyses\\20261127_appearance_60s\\run_o12_bundle.log"
+   },
+   "extract": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 1636,
+    "log": "D:\\githubdesk\\medaka-3d\\analyses\\20261127_appearance_60s\\run_o12_extract.log"
+   },
+   "prepare": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 455,
+    "log": "D:\\githubdesk\\medaka-3d\\analyses\\20261127_appearance_60s\\run_o12_prepare.log"
+   },
+   "train": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 750,
+    "log": "D:\\githubdesk\\medaka-3d\\analyses\\20261127_appearance_60s\\run_o12_train.log"
+   },
+   "evaluate": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 84,
+    "log": "D:\\githubdesk\\medaka-3d\\analyses\\20261127_appearance_60s\\run_o12_evaluate.log"
+   },
+   "export_S": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 2,
+    "log": "D:\\githubdesk\\medaka-3d\\analyses\\20261127_appearance_60s\\run_o12_export_S.log"
+   },
+   "export_G": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 2,
+    "log": "D:\\githubdesk\\medaka-3d\\analyses\\20261127_appearance_60s\\run_o12_export_G.log"
+   }
+  },
+  "o13": {
+   "chain_wait": {
+    "status": "ok",
+    "until": "23:57:23"
+   },
+   "bundle": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 4,
+    "log": "D:\\githubdesk\\medaka-3d\\analyses\\20261127_appearance_60s\\run_o13_bundle.log"
+   },
+   "extract": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 1637,
+    "log": "D:\\githubdesk\\medaka-3d\\analyses\\20261127_appearance_60s\\run_o13_extract.log"
+   },
+   "prepare": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 449,
+    "log": "D:\\githubdesk\\medaka-3d\\analyses\\20261127_appearance_60s\\run_o13_prepare.log"
+   },
+   "train": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 688,
+    "log": "D:\\githubdesk\\medaka-3d\\analyses\\20261127_appearance_60s\\run_o13_train.log"
+   },
+   "evaluate": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 40,
+    "log": "D:\\githubdesk\\medaka-3d\\analyses\\20261127_appearance_60s\\run_o13_evaluate.log"
+   },
+   "export_S": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 2,
+    "log": "D:\\githubdesk\\medaka-3d\\analyses\\20261127_appearance_60s\\run_o13_export_S.log"
+   },
+   "export_G": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 2,
+    "log": "D:\\githubdesk\\medaka-3d\\analyses\\20261127_appearance_60s\\run_o13_export_G.log"
+   }
+  },
+  "k11": {
+   "chain_wait": {
+    "status": "ok",
+    "until": "01:12:13"
+   },
+   "bundle": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 4,
+    "log": "D:\\githubdesk\\medaka-3d\\analyses\\20261127_appearance_60s\\run_k11_bundle.log"
+   },
+   "extract": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 1795,
+    "log": "D:\\githubdesk\\medaka-3d\\analyses\\20261127_appearance_60s\\run_k11_extract.log"
+   },
+   "prepare": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 505,
+    "log": "D:\\githubdesk\\medaka-3d\\analyses\\20261127_appearance_60s\\run_k11_prepare.log"
+   },
+   "train": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 548,
+    "log": "D:\\githubdesk\\medaka-3d\\analyses\\20261127_appearance_60s\\run_k11_train.log"
+   },
+   "evaluate": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 89,
+    "log": "D:\\githubdesk\\medaka-3d\\analyses\\20261127_appearance_60s\\run_k11_evaluate.log"
+   },
+   "export_S": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 3,
+    "log": "D:\\githubdesk\\medaka-3d\\analyses\\20261127_appearance_60s\\run_k11_export_S.log"
+   },
+   "export_G": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 2,
+    "log": "D:\\githubdesk\\medaka-3d\\analyses\\20261127_appearance_60s\\run_k11_export_G.log"
+   }
+  },
+  "g_o11": {
+   "bundle": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 122,
+    "log": "D:\\githubdesk\\medaka-3d\\analyses\\20261127_appearance_60s\\run_g_o11_bundle.log"
+   },
+   "prepare": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 3,
+    "log": "D:\\githubdesk\\medaka-3d\\analyses\\20261127_appearance_60s\\run_g_o11_prepare.log"
+   },
+   "evaluate": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 40,
+    "log": "D:\\githubdesk\\medaka-3d\\analyses\\20261127_appearance_60s\\run_g_o11_evaluate.log"
+   },
+   "export_S": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 2,
+    "log": "D:\\githubdesk\\medaka-3d\\analyses\\20261127_appearance_60s\\run_g_o11_export_S.log"
+   },
+   "export_G": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 2,
+    "log": "D:\\githubdesk\\medaka-3d\\analyses\\20261127_appearance_60s\\run_g_o11_export_G.log"
+   }
+  },
+  "g_o12": {
+   "bundle": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 123,
+    "log": "D:\\githubdesk\\medaka-3d\\analyses\\20261127_appearance_60s\\run_g_o12_bundle.log"
+   },
+   "prepare": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 1,
+    "log": "D:\\githubdesk\\medaka-3d\\analyses\\20261127_appearance_60s\\run_g_o12_prepare.log"
+   },
+   "evaluate": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 40,
+    "log": "D:\\githubdesk\\medaka-3d\\analyses\\20261127_appearance_60s\\run_g_o12_evaluate.log"
+   },
+   "export_S": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 2,
+    "log": "D:\\githubdesk\\medaka-3d\\analyses\\20261127_appearance_60s\\run_g_o12_export_S.log"
+   },
+   "export_G": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 2,
+    "log": "D:\\githubdesk\\medaka-3d\\analyses\\20261127_appearance_60s\\run_g_o12_export_G.log"
+   }
+  },
+  "g_o13": {
+   "bundle": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 16,
+    "log": "D:\\githubdesk\\medaka-3d\\analyses\\20261127_appearance_60s\\run_g_o13_bundle.log"
+   },
+   "prepare": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 1,
+    "log": "D:\\githubdesk\\medaka-3d\\analyses\\20261127_appearance_60s\\run_g_o13_prepare.log"
+   },
+   "evaluate": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 41,
+    "log": "D:\\githubdesk\\medaka-3d\\analyses\\20261127_appearance_60s\\run_g_o13_evaluate.log"
+   },
+   "export_S": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 2,
+    "log": "D:\\githubdesk\\medaka-3d\\analyses\\20261127_appearance_60s\\run_g_o13_export_S.log"
+   },
+   "export_G": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 2,
+    "log": "D:\\githubdesk\\medaka-3d\\analyses\\20261127_appearance_60s\\run_g_o13_export_G.log"
+   }
+  },
+  "O_1": {
+   "train_group": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 1092,
+    "log": "D:\\githubdesk\\medaka-3d\\analyses\\20261127_appearance_60s\\run_O_1_train_group.log"
+   }
+  },
+  "k12": {
+   "chain_wait": {
+    "status": "ok",
+    "until": "01:50:37"
+   },
+   "bundle": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 5,
+    "log": "D:\\githubdesk\\medaka-3d\\analyses\\20261127_appearance_60s\\run_k12_bundle.log"
+   },
+   "extract": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 1820,
+    "log": "D:\\githubdesk\\medaka-3d\\analyses\\20261127_appearance_60s\\run_k12_extract.log"
+   },
+   "prepare": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 452,
+    "log": "D:\\githubdesk\\medaka-3d\\analyses\\20261127_appearance_60s\\run_k12_prepare.log"
+   },
+   "train": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 391,
+    "log": "D:\\githubdesk\\medaka-3d\\analyses\\20261127_appearance_60s\\run_k12_train.log"
+   },
+   "evaluate": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 41,
+    "log": "D:\\githubdesk\\medaka-3d\\analyses\\20261127_appearance_60s\\run_k12_evaluate.log"
+   },
+   "export_S": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 3,
+    "log": "D:\\githubdesk\\medaka-3d\\analyses\\20261127_appearance_60s\\run_k12_export_S.log"
+   },
+   "export_G": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 2,
+    "log": "D:\\githubdesk\\medaka-3d\\analyses\\20261127_appearance_60s\\run_k12_export_G.log"
+   }
+  },
+  "k13": {
+   "chain_wait": {
+    "status": "ok",
+    "until": "05:58:34"
+   },
+   "bundle": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 4,
+    "log": "D:\\githubdesk\\medaka-3d\\analyses\\20261127_appearance_60s\\run_k13_bundle.log"
+   },
+   "extract": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 1739,
+    "log": "D:\\githubdesk\\medaka-3d\\analyses\\20261127_appearance_60s\\run_k13_extract.log"
+   },
+   "prepare": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 460,
+    "log": "D:\\githubdesk\\medaka-3d\\analyses\\20261127_appearance_60s\\run_k13_prepare.log"
+   },
+   "train": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 538,
+    "log": "D:\\githubdesk\\medaka-3d\\analyses\\20261127_appearance_60s\\run_k13_train.log"
+   },
+   "evaluate": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 42,
+    "log": "D:\\githubdesk\\medaka-3d\\analyses\\20261127_appearance_60s\\run_k13_evaluate.log"
+   },
+   "export_S": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 3,
+    "log": "D:\\githubdesk\\medaka-3d\\analyses\\20261127_appearance_60s\\run_k13_export_S.log"
+   },
+   "export_G": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 2,
+    "log": "D:\\githubdesk\\medaka-3d\\analyses\\20261127_appearance_60s\\run_k13_export_G.log"
+   }
+  },
+  "p11": {
+   "chain_wait": {
+    "status": "ok",
+    "until": "06:35:17"
+   },
+   "bundle": {
+    "status": "failed",
+    "returncode": 1,
+    "seconds": 3,
+    "log": "D:\\githubdesk\\medaka-3d\\analyses\\20261127_appearance_60s\\run_p11_bundle.log"
+   }
+  },
+  "p12": {
+   "chain_wait": {
+    "status": "ok",
+    "until": "10:16:41"
+   },
+   "bundle": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 4,
+    "log": "D:\\githubdesk\\medaka-3d\\analyses\\20261127_appearance_60s\\run_p12_bundle.log"
+   },
+   "extract": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 1486,
+    "log": "D:\\githubdesk\\medaka-3d\\analyses\\20261127_appearance_60s\\run_p12_extract.log"
+   },
+   "prepare": {
+    "status": "failed",
+    "returncode": 1,
+    "seconds": 128,
+    "log": "D:\\githubdesk\\medaka-3d\\analyses\\20261127_appearance_60s\\run_p12_prepare.log"
+   }
+  },
+  "g_k11": {
+   "bundle": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 121,
+    "log": "D:\\githubdesk\\medaka-3d\\analyses\\20261127_appearance_60s\\run_g_k11_bundle.log"
+   },
+   "prepare": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 1,
+    "log": "D:\\githubdesk\\medaka-3d\\analyses\\20261127_appearance_60s\\run_g_k11_prepare.log"
+   },
+   "evaluate": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 42,
+    "log": "D:\\githubdesk\\medaka-3d\\analyses\\20261127_appearance_60s\\run_g_k11_evaluate.log"
+   },
+   "export_S": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 2,
+    "log": "D:\\githubdesk\\medaka-3d\\analyses\\20261127_appearance_60s\\run_g_k11_export_S.log"
+   },
+   "export_G": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 2,
+    "log": "D:\\githubdesk\\medaka-3d\\analyses\\20261127_appearance_60s\\run_g_k11_export_G.log"
+   }
+  },
+  "g_k12": {
+   "bundle": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 122,
+    "log": "D:\\githubdesk\\medaka-3d\\analyses\\20261127_appearance_60s\\run_g_k12_bundle.log"
+   },
+   "prepare": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 1,
+    "log": "D:\\githubdesk\\medaka-3d\\analyses\\20261127_appearance_60s\\run_g_k12_prepare.log"
+   },
+   "evaluate": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 40,
+    "log": "D:\\githubdesk\\medaka-3d\\analyses\\20261127_appearance_60s\\run_g_k12_evaluate.log"
+   },
+   "export_S": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 2,
+    "log": "D:\\githubdesk\\medaka-3d\\analyses\\20261127_appearance_60s\\run_g_k12_export_S.log"
+   },
+   "export_G": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 2,
+    "log": "D:\\githubdesk\\medaka-3d\\analyses\\20261127_appearance_60s\\run_g_k12_export_G.log"
+   }
+  },
+  "g_k13": {
+   "bundle": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 15,
+    "log": "D:\\githubdesk\\medaka-3d\\analyses\\20261127_appearance_60s\\run_g_k13_bundle.log"
+   },
+   "prepare": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 1,
+    "log": "D:\\githubdesk\\medaka-3d\\analyses\\20261127_appearance_60s\\run_g_k13_prepare.log"
+   },
+   "evaluate": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 39,
+    "log": "D:\\githubdesk\\medaka-3d\\analyses\\20261127_appearance_60s\\run_g_k13_evaluate.log"
+   },
+   "export_S": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 2,
+    "log": "D:\\githubdesk\\medaka-3d\\analyses\\20261127_appearance_60s\\run_g_k13_export_S.log"
+   },
+   "export_G": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 2,
+    "log": "D:\\githubdesk\\medaka-3d\\analyses\\20261127_appearance_60s\\run_g_k13_export_G.log"
+   }
+  },
+  "K_1": {
+   "train_group": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 760,
+    "log": "D:\\githubdesk\\medaka-3d\\analyses\\20261127_appearance_60s\\run_K_1_train_group.log"
+   }
+  },
+  "p11v": {
+   "chain_wait": {
+    "status": "ok",
+    "until": "09:44:39"
+   },
+   "bundle": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 36,
+    "log": "D:\\githubdesk\\medaka-3d\\analyses\\20261127_appearance_60s\\run_p11v_bundle.log"
+   },
+   "extract": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 1488,
+    "log": "D:\\githubdesk\\medaka-3d\\analyses\\20261127_appearance_60s\\run_p11v_extract.log"
+   },
+   "prepare": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 397,
+    "log": "D:\\githubdesk\\medaka-3d\\analyses\\20261127_appearance_60s\\run_p11v_prepare.log"
+   },
+   "train": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 551,
+    "log": "D:\\githubdesk\\medaka-3d\\analyses\\20261127_appearance_60s\\run_p11v_train.log"
+   },
+   "evaluate": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 79,
+    "log": "D:\\githubdesk\\medaka-3d\\analyses\\20261127_appearance_60s\\run_p11v_evaluate.log"
+   },
+   "export_S": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 2,
+    "log": "D:\\githubdesk\\medaka-3d\\analyses\\20261127_appearance_60s\\run_p11v_export_S.log"
+   },
+   "export_G": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 2,
+    "log": "D:\\githubdesk\\medaka-3d\\analyses\\20261127_appearance_60s\\run_p11v_export_G.log"
+   }
+  },
+  "p13": {
+   "chain_wait": {
+    "status": "ok",
+    "until": "10:43:39"
+   },
+   "bundle": {
+    "status": "failed",
+    "returncode": 1,
+    "seconds": 2,
+    "log": "D:\\githubdesk\\medaka-3d\\analyses\\20261127_appearance_60s\\run_p13_bundle.log"
+   }
+  },
+  "P_1": {
+   "train_group": {
+    "status": "skipped",
+    "note": "a recording was not prepared"
+   }
+  }
+ },
+ "resumed": [
+  "2026-11-28 09:44:39"
+ ],
+ "finished": "2026-11-28 10:43:41"
+}

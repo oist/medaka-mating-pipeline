@@ -1,0 +1,122 @@
+{
+  "20251220_E_1_1_FCMC": {
+    "boris": "add9f746c1693974b1ebff377c367075c0255a3f914aa86bebd433c497bf122e",
+    "human_events": "f914ad5fbace03bbfb5c6d8d077b8138b15753f7891ed49909848eec3750a3b3",
+    "id_pass_summary": "ef8228328263beff1e5eb77cdb5ff0059fdd0909702d46f9ba934f82a999e26a",
+    "id_segments": "00f110e1ff67e21feab1c15ecfa0450045b4b7ecc0a8721a0d01cd2e1725d468",
+    "proxy_manifest": "54eebec86a6e7cfac77935ae2a25fbe86f46c5d69ee10bcdddc7c4c6d39bae32",
+    "review_data": "81cc0dc9e04c1791872e79ddd7405faddcd49fedc7c2f3833dc3eab0e2874e7b"
+  },
+  "20251220_E_1_2_FCMC": {
+    "boris": "de3bfee31619ea36301e4224cad5a98cda5ed7ebbb379e8f1a2ec91219c12dbf",
+    "human_events": "6c8e93950da62f0cfda7959971ffcd682d905f201f027195529d57bf357aee3b",
+    "id_pass_summary": "b4eeb6a3d2052daeda233a7b06ed4b8257e630a54620069ce7adc433e12cd2f4",
+    "id_segments": "d4f713c2df8fbf0a072b086d16627b840abeb8c69e6d67189ff0075f903bb8fe",
+    "proxy_manifest": "662c4983c5102e082c06d8ae854de83a3e525770051c4c5c65e4acc06a16c03e",
+    "review_data": "6e6e5b539c37dff1e6fc728c9a93197a2568a8fd53c7370e7b8c2957dab235b2"
+  },
+  "20251220_E_1_3_FCMC": {
+    "boris": "8998f44fa280c829f0c1bb321cc66f3e9c7c888ecfe446c70c36f97a688f2414",
+    "human_events": "3d6bacc7aa4b6b0f712c10d3376ef597f57d9306b82ab50c39b798f711e6c765",
+    "id_pass_summary": "8ead01291769cb0dc9728e732db09a231c44870836e7d10218d39971cd5dfb6f",
+    "id_segments": "6bae372189800d5b7e4834c18665be20d1248a7c7ad9567ffe63e9d1b7f2e6e5",
+    "proxy_manifest": "79157a6b1803bc5efbfbb8a6dac8db9ebdcdbfb469acfc37937b98a62836958d",
+    "review_data": "69abbe998c6e964b9c13af66536c8850e56ec82fa84c020c64ae303f6e9e30c5"
+  },
+  "20251223_G_1_1_FCMC": {
+    "boris": "aa9dadfb5bdfa716c1e695d62001e9b6dc08645af6519ca0425bac5fbbce9224",
+    "human_events": "acde9ec28ca08e3063059b7f659553df5dcf577d2fcca8913ff318ecea5a3f75",
+    "id_pass_summary": "92e142261b57870bfd8191fa7050096824310cf7fdd8491a01bfae507782edba",
+    "id_segments": "b8c04eaf4af9f6ec5a7663e29e8623f9bcd1a9a1d7e15bf692d73b244f1264c5",
+    "proxy_manifest": "ea8d3042887c6b66900bab547cc2f6b3ca0bccbf990c7d09d06d19760e608455",
+    "review_data": "d083ced6a3054acb78741480bcae679e224cf665fbdc6254ae628abd4fdd7ab3"
+  },
+  "20251223_G_1_2_FCMC": {
+    "boris": "e86275f33be45989c0fae20c2776e4b6689ab2d1e7deffdbda0697071e147395",
+    "human_events": "12306d56ca3255af3e10cde483d9a768f0356602d72316d7c3e0bd9d63f3d005",
+    "id_pass_summary": "080242bf69f3dd4ac07094e427fff95cc13d032b5f5a2281e6ae9f7849378bea",
+    "id_segments": "f6ea94e596cddb6b0a19e33c9bcdf48d2ce0542d0aea6b66d106c8181902f041",
+    "proxy_manifest": "e524261e5e1fa941c67f837f481c20154a148ff68854104663700a2efe0e011f",
+    "review_data": "82062033382789b1d80aff505282c0b85b3bc3d038255c9e879cff3908af59f8"
+  },
+  "20251223_G_1_3_FCMC": {
+    "boris": "0257057ff4cddba267ef29e0b87ea0fbffe01690cba7b32cddf090d45d990bad",
+    "human_events": "28bd260d0d05052823a9f9c657d8d1815fd57b1efe798fd794a159dc1a83fba9",
+    "id_pass_summary": "822e81abc16eeaa0aaacc9156a03c911a17f9ad1cccd6d1cd92913e7c559474c",
+    "id_segments": "8b949cb40128c8017891814c12a3a57f2f60050dcb8fbe688eb1d177cc205e42",
+    "proxy_manifest": "a8e95e97b9814276cc58b4a8b545c03e795c51082919a51fd68238ff3d6711bb",
+    "review_data": "55b6c980612ebe22e2f75a7bf8424f2d3bf90ab87e3afa98696a5940abf8aad8"
+  },
+  "20251225_K_1_1_FCMC": {
+    "boris": "d591f919a137751135db5b7c9e35ab0c1ef0297ab88d39243419ba050aa7ab61",
+    "human_events": "3de27b8ecba7004e92313dad1d7715be16eb4386d533f23ef5e74edf7ffd7d9f",
+    "id_pass_summary": "da67039df5c658b63698c83d0d6dd1019dd8f81cd19d1e1408dc31c64caff99b",
+    "id_segments": "40d2f10acb20b97bdfbc1b7e4698e555a0b2c28e4ed3f7b54658cb9fa7e861b7",
+    "proxy_manifest": "11f52ab68d87979db24966713b62dd86c6debed2424db8b103ee5629e0ca4a80",
+    "review_data": "51658bdafaaa1ab89c43a8ea4c35c1580d131ea2628de05e3f027ded2aa15f13"
+  },
+  "20251225_K_1_2_FCMC": {
+    "boris": "a054693e0b76496975093a0bb5d3f1d42526fd117fef53be8bbec609ae3187cd",
+    "human_events": "2dca27e8611d6c2a3898454ec5f53e383c817ab4e18d2656cb46338fb5b05220",
+    "id_pass_summary": "65f8c211beecba1805abba8ff172667bef9b857114db72f053471ed2f8f034a3",
+    "id_segments": "463e733e16d84d102d7860fd3ac756fe5c30877038aac334da5c73f341fee59b",
+    "proxy_manifest": "a9dc34247d8abd5e28165f0d2fc7b139f142bbd706bc9b3fc0470983b4634dff",
+    "review_data": "fae8c2b65790c97746815450232ebbeeb569ac82d713542b347f7db7f0b2bc7c"
+  },
+  "20251225_K_1_3_FCMC": {
+    "boris": "79aec8413f56d71574a49330e59c1288288912db7e81f89011d7e193a7139ff0",
+    "human_events": "697ed4739659f17553eefc222951c916ff65d1e4003eb713a72b753d9ccbd68a",
+    "id_pass_summary": "ad79b0caf1052bcc42e520b0a85c659f8d4fcf91211f51d5370b73086d35e5fe",
+    "id_segments": "9c00f172b81f3faa9d72ab51c49d11105e9f00bb176550f91c2cbc0b6b2183de",
+    "proxy_manifest": "034a7cb2a7bbf1b807461e51edcc52c646a753bccb478c3fd889d4eff57f6f7a",
+    "review_data": "2bb5483e001013efd20fd16dbe90fe6b54b9beb081440a4021da5d9d15ce17e6"
+  },
+  "20260109_O_1_1_FCMC": {
+    "boris": "657dec81ce7491c7ba8c5e93774755247a1cc1b415481630ee9a8854a276dd27",
+    "human_events": "0bfbc8538af73821a2d7a8e07dcaf6179976dba4bf9f48b90407a6d2bbc97933",
+    "id_pass_summary": "9756df98fe4a4bc1618ac8755462182e7c812b6d55a5633890f69c14bbfb28ed",
+    "id_segments": "5fe7ddfbb750946376e6902129ffbbafa0439dc03e744bf7e112a021160e146d",
+    "proxy_manifest": "9dc8f663c3ce4293f76b1c5489c74c8744ed6ce206ceb197696cc4ee69e8e463",
+    "review_data": "0e3837d7d6acb58c4258a704853d49ec95e44d79c6b94b1be88307f05004e032"
+  },
+  "20260109_O_1_2_FCMC": {
+    "boris": "8585acf17875a022cf8012c62b34807e5d4c615306865ed01c147722d2f4e66a",
+    "human_events": "a55575adb47410f6ef8177005fa80802328fd89842703b49e04af61469d0040d",
+    "id_pass_summary": "558b2940e848514cd1c5bd8036272f9474fff5ab61e81e5f2330d11010436393",
+    "id_segments": "3c88144c6481e1d489ed17eb5e7c7aa7f87be73521f10287296eb59949a651e8",
+    "proxy_manifest": "8c9fd956fe8b3d42aaedccea09690d6b80b1d610ef119d256ee9a3d8a79eeae5",
+    "review_data": "ccf769f1443ff383673f0870a9f8f7aefc76a7969cd8291dd5d81c9092773013"
+  },
+  "20260109_O_1_3_FCMC": {
+    "boris": "5ecc391d89ac29b15fc364898de138dde8621f0791a3d1daea30f06ef47dbf9b",
+    "human_events": "57c905c3690c4bb7112566b21e1e0d8b8817d2b170eebc396d6671e7b1e950ea",
+    "id_pass_summary": "3d274e359263515000940e18e9fe3937153648b85d55bc9dd86f2d1f6d493d33",
+    "id_segments": "076d4879e06a05e7962e6fc39d360b13d6e91db1fce37879a690044306bc3919",
+    "proxy_manifest": "0d490d42f48dd7d91f5406c197508c3613413b7396b337dfd0149216f3b13dd8",
+    "review_data": "05f68f23d8cf95fa0f79ea35870e01153ec53c47d51c9a2af5509182c1fca9a1"
+  },
+  "20260112_P_1_1_FCMC": {
+    "boris": "6054c8c6c6b2dab517dba89ec612d0e514a2ea8bad4c160e9d84798341d15ce0",
+    "human_events": "49f95e8382108e76f6f9fad02b4bc5ff066c57b648b3ea8d20e2fffa984fcd99",
+    "id_pass_summary": "c1b8c1793510f3e74e8b4070d5886237237248a1cb04ca8c833d39a29b6c4284",
+    "id_segments": "63964bc1e53a94ce3e13b5d38345cd2d96ff15061cc3e5d3edc405e0623687a3",
+    "proxy_manifest": "96a367b525f8c142547edf82ac1185911cdf50906659a819389a0f2800c4a9f8",
+    "review_data": "e230a8c23a48eb40eb057229f4c951a5829b3e8247228245f84b3eed808bb9f7"
+  },
+  "20260112_P_1_3_FCMC": {
+    "boris": "268c83c1dd6f23c83fdb2af93f9316b5fa033bee89e4a2f615697340741b2eee",
+    "human_events": "ea13ca089f93ee19bf22419d069370c4ca002fdc814741287fd2f6f2c324a4f0",
+    "id_pass_summary": "ac2afd8a1f42687bba09da32cc5b7a90dd4f255d685a502676a04fb7f095a49f",
+    "id_segments": "35f8031dfc3509f45b78ac3a7ab37539003fbc3a8e3e0a55a8c35a59f9b55c77",
+    "proxy_manifest": "6d4c6f3073be3808968e2606345e0a50983bfc75cb4219b93fc99c117f98933e",
+    "review_data": "78952a655d48271d0b28bfbd5ad845bd891904d6c2b0a135f6ba15777c84c028"
+  },
+  "20260113_P_1_2_FCMC": {
+    "boris": "a15e540b66ec7f476fa6dc0bb7dc07ab91fb9210058c96e7db50efbc2e441d1b",
+    "human_events": "324607d176b8b8cd112590c87560489a6285933a9d2342c9c47e5db3896c2548",
+    "id_pass_summary": "dda84e57dbd285f84016c9d1ec69d5c06c13fa839eb9dbf705cf72d9f7eedbf5",
+    "id_segments": "bca011151f08d76da58af93f0c1191ae6b0386015b4468bc0c7d5715ce7e9c7c",
+    "proxy_manifest": "c63223991402df31486db5b363d0351ce881e8b6f797889f2b674faae3858672",
+    "review_data": "c6d5e023eb4391daa7aa44a212e851bfc317c9e6e92211b3350177d137cf9045"
+  }
+}

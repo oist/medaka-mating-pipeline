@@ -1,0 +1,75 @@
+# Scoring the frozen appearance candidates S and G of E_1 and G_1 against their
+# ID-pass, with the six-recording study's registered framework (scripts in
+# analyses/20261108_six_recording_identity, run unchanged by run_scoring.py).
+# Paths are relative to the data parent (parent of the configured raw_data_dir).
+# Registered 2026-11-24 before any score of these recordings existed. NOT RUN:
+# the chain outputs and appearance runs are on the bucket only.
+# [matching] and [quantities] are copied verbatim from the six-recording config.
+run_id = "e1g1_identity_20261124_r1"
+output = "work/e1g1_identity_scoring"
+lambda_mm = 0.767
+analysis_start_s = 300.0
+labels = ["F", "M1", "M2"]
+
+[matching]
+same_slot_max_mm = 1.0
+jingyi_max_distance_mm = 5.0
+jingyi_min_margin_mm = 2.0
+female_match_px = 5.0
+
+[quantities]
+pair_distance_equal_mm = 2.0
+contact_distance_mm = 15.0
+contact_min_duration_s = 0.1
+contact_merge_gap_s = 0.1
+episode_attribution_min_fraction = 0.5
+max_wrong_fraction_of_named = 0.01
+min_named_fraction = 0.9
+
+[groups]
+E_1 = ["20251220_E_1_1_FCMC", "20251220_E_1_2_FCMC", "20251220_E_1_3_FCMC"]
+G_1 = ["20251223_G_1_1_FCMC", "20251223_G_1_2_FCMC", "20251223_G_1_3_FCMC"]
+# O_1 is added under a new run_id once its ID-pass is finished; its candidates are
+# appearance_unrev_20261112_o11 / o12 / o13 (analyses/20261112_g2_o1_identity_candidates).
+
+# Appearance runs of the fifteen-recording run (analyses/20261109_unreviewed_identity_candidates);
+# only the per-recording variant exists for these recordings.
+[recordings."20251220_E_1_1_FCMC"]
+package = "s14_bottomup_3node_reviewed_m3dfull"
+cache_dir = "work/c01_s16_predictions/bottomup"
+appearance_run = "work/appearance/20251220_E_1_1_FCMC/appearance_unrev_20261109_e11"
+
+[recordings."20251220_E_1_2_FCMC"]
+package = "s14_bottomup_3node_reviewed_m3dfull"
+cache_dir = "work/c01_s16_predictions/bottomup"
+appearance_run = "work/appearance/20251220_E_1_2_FCMC/appearance_unrev_20261109_e12"
+
+[recordings."20251220_E_1_3_FCMC"]
+package = "s14_bottomup_3node_reviewed_m3dfull"
+cache_dir = "work/c01_s16_predictions/bottomup"
+appearance_run = "work/appearance/20251220_E_1_3_FCMC/appearance_unrev_20261109_e13"
+
+[recordings."20251223_G_1_1_FCMC"]
+package = "s14_bottomup_3node_reviewed_m3dfull"
+cache_dir = "work/c01_s16_predictions/bottomup"
+appearance_run = "work/appearance/20251223_G_1_1_FCMC/appearance_unrev_20261109_g11"
+
+[recordings."20251223_G_1_2_FCMC"]
+package = "s14_bottomup_3node_reviewed_m3dfull"
+cache_dir = "work/c01_s16_predictions/bottomup"
+appearance_run = "work/appearance/20251223_G_1_2_FCMC/appearance_unrev_20261109_g12"
+
+[recordings."20251223_G_1_3_FCMC"]
+package = "s14_bottomup_3node_reviewed_m3dfull"
+cache_dir = "work/c01_s16_predictions/bottomup"
+appearance_run = "work/appearance/20251223_G_1_3_FCMC/appearance_unrev_20261109_g13"
+
+[chain]
+dir_template = "work/c34_microflip/{rec}__chain-c28-c33-c30v4-c34"
+label_template = "C34-label__{rec}__lam{lam:g}.npz"
+gated_template = "C34-gated__{rec}__lam{lam:g}.npz"
+
+[package]
+csv_template = "reconstruction_3d/{rec}/{pkg}/{pkg}_3d.csv"
+id_pass_template = "review_packages/{rec}/{pkg}/id_pass"
+manifest_template = "review_packages/{rec}/{pkg}/review_manifest.json"

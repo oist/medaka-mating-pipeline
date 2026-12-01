@@ -1,0 +1,164 @@
+lab = "labs/20261106_contrastive_appearance_link"
+lambda_mm = 0.767
+note = "60-s rerun, per-group variant (analyses/20261127_appearance_60s): one encoder per trio (K_1, P_1, E_1, G_1, O_1) trained on the pooled clean crops of its three recordings by analyses/20261108_six_recording_identity/train_group_encoder.py, then Registration 4 naming, bridging and gaps per recording. Settings after [crops] copied verbatim from config_appearance_group_v1.toml. Each run reuses the crops prepared under config_prepare.toml."
+
+[run_ids]
+g_e11 = "appearance_localgroup60_20261127_e11"
+g_e12 = "appearance_localgroup60_20261127_e12"
+g_e13 = "appearance_localgroup60_20261127_e13"
+g_g11 = "appearance_localgroup60_20261127_g11"
+g_g12 = "appearance_localgroup60_20261127_g12"
+g_g13 = "appearance_localgroup60_20261127_g13"
+g_o11 = "appearance_localgroup60_20261127_o11"
+g_o12 = "appearance_localgroup60_20261127_o12"
+g_o13 = "appearance_localgroup60_20261127_o13"
+g_k11 = "appearance_localgroup60_20261127_k11"
+g_k12 = "appearance_localgroup60_20261127_k12"
+g_k13 = "appearance_localgroup60_20261127_k13"
+g_p11v = "appearance_localgroup60_20261127_p11"
+g_p12 = "appearance_localgroup60_20261127_p12"
+g_p13 = "appearance_localgroup60_20261127_p13"
+
+[groups]
+K_1 = ["g_k11", "g_k12", "g_k13"]
+P_1 = ["g_p11v", "g_p12", "g_p13"]
+E_1 = ["g_e11", "g_e12", "g_e13"]
+G_1 = ["g_g11", "g_g12", "g_g13"]
+O_1 = ["g_o11", "g_o12", "g_o13"]
+
+[g_e11]
+experiment = "20251220_E_1_1_FCMC"
+output_root = "appearance_staging_dir"
+output = "20251220_E_1_1_FCMC"
+crop_source = "prepared_run"
+prepared_run = "appearance_local60_20261127_e11"
+
+[g_e12]
+experiment = "20251220_E_1_2_FCMC"
+output_root = "appearance_staging_dir"
+output = "20251220_E_1_2_FCMC"
+crop_source = "prepared_run"
+prepared_run = "appearance_local60_20261127_e12"
+
+[g_e13]
+experiment = "20251220_E_1_3_FCMC"
+output_root = "appearance_staging_dir"
+output = "20251220_E_1_3_FCMC"
+crop_source = "prepared_run"
+prepared_run = "appearance_local60_20261127_e13"
+
+[g_g11]
+experiment = "20251223_G_1_1_FCMC"
+output_root = "appearance_staging_dir"
+output = "20251223_G_1_1_FCMC"
+crop_source = "prepared_run"
+prepared_run = "appearance_local60_20261127_g11"
+
+[g_g12]
+experiment = "20251223_G_1_2_FCMC"
+output_root = "appearance_staging_dir"
+output = "20251223_G_1_2_FCMC"
+crop_source = "prepared_run"
+prepared_run = "appearance_local60_20261127_g12"
+
+[g_g13]
+experiment = "20251223_G_1_3_FCMC"
+output_root = "appearance_staging_dir"
+output = "20251223_G_1_3_FCMC"
+crop_source = "prepared_run"
+prepared_run = "appearance_local60_20261127_g13"
+
+[g_o11]
+experiment = "20260109_O_1_1_FCMC"
+output_root = "appearance_staging_dir"
+output = "20260109_O_1_1_FCMC"
+crop_source = "prepared_run"
+prepared_run = "appearance_local60_20261127_o11"
+
+[g_o12]
+experiment = "20260109_O_1_2_FCMC"
+output_root = "appearance_staging_dir"
+output = "20260109_O_1_2_FCMC"
+crop_source = "prepared_run"
+prepared_run = "appearance_local60_20261127_o12"
+
+[g_o13]
+experiment = "20260109_O_1_3_FCMC"
+output_root = "appearance_staging_dir"
+output = "20260109_O_1_3_FCMC"
+crop_source = "prepared_run"
+prepared_run = "appearance_local60_20261127_o13"
+
+[g_k11]
+experiment = "20251225_K_1_1_FCMC"
+output_root = "appearance_staging_dir"
+output = "20251225_K_1_1_FCMC"
+crop_source = "prepared_run"
+prepared_run = "appearance_local60_20261127_k11"
+
+[g_k12]
+experiment = "20251225_K_1_2_FCMC"
+output_root = "appearance_staging_dir"
+output = "20251225_K_1_2_FCMC"
+crop_source = "prepared_run"
+prepared_run = "appearance_local60_20261127_k12"
+
+[g_k13]
+experiment = "20251225_K_1_3_FCMC"
+output_root = "appearance_staging_dir"
+output = "20251225_K_1_3_FCMC"
+crop_source = "prepared_run"
+prepared_run = "appearance_local60_20261127_k13"
+
+[g_p11v]
+experiment = "20260112_P_1_1_FCMC"
+output_root = "appearance_staging_dir"
+output = "20260112_P_1_1_FCMC"
+crop_source = "prepared_run"
+prepared_run = "appearance_local60_20261127_p11"
+
+[g_p12]
+experiment = "20260113_P_1_2_FCMC"
+output_root = "appearance_staging_dir"
+output = "20260113_P_1_2_FCMC"
+crop_source = "prepared_run"
+prepared_run = "appearance_local60_20261127_p12"
+
+[g_p13]
+experiment = "20260112_P_1_3_FCMC"
+output_root = "appearance_staging_dir"
+output = "20260112_P_1_3_FCMC"
+crop_source = "prepared_run"
+prepared_run = "appearance_local60_20261127_p13"
+
+[crops]
+frame_step = 8
+out_px = 64
+
+[train]
+encoder = "cnn4"
+pairs = 128
+seed = 20261106
+threads_per_model = 12
+max_steps = 6000
+eval_every = 100
+validation_crops = 3000
+patience = 30
+target = 0.91
+target_patience = 2
+cross_pairs = 3000
+
+[train.models]
+top = ["top_cam"]
+side = ["side1_cam", "side2_cam"]
+
+[gap]
+alpha = 0.25
+posterior = 0.99
+
+[evaluate]
+end_window_s = 3.0
+min_reference_coverage = 0.5
+max_wrong_fraction_of_named = 0.01
+min_named_fraction = 0.9
+figure_evaluations = [0, 1, 3, 10]

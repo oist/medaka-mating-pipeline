@@ -1,0 +1,23 @@
+{
+ "started": "2026-11-25 19:14:48",
+ "recordings": {
+  "o13": {
+   "chain_wait": {
+    "status": "ok",
+    "until": "23:39:48"
+   },
+   "bundle": {
+    "status": "failed",
+    "returncode": 1,
+    "seconds": 5,
+    "log": "D:\\githubdesk\\medaka-3d\\analyses\\20261125_local_appearance_rerun\\run_o13_bundle.log"
+   }
+  },
+  "e11": {
+   "chain_wait": {
+    "status": "waiting",
+    "since": "23:39:53"
+   }
+  }
+ }
+}

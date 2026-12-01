@@ -1,0 +1,136 @@
+# Scoring the 60-s appearance runs (analyses/20261127_appearance_60s) of K_1, P_1, E_1, G_1
+# and O_1 against their ID-pass with the six-recording framework (scripts in
+# analyses/20261108_six_recording_identity, run through run_scoring.py).
+# Registered 2026-11-27 before any score of these runs existed.
+# Differences from the six-recording config: analysis_start_s 300 -> 60
+# (docs/decisions/2026-11-27-analysis-start-60s.md); all chains rebuilt on the Molec PC;
+# paths with the 20261110/ prefix of this PC; appearance runs on appearance_staging_dir
+# (absolute, this PC only); the package match gate counts observed (not interpolated)
+# package positions (build_references.py, 2026-11-27).
+run_id = "identity60_20261127_r1"
+output = "20261110/work/identity_scoring_60s"
+lambda_mm = 0.767
+analysis_start_s = 60.0
+labels = ["F", "M1", "M2"]
+
+[matching]
+same_slot_max_mm = 1.0
+jingyi_max_distance_mm = 5.0
+jingyi_min_margin_mm = 2.0
+female_match_px = 5.0
+
+[quantities]
+pair_distance_equal_mm = 2.0
+contact_distance_mm = 15.0
+contact_min_duration_s = 0.1
+contact_merge_gap_s = 0.1
+episode_attribution_min_fraction = 0.5
+max_wrong_fraction_of_named = 0.01
+min_named_fraction = 0.9
+
+[groups]
+K_1 = ["20251225_K_1_1_FCMC", "20251225_K_1_2_FCMC", "20251225_K_1_3_FCMC"]
+P_1 = ["20260112_P_1_1_FCMC", "20260113_P_1_2_FCMC", "20260112_P_1_3_FCMC"]
+E_1 = ["20251220_E_1_1_FCMC", "20251220_E_1_2_FCMC", "20251220_E_1_3_FCMC"]
+G_1 = ["20251223_G_1_1_FCMC", "20251223_G_1_2_FCMC", "20251223_G_1_3_FCMC"]
+O_1 = ["20260109_O_1_1_FCMC", "20260109_O_1_2_FCMC", "20260109_O_1_3_FCMC"]
+
+[recordings."20251225_K_1_1_FCMC"]
+package = "s16_bottomup_3node_uncapped_m3dfull"
+cache_dir = "20261110/work/c01_s16_predictions/bottomup"
+appearance_run = "H:/appearance_staging/20251225_K_1_1_FCMC/appearance_local60_20261127_k11"
+appearance_run_group = "H:/appearance_staging/20251225_K_1_1_FCMC/appearance_localgroup60_20261127_k11"
+
+[recordings."20251225_K_1_2_FCMC"]
+package = "s16_bottomup_3node_uncapped_m3dfull"
+cache_dir = "20261110/work/c01_s16_predictions/bottomup"
+appearance_run = "H:/appearance_staging/20251225_K_1_2_FCMC/appearance_local60_20261127_k12"
+appearance_run_group = "H:/appearance_staging/20251225_K_1_2_FCMC/appearance_localgroup60_20261127_k12"
+
+[recordings."20251225_K_1_3_FCMC"]
+package = "s16_bottomup_3node_uncapped_m3dfull"
+cache_dir = "20261110/work/c01_s16_predictions/bottomup"
+appearance_run = "H:/appearance_staging/20251225_K_1_3_FCMC/appearance_local60_20261127_k13"
+appearance_run_group = "H:/appearance_staging/20251225_K_1_3_FCMC/appearance_localgroup60_20261127_k13"
+
+[recordings."20260112_P_1_1_FCMC"]
+package = "s14_bottomup_3node_reviewed_m3dfull"
+cache_dir = "20261110/work/c01_s16_predictions/bottomup"
+appearance_run = "D:/appearance_staging/20260112_P_1_1_FCMC/appearance_local60_20261127_p11"
+appearance_run_group = "D:/appearance_staging/20260112_P_1_1_FCMC/appearance_localgroup60_20261127_p11"
+
+[recordings."20260113_P_1_2_FCMC"]
+package = "s14_bottomup_3node_reviewed_m3dfull"
+cache_dir = "20261110/work/c01_s16_predictions/bottomup"
+appearance_run = "D:/appearance_staging/20260113_P_1_2_FCMC/appearance_local60_20261127_p12"
+appearance_run_group = "D:/appearance_staging/20260113_P_1_2_FCMC/appearance_localgroup60_20261127_p12"
+
+[recordings."20260112_P_1_3_FCMC"]
+package = "s14_bottomup_3node_reviewed_m3dfull"
+cache_dir = "20261110/work/c01_s16_predictions/bottomup"
+appearance_run = "D:/appearance_staging/20260112_P_1_3_FCMC/appearance_local60_20261127_p13"
+appearance_run_group = "D:/appearance_staging/20260112_P_1_3_FCMC/appearance_localgroup60_20261127_p13"
+
+[recordings."20251220_E_1_1_FCMC"]
+package = "s14_bottomup_3node_reviewed_m3dfull"
+cache_dir = "20261110/work/c01_s16_predictions/bottomup"
+appearance_run = "H:/appearance_staging/20251220_E_1_1_FCMC/appearance_local60_20261127_e11"
+appearance_run_group = "H:/appearance_staging/20251220_E_1_1_FCMC/appearance_localgroup60_20261127_e11"
+
+[recordings."20251220_E_1_2_FCMC"]
+package = "s14_bottomup_3node_reviewed_m3dfull"
+cache_dir = "20261110/work/c01_s16_predictions/bottomup"
+appearance_run = "H:/appearance_staging/20251220_E_1_2_FCMC/appearance_local60_20261127_e12"
+appearance_run_group = "H:/appearance_staging/20251220_E_1_2_FCMC/appearance_localgroup60_20261127_e12"
+
+[recordings."20251220_E_1_3_FCMC"]
+package = "s14_bottomup_3node_reviewed_m3dfull"
+cache_dir = "20261110/work/c01_s16_predictions/bottomup"
+appearance_run = "H:/appearance_staging/20251220_E_1_3_FCMC/appearance_local60_20261127_e13"
+appearance_run_group = "H:/appearance_staging/20251220_E_1_3_FCMC/appearance_localgroup60_20261127_e13"
+
+[recordings."20251223_G_1_1_FCMC"]
+package = "s14_bottomup_3node_reviewed_m3dfull"
+cache_dir = "20261110/work/c01_s16_predictions/bottomup"
+appearance_run = "H:/appearance_staging/20251223_G_1_1_FCMC/appearance_local60_20261127_g11"
+appearance_run_group = "H:/appearance_staging/20251223_G_1_1_FCMC/appearance_localgroup60_20261127_g11"
+
+[recordings."20251223_G_1_2_FCMC"]
+package = "s14_bottomup_3node_reviewed_m3dfull"
+cache_dir = "20261110/work/c01_s16_predictions/bottomup"
+appearance_run = "H:/appearance_staging/20251223_G_1_2_FCMC/appearance_local60_20261127_g12"
+appearance_run_group = "H:/appearance_staging/20251223_G_1_2_FCMC/appearance_localgroup60_20261127_g12"
+
+[recordings."20251223_G_1_3_FCMC"]
+package = "s14_bottomup_3node_reviewed_m3dfull"
+cache_dir = "20261110/work/c01_s16_predictions/bottomup"
+appearance_run = "H:/appearance_staging/20251223_G_1_3_FCMC/appearance_local60_20261127_g13"
+appearance_run_group = "H:/appearance_staging/20251223_G_1_3_FCMC/appearance_localgroup60_20261127_g13"
+
+[recordings."20260109_O_1_1_FCMC"]
+package = "s14_bottomup_3node_reviewed_m3dfull"
+cache_dir = "20261110/work/c01_s16_predictions/bottomup"
+appearance_run = "H:/appearance_staging/20260109_O_1_1_FCMC/appearance_local60_20261127_o11"
+appearance_run_group = "H:/appearance_staging/20260109_O_1_1_FCMC/appearance_localgroup60_20261127_o11"
+
+[recordings."20260109_O_1_2_FCMC"]
+package = "s14_bottomup_3node_reviewed_m3dfull"
+cache_dir = "20261110/work/c01_s16_predictions/bottomup"
+appearance_run = "H:/appearance_staging/20260109_O_1_2_FCMC/appearance_local60_20261127_o12"
+appearance_run_group = "H:/appearance_staging/20260109_O_1_2_FCMC/appearance_localgroup60_20261127_o12"
+
+[recordings."20260109_O_1_3_FCMC"]
+package = "s14_bottomup_3node_reviewed_m3dfull"
+cache_dir = "20261110/work/c01_s16_predictions/bottomup"
+appearance_run = "H:/appearance_staging/20260109_O_1_3_FCMC/appearance_local60_20261127_o13"
+appearance_run_group = "H:/appearance_staging/20260109_O_1_3_FCMC/appearance_localgroup60_20261127_o13"
+
+[chain]
+dir_template = "20261110/work/c34_microflip/{rec}__chain-c28-c33-c30v4-c34"
+label_template = "C34-label__{rec}__lam{lam:g}.npz"
+gated_template = "C34-gated__{rec}__lam{lam:g}.npz"
+
+[package]
+csv_template = "20261110/reconstruction_3d/{rec}/{pkg}/{pkg}_3d.csv"
+id_pass_template = "20261110/review_packages/{rec}/{pkg}/id_pass"
+manifest_template = "20261110/review_packages/{rec}/{pkg}/review_manifest.json"

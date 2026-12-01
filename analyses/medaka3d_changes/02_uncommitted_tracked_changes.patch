@@ -1,0 +1,264 @@
+diff --git a/AGENTS.md b/AGENTS.md
+index 3f22698..0d9af24 100644
+--- a/AGENTS.md
++++ b/AGENTS.md
+@@ -72,7 +72,9 @@ needed, with checks appropriate to the calculation.
+ 
+ ## Scientific constraints
+ 
+-- Exclude each recording's first 300 seconds from analysis coverage. Verify
++- Exclude each recording's first 60 seconds from analysis coverage
++  ([decision 2026-11-27](docs/decisions/2026-11-27-analysis-start-60s.md); it was
++  300 seconds before, and earlier runs say which they used). Verify
+   timestamp origins, synchronization, native frame mappings, and sampling
+   before converting frames to seconds; do not assume every file is 166 fps.
+ - Separate valid position, observed versus interpolated position, local segment
+diff --git a/analyses/20261108_six_recording_identity/build_references.py b/analyses/20261108_six_recording_identity/build_references.py
+index 124ff74..5a38b80 100644
+--- a/analyses/20261108_six_recording_identity/build_references.py
++++ b/analyses/20261108_six_recording_identity/build_references.py
+@@ -272,10 +272,20 @@ def main():
+             slot_of_id, match_facts = package_to_slots(
+                 pos, xyz, chain_valid, mt["same_slot_max_mm"]
+             )
+-            if match_facts["matched_fraction"] < 0.995:
++            # Gate on observed package positions only (changed 2026-11-27): a position the
++            # package export interpolated across a chain gap has no chain slot to find.
++            observed = np.isfinite(pos).all(axis=2) & ~interpolated_id
++            match_facts["observed_positions"] = int(observed.sum())
++            match_facts["matched_observed_fraction"] = float(
++                ((slot_of_id >= 0) & observed).sum() / max(observed.sum(), 1)
++            )
++            match_facts["unmatched_interpolated_positions"] = int(
++                ((slot_of_id < 0) & np.isfinite(pos).all(axis=2) & interpolated_id).sum()
++            )
++            if match_facts["matched_observed_fraction"] < 0.995:
+                 raise ValueError(
+-                    f"{name}: only {match_facts['matched_fraction']:.4f} of the "
+-                    "package positions find a chain slot"
++                    f"{name}: only {match_facts['matched_observed_fraction']:.4f} of the "
++                    "observed package positions find a chain slot"
+                 )
+ 
+             idp = root / cfg["package"]["id_pass_template"].format(rec=name, pkg=pkg)
+diff --git a/analyses/20261108_six_recording_identity/report_study.py b/analyses/20261108_six_recording_identity/report_study.py
+index 0b09661..4153bfa 100644
+--- a/analyses/20261108_six_recording_identity/report_study.py
++++ b/analyses/20261108_six_recording_identity/report_study.py
+@@ -156,7 +156,8 @@ def main(argv=None):
+                 key = cand if cand == "A0" else f"{cand} ({variant.replace('_', ' ')})"
+                 candidate_paths[name][key] = (e["source"], e["alignment"]["code_to_label"])
+     table = pd.concat(tables, ignore_index=True)
+-    table["short"] = table.recording.str.extract(r"_(K_\d_\d|P_\d_\d)_")[0]
++    # Any group letter: written for K and P, it left E/G/O recordings unnamed ("nan") in the tables.
++    table["short"] = table.recording.str.extract(r"_([A-Z]_\d+_\d+)_")[0]
+     pair_cols = ["pair_F-M1_equal", "pair_F-M2_equal", "pair_M1-M2_equal"]
+     table["pair_mean"] = table[pair_cols].mean(axis=1)
+     cols = [
+diff --git a/analyses/20261109_unreviewed_identity_candidates/run_fifteen.py b/analyses/20261109_unreviewed_identity_candidates/run_fifteen.py
+index a57ec30..6e87113 100644
+--- a/analyses/20261109_unreviewed_identity_candidates/run_fifteen.py
++++ b/analyses/20261109_unreviewed_identity_candidates/run_fifteen.py
+@@ -118,7 +118,8 @@ def export(key, cand) -> bool:
+     return run(
+         key,
+         f"export_{cand}",
+-        [PY, EXPORT[cand], "--run", out, "--sha256", entry["sha256"], "--output", dest],
++        [PY, EXPORT[cand], "--run", out, "--sha256", entry["sha256"], "--output", dest,
++         "--analysis-start-s", 300],
+     )
+ 
+ 
+diff --git a/analyses/20261112_g2_o1_identity_candidates/run_candidates.py b/analyses/20261112_g2_o1_identity_candidates/run_candidates.py
+index 380912c..719de1e 100644
+--- a/analyses/20261112_g2_o1_identity_candidates/run_candidates.py
++++ b/analyses/20261112_g2_o1_identity_candidates/run_candidates.py
+@@ -106,7 +106,8 @@ def export(key, cand) -> bool:
+     return run(
+         key,
+         f"export_{cand}",
+-        [PY, EXPORT[cand], "--run", out, "--sha256", entry["sha256"], "--output", dest],
++        [PY, EXPORT[cand], "--run", out, "--sha256", entry["sha256"], "--output", dest,
++         "--analysis-start-s", 300],
+     )
+ 
+ 
+diff --git a/docs/decisions/2026-09-30-dataset-delivery.md b/docs/decisions/2026-09-30-dataset-delivery.md
+index 746e9bc..d9c3bde 100644
+--- a/docs/decisions/2026-09-30-dataset-delivery.md
++++ b/docs/decisions/2026-09-30-dataset-delivery.md
+@@ -30,6 +30,10 @@ must be represented separately.
+ 
+ ## Analysis time
+ 
++> Changed 2026-11-27: the window starts at 60 s, not 300 s
++> ([decision](2026-11-27-analysis-start-60s.md)). The text below is the original plan.
++
++
+ - Each recording session has its own preparation exclusion, including separate
+   days in a multi-day trial. The analysis window is `[300 s, recording end)` on
+   the recording's documented common time axis.
+diff --git a/src/medaka3d/identity_candidate_export.py b/src/medaka3d/identity_candidate_export.py
+index 87c9edf..188ce70 100644
+--- a/src/medaka3d/identity_candidate_export.py
++++ b/src/medaka3d/identity_candidate_export.py
+@@ -17,7 +17,7 @@ import numpy as np
+ from medaka3d.provenance import provenance
+ 
+ 
+-def _validate(payload: bytes) -> int:
++def _validate(payload: bytes, analysis_start_s: float) -> int:
+     with np.load(io.BytesIO(payload), allow_pickle=False) as archive:
+         names = archive["name"]
+         xyz = archive["xyz_by_identity"]
+@@ -34,8 +34,10 @@ def _validate(payload: bytes) -> int:
+         raise ValueError("identity_labels must contain three distinct strings")
+     if not np.isfinite(times).all() or not (np.diff(times) > 0).all():
+         raise ValueError("Recording times must be finite and strictly increasing")
+-    if (names[times < 300] >= 0).any():
+-        raise ValueError("Candidate must withhold identity before recording time 300 s")
++    if (names[times < analysis_start_s] >= 0).any():
++        raise ValueError(
++            f"Candidate must withhold identity before recording time {analysis_start_s:g} s"
++        )
+     if np.isinf(xyz).any():
+         raise ValueError("Positions may be finite or NaN, never infinite")
+     for code in range(3):
+@@ -47,13 +49,19 @@ def _validate(payload: bytes) -> int:
+     return n
+ 
+ 
+-def export_candidate(run: Path, output: Path, *, candidate: str, expected_sha256: str) -> Path:
++def export_candidate(
++    run: Path, output: Path, *, candidate: str, expected_sha256: str, analysis_start_s: float
++) -> Path:
+     """Copy exactly one checked NPZ to a new directory, with explicit identity policy.
+ 
+     Read only the requested candidate. In particular, S export never opens G,
+     and missing G is an error rather than a fallback to S. Source bytes and all
+     withheld codes/positions are preserved, including on reference-unknown time.
++    ``analysis_start_s`` is the run's own preparation exclusion; the candidate must
++    name nobody before it. It has no default: the caller states it.
+     """
++    if not np.isfinite(analysis_start_s) or analysis_start_s < 0:
++        raise ValueError("analysis_start_s must be a finite, nonnegative time")
+     if candidate not in ("S", "G"):
+         raise ValueError("Only separate S and G exports are supported")
+     source = Path(run).resolve(strict=True) / "evaluation" / f"identity_tracks_{candidate}.npz"
+@@ -61,7 +69,7 @@ def export_candidate(run: Path, output: Path, *, candidate: str, expected_sha256
+     digest = hashlib.sha256(payload).hexdigest()
+     if digest != expected_sha256.lower():
+         raise ValueError(f"Frozen candidate checksum mismatch: {source}")
+-    n = _validate(payload)
++    n = _validate(payload, analysis_start_s)
+     output = Path(output)
+     output.mkdir(parents=True, exist_ok=False)
+     target = output / source.name
+@@ -73,6 +81,7 @@ def export_candidate(run: Path, output: Path, *, candidate: str, expected_sha256
+         )
+         record.param("candidate", candidate)
+         record.param("source_run_id", source.parent.parent.name)
++        record.param("analysis_start_s", float(analysis_start_s))
+         record.param("combine_candidates", False)
+         record.param("fill_withheld_from_other_candidate", False)
+         target.write_bytes(payload)
+@@ -89,7 +98,7 @@ def export_candidate(run: Path, output: Path, *, candidate: str, expected_sha256
+             "fill_withheld_from_other_candidate": False,
+             "withheld_code": -1,
+             "physical_names": "inherited_from_source_not_verified_by_export",
+-            "analysis_start_s": 300.0,
++            "analysis_start_s": float(analysis_start_s),
+             "coverage": "not_certified_by_export; retain_full_post_preparation_denominator",
+         }
+         policy_path = output / "identity_policy.json"
+@@ -108,5 +117,19 @@ def export_cli(candidate: str, argv: list[str] | None = None) -> None:
+         "--sha256", required=True, help="Expected hash from the frozen run provenance"
+     )
+     parser.add_argument("--output", type=Path, required=True, help="New export directory")
++    parser.add_argument(
++        "--analysis-start-s",
++        type=float,
++        required=True,
++        help="The run's preparation exclusion (s); the candidate must name nobody before it",
++    )
+     args = parser.parse_args(argv)
+-    print(export_candidate(args.run, args.output, candidate=candidate, expected_sha256=args.sha256))
++    print(
++        export_candidate(
++            args.run,
++            args.output,
++            candidate=candidate,
++            expected_sha256=args.sha256,
++            analysis_start_s=args.analysis_start_s,
++        )
++    )
+diff --git a/tests/test_identity_candidate_export.py b/tests/test_identity_candidate_export.py
+index dca37b2..ba9e69e 100644
+--- a/tests/test_identity_candidate_export.py
++++ b/tests/test_identity_candidate_export.py
+@@ -33,7 +33,9 @@ def test_separate_exports_preserve_source_bytes_and_s_abstentions(tmp_path):
+     g, ghash = candidate_file(run, "G", [[0, 1, 2], [0, 2, 1]])
+     for candidate, source, digest in (("S", s, shash), ("G", g, ghash)):
+         dest = tmp_path / f"export_{candidate}"
+-        result = export_candidate(run, dest, candidate=candidate, expected_sha256=digest)
++        result = export_candidate(
++            run, dest, candidate=candidate, expected_sha256=digest, analysis_start_s=300
++        )
+         assert result.read_bytes() == source.read_bytes()
+         assert list(dest.glob("*.npz")) == [result]
+         policy = json.loads((dest / "identity_policy.json").read_text())
+@@ -52,9 +54,13 @@ def test_separate_exports_preserve_source_bytes_and_s_abstentions(tmp_path):
+ def test_s_needs_no_g_and_missing_g_never_falls_back(tmp_path):
+     run = tmp_path / "frozen_run"
+     _, digest = candidate_file(run, "S", [[0, 1, 2], [-1, -1, -1]])
+-    export_candidate(run, tmp_path / "s", candidate="S", expected_sha256=digest)
++    export_candidate(
++        run, tmp_path / "s", candidate="S", expected_sha256=digest, analysis_start_s=300
++    )
+     with pytest.raises(FileNotFoundError):
+-        export_candidate(run, tmp_path / "g", candidate="G", expected_sha256=digest)
++        export_candidate(
++            run, tmp_path / "g", candidate="G", expected_sha256=digest, analysis_start_s=300
++        )
+     assert not (tmp_path / "g").exists()
+ 
+ 
+@@ -63,12 +69,14 @@ def test_checksum_failure_and_existing_export_are_not_overwritten(tmp_path):
+     _, digest = candidate_file(run, "S", [[0, 1, 2], [-1, -1, -1]])
+     dest = tmp_path / "export"
+     with pytest.raises(ValueError, match="checksum mismatch"):
+-        export_candidate(run, dest, candidate="S", expected_sha256="0" * 64)
++        export_candidate(run, dest, candidate="S", expected_sha256="0" * 64, analysis_start_s=300)
+     assert not dest.exists()
+-    result = export_candidate(run, dest, candidate="S", expected_sha256=digest)
++    result = export_candidate(
++        run, dest, candidate="S", expected_sha256=digest, analysis_start_s=300
++    )
+     before = {p.name: p.read_bytes() for p in dest.iterdir()}
+     with pytest.raises(FileExistsError):
+-        export_candidate(run, dest, candidate="S", expected_sha256=digest)
++        export_candidate(run, dest, candidate="S", expected_sha256=digest, analysis_start_s=300)
+     assert {p.name: p.read_bytes() for p in dest.iterdir()} == before
+     assert result.exists()
+ 
+@@ -78,5 +86,19 @@ def test_ambiguous_or_invalid_names_are_rejected(tmp_path, names):
+     run = tmp_path / "frozen_run"
+     _, digest = candidate_file(run, "S", names)
+     with pytest.raises(ValueError):
+-        export_candidate(run, tmp_path / "out", candidate="S", expected_sha256=digest)
++        export_candidate(
++            run, tmp_path / "out", candidate="S", expected_sha256=digest, analysis_start_s=300
++        )
+     assert not (tmp_path / "out").exists()
++
++
++def test_names_before_the_stated_start_are_rejected(tmp_path):
++    run = tmp_path / "frozen_run"
++    _, digest = candidate_file(run, "S", [[0, 1, 2], [0, 1, 2]])  # times 300, 301 s
++    with pytest.raises(ValueError, match="before recording time 301 s"):
++        export_candidate(
++            run, tmp_path / "late", candidate="S", expected_sha256=digest, analysis_start_s=301
++        )
++    dest = tmp_path / "ok"
++    export_candidate(run, dest, candidate="S", expected_sha256=digest, analysis_start_s=60)
++    assert json.loads((dest / "identity_policy.json").read_text())["analysis_start_s"] == 60.0
