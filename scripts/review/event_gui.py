@@ -1,48 +1,70 @@
 """Event review GUI (version 2): decide the queued events of one recording, one short clip each.
 
-``python -m scripts.review.event_gui <package> [--appearance <package>/appearance/<run>] [--reviewer NAME]``
+``python -m scripts.review.event_gui <package or folder of packages> [--appearance <package>/appearance/<run>]``
 
 The queue (``event_queue build``) holds only what still needs a human after the ID-pass: appearance
 disagreements with kept names, ranges the ID-pass discarded, and the skeleton jumps / wrong body
-lengths left after the automatic spike repair. Each item plays as a clip (the event +- 1 s, looping,
-0.5x by default) in the three cameras (zoomed onto the fish involved) and a 3D view; the timeline under
-it shows the event, the ID-pass status, the appearance agreement, the body position's step per frame
-(dashed: 6 mm) and the body length against the track's median (band: 0.65-1.25).
+lengths left after the automatic spike repair. Events whose frames overlap are one event (any fish;
+``event_queue.merge_same_stretch``; appearance events stay alone); a merged event starts from its
+members' earlier decisions. Each item plays as a clip (the event +- 1 s, looping,
+0.5x by default) in the three cameras and a 3D view. The timeline under it: the event (yellow outline),
+one lane per fish with its plan, the ID-pass status, the appearance agreement, the body step per frame
+(dashed: 6 mm) and the body length against the track's median (band: 0.65-1.25); a click on a fish lane
+chooses that fish.
 
-Every key shows its effect at once and saves nothing; Enter saves what is shown and moves on. Each item
-opens paused on its problem frame (the largest jump or body-length error, or the first change of
-names); Space plays, R plays from the start of the clip. The proposal is preselected:
+Nothing changes unless the reviewer changes it: an item opens on the tracked 3D (the machine's
+suggestion is only shown as text), paused on its problem frame. Every key previews; Enter saves what is
+shown and moves on; Ctrl+Z undoes step by step (inside an edit: the last point).
 
-* 1 - names: ID-pass or appearance names (appearance and discarded events); skeletons recoloured
-* 2 - bridge on / off: the chosen fish's positions over the range interpolated, drawn in the cameras
-  (projected) and in 3D in the fish's colour, the tracked skeleton thin and grey under it
-* 3 - keep the tracked positions (bridge and discard off)
-* 4 - discard on / off: keep it out (rows stay, flagged not usable, positions filled)
-* A - anchor on / off at the current frame: a frame whose tracked skeleton is right; the bridge passes
-  through it, so a long range can be bridged piece by piece between right frames
-* E - place the chosen fish's nodes by hand on the current frame: click mouth, pectoral, tail in a
-  camera (right-click takes the last click back), then the same in a second camera; each node seen in
-  two cameras is triangulated and drawn at once. E again (or Enter) ends it, Esc drops it. A hand-placed
-  frame is kept and the bridge passes through it, like an anchor (``manual_points.csv``)
-* Enter - save and go on
+The steps (decision ``edit``; ``event_queue.apply_plan``, the same code the export runs):
 
-[ and ] move the event's start / end to the current frame before deciding (e.g. to bridge exactly
-the bad frames), Backspace restores them. S splits the event at the current frame into two that are
-decided separately (``splits.csv``); Shift+S joins the two halves again (their decisions are dropped).
-7 / 8 / 9 choose which fish (ID_1 / ID_2 / ID_3) a bridge or discard applies to: the others stay as
-tracked. Labels in magenta read ``ID-pass name>appearance name``. In the 3D view the bridged positions of the affected fish
-are previewed in white. PageDown / PageUp (or . and ,, or the buttons) next / previous item, U next undecided, Space play/pause,
-R replay, Left/Right one frame (Shift: 10), Up/Down speed, Z camera zoom on/off, double-click a camera
-to show it alone. The filters above select identity / geometry items and undecided ones.
+1. choose a fish: click its skeleton (Ctrl+click adds / removes), 7 / 8 / 9, or its timeline lane
+2. drop its wrong frames: [ at the first, ] at the last (inclusive), D drops or gives back one frame,
+   Backspace / Delete gives back the run under the frame. Frames not dropped stay as tracked. Orange at
+   the top of a fish's lane: its 3D (after the changes) projects more than ``TOP_ERR_PX`` from the top
+   detection - candidates to drop
+3. E (mouse on the wrong camera) on a few dropped frames: this fish's points in that camera on this frame
+   are cleared, click mouth, pectoral, tail there; the other cameras keep its 2D detections (hollow
+   points: drag a wrong one, right-click removes it). Shift+E clears nothing. E / Enter ends, Esc drops,
+   X removes a hand-placed frame
+4. the dropped frames are filled between the kept frame on each side and the hand-placed frames: by
+   default (5) rebuilt from SLEAP's 2D detections - every detection, followed frame by frame from both
+   key frames (``event_queue.track_2d``), triangulated with the top anchor and the fish's usual lengths -
+   and only what SLEAP did not detect interpolated; 2 interpolates everything (node by node) - the run
+   under the frame, else all runs of the chosen fish. Ctrl+1 / 2 / 3
+   leave the top / side1 / side2 camera out for the chosen fish. Top anchor (Shift+5, default on): a node
+   lies on the top camera's ray, so it matches the top detection exactly; the side cameras give only its
+   depth. Turn it off where the fish points at the top camera (stands up, dives)
+5. Enter saves; Ctrl+Z undoes step by step
 
-Decisions are written at every save to ``<package>/event_review/decisions.csv`` (and appended to
-``decisions.log.jsonl``): human-made data, copy them to the shared asset storage after a session.
-The ID-pass ledger is never written. ``export_events`` makes the complete 3D file when all are decided.
+P - partner fix (default on): where a fish was corrected, another fish's detection lying within
+``CLAIM_PX`` of its corrected nodes or of a point the reviewer placed for it (same camera, same frame) is
+taken to belong to the corrected fish; the other fish's node is rebuilt without it from its other
+cameras, else interpolated (red x on the detection, red band in that fish's lane). 3 - back to the
+tracked 3D for the chosen fish. 4 - discard the chosen fish. 1 - ID-pass or appearance names for the whole
+event (appearance and discarded events); right only in part: S splits the event at the frame, 1 in the
+right half only.
+
+Seeing (display only): O all lines off / on, H only the chosen fish, T the tracked skeleton (grey) under
+a correction, F the cameras follow the chosen fish, + / - line width, wheel zooms a camera about the
+pointer, right / middle drag pans, Z first undoes the wheel zoom, then the clip zoom off / on;
+double-click a camera to show it alone. S splits the event at the frame into two decided separately
+(``splits.csv``), Shift+S joins them. PageDown / PageUp (or . and ,) next / previous item, U next
+undecided, Space play, R replay, Left / Right one frame (Shift: 10), Up / Down speed.
+
+Decisions are written at every save to ``<package>/event_review/decisions.csv`` (start / end: the
+event's own frames, where names apply; column ``plan``: the JSON of ``event_queue.format_plan``, per fish
+its dropped runs and cameras; older ``bridge`` / ``from2d`` rows and earlier ``intervals`` plans open as the
+equivalent dropped frames) and
+appended to ``decisions.log.jsonl``; hand-placed points to ``manual_points.csv`` (``origin`` click or
+detection). Human-made data: copy them to the shared asset storage after a session. The ID-pass ledger is
+never written. ``export_events`` makes the complete 3D file when all are decided.
 """
 
 from __future__ import annotations
 
 import argparse
+import copy
 import getpass
 import json
 import os
@@ -58,7 +80,7 @@ from scripts.review import event_queue as Q
 from scripts.review import id_correct as C
 from scripts.review import id_segments as S
 from scripts.review import dlt, scene3d
-from scripts.review.export_events import DECISION_COLUMNS, read_decisions
+from scripts.review.export_events import DECISION_COLUMNS, inherit_merged, read_decisions, top_anchor_of
 from scripts.review.review_gui import LABEL_COLORS, VIEWS, ProxyVideo, proxy_fps
 
 PAD_S = 1.0
@@ -66,17 +88,28 @@ SPEEDS = (0.1, 0.25, 0.5, 1.0)
 DEFAULT_SPEED = 0.5
 TRAIL_S = 0.5
 CROP_PAD, CROP_MIN = 60, 150            # proxy pixels
+FOLLOW_PAD, FOLLOW_MIN = 25, 70         # proxy pixels: F follows the chosen fish this tightly
+PICK_PX = 45                            # a click selects the fish whose skeleton is this close (screen pixels)
+WHEEL_STEP = 0.8                        # one wheel notch zooms the camera in by this factor
+LINE_SCALES = (0.35, 0.5, 0.7, 1.0, 1.4, 2.0)
+SETTINGS = ("medaka-mating-pipeline", "event_gui")
 GREY = (160, 160, 160)
 STATUS_RGB = {S.NOT_ANALYSED: (25, 25, 25), S.UNWATCHED: (90, 90, 100), S.WATCHED_SAFE: (63, 163, 77),
               S.WATCHED_DANGER: (150, 170, 60), S.UNUSABLE: (200, 60, 60)}
 APPEAR_RGB = ((45, 45, 45), (63, 163, 77), (230, 60, 200))
 APPEAR_BGR = (200, 60, 230)     # label text where appearance names a fish differently from the ID-pass
-KEYS = {"appearance": "1", "bridge": "2", "keep": "3", "discard": "4"}
-TEXT = {"appearance": "names: ID-pass / appearance", "bridge": "bridge the chosen fish (on / off)",
-        "keep": "keep the tracked positions", "discard": "discard (on / off)"}
+KEYS = {"appearance": "1", "bridge": "2", "keep": "3", "discard": "4", "from2d": "5"}
+METHOD_TEXT = {"interp": "interpolated", "sleap": "rebuilt from SLEAP 2D", "from2d": "rebuilt from 2D (given detections)"}
+REBUILT = ("sleap", "from2d")
+TOP_ERR_PX = 15.0       # source px: the 3D projected into the top camera this far from the top detection
+TEXT = {"appearance": "names: ID-pass / appearance",
+        "bridge": "fill dropped frames: interpolate only",
+        "keep": "this fish back to my 3D (clears its drops, hand frames)",
+        "discard": "discard this fish (on / off)",
+        "from2d": "fill dropped frames: from SLEAP 2D (default; Ctrl+1/2/3 cameras)"}
 NODE_LETTERS = {"mouth": "M", "pectoral": "P", "tail": "T"}
-PROPOSAL_TEXT = {"appearance": "appearance names, tracked positions", "bridge": "ID-pass names, bridge positions",
-                 "keep": "ID-pass names, tracked positions", "discard": "discard"}
+PROPOSAL_TEXT = {"appearance": "appearance names", "bridge": "bridge the positions", "keep": "nothing",
+                 "discard": "discard", "from2d": "positions from 2D"}
 
 
 class Data:
@@ -108,6 +141,8 @@ class Data:
                        for v in VIEWS]
         self.scale = [man["views"][v]["proxy_width"] / man["views"][v]["source_width"] for v in VIEWS]
         self.lo, self.hi = scene3d.bounds(self.pkg["xyz"])
+        self.det, self.slots = Q.load_detections(package)       # every SLEAP detection, for the "sleap" fill
+        self.raw_events = Q.load_events(self.folder, merge=False)
         self.cam = [dlt.fit(self.pkg["xyz"], self.proj[:, :, v]) for v in range(len(VIEWS))]
         self.app_codes = self.app_bins = self.app_logp = None
         self.pect_pos = self.nodes[:, :, self.pect]
@@ -147,9 +182,89 @@ def bridged(nodes: np.ndarray, a: int, b: int, anchors=(), fixed: dict | None = 
 project = dlt.project
 
 
+def clamp_box(box, W: int, H: int) -> tuple[float, float, float, float]:
+    """``(x0, y0, w, h)`` moved (and shrunk if needed) to lie inside a ``W`` x ``H`` image."""
+    x0, y0, w, h = box
+    w, h = min(w, W), min(h, H)
+    return float(np.clip(x0, 0, W - w)), float(np.clip(y0, 0, H - h)), float(w), float(h)
+
+
+def fit_box(pts: np.ndarray, aspect: float, W: int, H: int, pad: float, min_size: float):
+    """The box of width / height ``aspect`` around the points ``(n, 2)`` plus ``pad``; the whole image if none."""
+    pts = pts[np.isfinite(pts).all(axis=1)] if len(pts) else pts
+    if not len(pts):
+        return 0.0, 0.0, float(W), float(H)
+    (x0, y0), (x1, y1) = pts.min(axis=0) - pad, pts.max(axis=0) + pad
+    cw, ch = max(x1 - x0, min_size), max(y1 - y0, min_size)
+    cw, ch = (ch * aspect, ch) if cw / ch < aspect else (cw, cw / aspect)
+    cw, ch = min(cw, W), min(ch, H)
+    cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+    return clamp_box((cx - cw / 2, cy - ch / 2, cw, ch), W, H)
+
+
+def zoom_box(box, cx: float, cy: float, factor: float, W: int, H: int, min_size: float = 30.0):
+    """``box`` scaled by ``factor`` (< 1 zooms in) about the image point ``(cx, cy)``, which stays where it is
+    on screen; the aspect is kept and the box stays inside the image."""
+    x0, y0, w, h = box
+    nw = float(np.clip(w * factor, min_size, W))
+    nh = nw * h / w
+    if nh > H:
+        nh, nw = float(H), H * w / h
+    return clamp_box((cx - (cx - x0) * nw / w, cy - (cy - y0) * nh / h, nw, nh), W, H)
+
+
+def skeleton_samples(pts: np.ndarray, edges) -> np.ndarray:
+    """Points along a skeleton's edges (``pts`` ``(N, 2)``, NaN where missing): what a click is measured to."""
+    out = [pts[np.isfinite(pts).all(axis=1)]]
+    for a, b in edges:
+        if np.isfinite(pts[[a, b]]).all():
+            out.append(pts[a] + np.linspace(0, 1, 9)[:, None] * (pts[b] - pts[a]))
+    return np.concatenate(out) if out else np.empty((0, 2))
+
+
+def prefill_clicks(kp_frame_fish: np.ndarray) -> dict:
+    """``{view: [(u, v) or None per node]}`` from one fish's 2D detections ``(V, N, 2)`` (source pixels):
+    E starts from these, so only the wrong points need moving."""
+    out = {}
+    for v, pts in enumerate(kp_frame_fish):
+        row = [(float(p[0]), float(p[1])) if np.isfinite(p).all() else None for p in pts]
+        if any(q is not None for q in row):
+            out[v] = row
+    return out
+
+
+def nearest_point(points: list, x: float, y: float, max_dist: float) -> int | None:
+    """Index of the point of ``points`` (``(x, y)`` or None) closest to ``(x, y)``, if within ``max_dist``."""
+    best, best_d = None, max_dist
+    for j, q in enumerate(points):
+        if q is None:
+            continue
+        dist = float(np.hypot(q[0] - x, q[1] - y))
+        if dist <= best_d:
+            best, best_d = j, dist
+    return best
+
+
+def nearest_fish(samples: dict, x: float, y: float, max_dist: float) -> int | None:
+    """The fish ``k`` of ``{k: (n, 2) screen points}`` closest to ``(x, y)``, if within ``max_dist``."""
+    best, best_d = None, max_dist
+    for k, pts in samples.items():
+        if not len(pts):
+            continue
+        dist = float(np.min(np.hypot(pts[:, 0] - x, pts[:, 1] - y)))
+        if dist <= best_d:
+            best, best_d = k, dist
+    return best
+
+
 class ViewLabel(QtWidgets.QLabel):
+    """A camera: click (on release, so a drag is not a click), left drag (moves a node while placing nodes),
+    right / middle drag pans, wheel zooms."""
     double_clicked = QtCore.pyqtSignal()
     clicked = QtCore.pyqtSignal(float, float, bool)        # x, y in the label, right button
+    wheeled = QtCore.pyqtSignal(float, float, float)       # x, y, notches (+ = away from the user)
+    panned = QtCore.pyqtSignal(float, float)               # dx, dy in screen pixels
+    dragged = QtCore.pyqtSignal(float, float, int)         # x, y, phase: 0 left press, 1 move, 2 release
 
     def __init__(self):
         super().__init__()
@@ -157,12 +272,41 @@ class ViewLabel(QtWidgets.QLabel):
         self.setSizePolicy(QtWidgets.QSizePolicy.Ignored, QtWidgets.QSizePolicy.Ignored)
         self.setAlignment(QtCore.Qt.AlignCenter)
         self.setStyleSheet("background:black;")
+        self._press, self._last, self._dragging, self._skip_release = None, None, False, False
 
     def mouseDoubleClickEvent(self, _e):
+        self._skip_release = True                         # its release is not a second click
         self.double_clicked.emit()
 
     def mousePressEvent(self, e):
-        self.clicked.emit(float(e.x()), float(e.y()), e.button() == QtCore.Qt.RightButton)
+        self._press = self._last = (e.x(), e.y(), e.button())
+        self._dragging = False
+        if e.button() == QtCore.Qt.LeftButton:
+            self.dragged.emit(float(e.x()), float(e.y()), 0)
+
+    def mouseMoveEvent(self, e):
+        if self._press is None:
+            return
+        if self._press[2] == QtCore.Qt.LeftButton:
+            self.dragged.emit(float(e.x()), float(e.y()), 1)
+            return
+        if not self._dragging and abs(e.x() - self._press[0]) + abs(e.y() - self._press[1]) > 4:
+            self._dragging = True
+        if self._dragging:
+            self.panned.emit(float(e.x() - self._last[0]), float(e.y() - self._last[1]))
+            self._last = (e.x(), e.y(), self._press[2])
+
+    def mouseReleaseEvent(self, e):
+        press, dragging, skip = self._press, self._dragging, self._skip_release
+        self._press, self._dragging, self._skip_release = None, False, False
+        if press is not None and press[2] == QtCore.Qt.LeftButton:
+            self.dragged.emit(float(e.x()), float(e.y()), 2)
+        if press is None or dragging or skip:
+            return
+        self.clicked.emit(float(e.x()), float(e.y()), press[2] == QtCore.Qt.RightButton)
+
+    def wheelEvent(self, e):
+        self.wheeled.emit(float(e.x()), float(e.y()), e.angleDelta().y() / 120)
 
 
 def show(label: QtWidgets.QLabel, bgr: np.ndarray):
@@ -201,60 +345,95 @@ class View3D(QtWidgets.QLabel):
 
 
 class Timeline(QtWidgets.QWidget):
+    """The clip under the cameras: the event, one lane per fish with its plan, the ID-pass status, the
+    appearance agreement, the body step per frame and the body length."""
     seek = QtCore.pyqtSignal(int)
-    ROWS = ("event", "ID-pass", "appear.", "step", "length")
+    HS = (0.06, 0.09, 0.09, 0.09, 0.065, 0.065, 0.25, 0.25)     # event, 3 fish lanes, ID-pass, appear., step, length
 
     def __init__(self, win):
         super().__init__()
         self.win = win
-        self.setMinimumHeight(170)
+        self.setMinimumHeight(200)
 
     def _x(self, f):
         a, b = self.win.span
         return (f - a) / max(b - a, 1) * (self.width() - 1)
 
+    def _rect(self, f0, f1, top, hh, inset=0.0):
+        return QtCore.QRectF(self._x(f0), top + hh * inset, max(self._x(f1 + 1) - self._x(f0), 2), hh * (1 - 2 * inset))
+
     def paintEvent(self, _e):
         win, d = self.win, self.win.d
         p = QtGui.QPainter(self)
         w, h = self.width(), self.height()
-        f = max(10, int(h / 15))
+        f = max(10, int(h / 18))
         font = p.font()
         font.setPixelSize(f)
         p.setFont(font)
         p.fillRect(self.rect(), QtGui.QColor(34, 34, 34))
-        hs = [h * 0.12, h * 0.1, h * 0.1, h * 0.34, h * 0.34]
+        hs = [h * x for x in self.HS]
         tops = np.cumsum([0] + hs)
         a, b = win.span
         ta, tb = d.t(a), d.t(b)
+        mid = min(max((ta + tb) // 2, 0), len(d.names) - 1)
         xs = [self._x(d.first + t) for t in range(ta, tb + 2)]
-        # event range (as decided or adjusted)
+        # the event's own frames: an outline, so nothing is hidden under it
         cur = win.row()
         for sib in win.siblings().itertuples():                 # the other halves of a split event, dimmed
             if sib.event_id != cur.event_id:
-                p.fillRect(QtCore.QRectF(self._x(sib.start), tops[0] + hs[0] * 0.25,
-                                         max(self._x(sib.end + 1) - self._x(sib.start), 2), hs[0] * 0.5),
-                           QtGui.QColor(120, 105, 30))
-        s, e = win.range
-        p.fillRect(QtCore.QRectF(self._x(s), tops[0], max(self._x(e + 1) - self._x(s), 2), hs[0]),
-                   QtGui.QColor(230, 200, 0))
-        for (fm, _k) in win.manual:                             # hand-placed frames: green ticks
-            p.fillRect(QtCore.QRectF(self._x(fm) - 2, tops[0], 4, hs[0]), QtGui.QColor(40, 220, 120))
-        for fa in sorted(win.anchors):                          # anchor frames: white ticks
-            p.fillRect(QtCore.QRectF(self._x(fa) - 1.5, tops[0], 3, hs[0]), QtGui.QColor(255, 255, 255))
-        p.setPen(QtGui.QPen(QtGui.QColor(255, 255, 255), 2))
-        for sib in win.siblings().itertuples():
-            if sib.start > cur.root_start:
-                p.drawLine(QtCore.QPointF(self._x(sib.start), tops[0]), QtCore.QPointF(self._x(sib.start), tops[1]))
+                p.fillRect(self._rect(sib.start, sib.end, tops[0], hs[0], 0.3), QtGui.QColor(120, 105, 30))
+        p.setPen(QtGui.QPen(QtGui.QColor(230, 200, 0), 2))
+        p.setBrush(QtCore.Qt.NoBrush)
+        p.drawRect(self._rect(int(cur.start), int(cur.end), tops[0], hs[0], 0.15))
+        # one lane per fish: intervals (interpolated: solid; from 2D: hatched), key frames (white), anchors,
+        # hand-placed frames (green), frames fixed as a partner (thin band below)
+        for k in range(3):
+            top, hh = tops[1 + k], hs[1 + k]
+            col = LABEL_COLORS.get(d.name(mid, k), GREY)
+            qc = QtGui.QColor(col[2], col[1], col[0])
+            p.fillRect(QtCore.QRectF(0, top + 1, w, hh - 2), QtGui.QColor(60, 60, 70) if k in win.tracks
+                       else QtGui.QColor(42, 42, 46))
+            fp = win.plan["fish"].get(str(k), {})
+            for s_, e_, m_ in Q.normalize_drop(fp.get("drop", [])):   # dropped frames: filled, red top edge
+                r = self._rect(s_, e_, top, hh, 0.2)
+                p.fillRect(r, qc)
+                if m_ in REBUILT:
+                    p.fillRect(r, QtGui.QBrush(QtGui.QColor(20, 20, 20), QtCore.Qt.BDiagPattern))
+                p.fillRect(QtCore.QRectF(r.x(), top + hh * 0.08, r.width(), hh * 0.14), QtGui.QColor(230, 50, 50))
+            if win.top_err is not None:                         # 3D off the top 2D: orange, top of the lane
+                off = np.flatnonzero(np.nan_to_num(win.top_err[:, k]) > TOP_ERR_PX)
+                for run in (np.split(off, np.flatnonzero(np.diff(off) > 1) + 1) if len(off) else []):
+                    p.fillRect(QtCore.QRectF(self._x(a + run[0]), top + 1,
+                                             max(self._x(a + run[-1] + 1) - self._x(a + run[0]), 2), hh * 0.12),
+                               QtGui.QColor(255, 150, 0))
+            for (fm, kk) in win.manual:
+                if kk == k:
+                    p.fillRect(QtCore.QRectF(self._x(fm) - 2.5, top + 1, 5, hh - 2), QtGui.QColor(40, 220, 120))
+            src = win.result_src[:, k] if win.result_src is not None else []
+            auto = np.flatnonzero(np.asarray(src) == 4)
+            if len(auto):
+                for run in np.split(auto, np.flatnonzero(np.diff(auto) > 1) + 1):
+                    p.fillRect(QtCore.QRectF(self._x(a + run[0]), top + hh * 0.78,
+                                             max(self._x(a + run[-1] + 1) - self._x(a + run[0]), 2), hh * 0.2),
+                               QtGui.QColor(255, 120, 120))
+            if win.pending is not None and k in win.tracks:
+                p.setPen(QtGui.QPen(QtGui.QColor(255, 255, 255), 2, QtCore.Qt.DashLine))
+                p.drawLine(QtCore.QPointF(self._x(win.pending), top), QtCore.QPointF(self._x(win.pending), top + hh))
+            cell = QtCore.QRectF(0, top, 7.5 * f, hh)
+            p.fillRect(cell, QtGui.QColor(0, 0, 0, 160))
+            p.setPen(qc)
+            p.drawText(cell.adjusted(3, 0, 0, 0), QtCore.Qt.AlignVCenter,
+                       f"{'> ' if k in win.tracks else ''}{d.pkg['fish_ids'][k]} {d.name(mid, k)}")
         status = d.state["status"]
         for i, t in enumerate(range(ta, tb + 1)):
-            p.fillRect(QtCore.QRectF(xs[i], tops[1] + 2, xs[i + 1] - xs[i] + 0.5, hs[1] - 4),
+            p.fillRect(QtCore.QRectF(xs[i], tops[4] + 2, xs[i + 1] - xs[i] + 0.5, hs[4] - 4),
                        QtGui.QColor(*STATUS_RGB[int(status[t])]))
             if d.app_codes is not None:
                 code = int(d.app_codes[min(t // d.app_bins["step"], len(d.app_codes) - 1)])
                 if win.app_names is not None:                    # per frame, as the labels on the video
                     i_ = int(np.clip(d.first + t - win.span[0], 0, len(win.app_names) - 1))
                     code = 2 if (win.app_names[i_] != d.names[t]).any() else (1 if code else 0)
-                p.fillRect(QtCore.QRectF(xs[i], tops[2] + 2, xs[i + 1] - xs[i] + 0.5, hs[2] - 4),
+                p.fillRect(QtCore.QRectF(xs[i], tops[5] + 2, xs[i + 1] - xs[i] + 0.5, hs[5] - 4),
                            QtGui.QColor(*APPEAR_RGB[code]))
         # where the names change: appearance (magenta, after snapping) and the ID-pass (white, dashed)
         marks = []
@@ -266,28 +445,25 @@ class Timeline(QtWidgets.QWidget):
                   for i in np.flatnonzero((np.diff(led, axis=0) != 0).any(axis=1)) + 1]
         for fr, pen in marks:
             p.setPen(pen)
-            p.drawLine(QtCore.QPointF(self._x(fr), tops[2]), QtCore.QPointF(self._x(fr), h))
-        tracks = win.tracks
-        for row, series, ref, top in ((3, d.step, (Q.JUMP_MM,), 15.0), (4, d.length_ratio, Q.LENGTH_RANGE, 1.6)):
+            p.drawLine(QtCore.QPointF(self._x(fr), tops[5]), QtCore.QPointF(self._x(fr), h))
+        for row, series, ref, top_v in ((6, d.step, (Q.JUMP_MM,), 15.0), (7, d.length_ratio, Q.LENGTH_RANGE, 1.6)):
             y0, hh = tops[row] + 3, hs[row] - 6
 
-            def y_of(v, y0=y0, hh=hh, top=top):
-                return y0 + hh * (1 - min(max(v, 0.0), top) / top)
+            def y_of(v, y0=y0, hh=hh, top_v=top_v):
+                return y0 + hh * (1 - min(max(v, 0.0), top_v) / top_v)
             p.setPen(QtGui.QPen(QtGui.QColor(150, 150, 150), 1, QtCore.Qt.DashLine))
-            for r in ref:
-                p.drawLine(QtCore.QPointF(0, y_of(r)), QtCore.QPointF(w, y_of(r)))
-            for k in tracks:
-                col = LABEL_COLORS.get(d.name(min(max((ta + tb) // 2, 0), len(d.names) - 1), k), GREY)
+            for r_ in ref:
+                p.drawLine(QtCore.QPointF(0, y_of(r_)), QtCore.QPointF(w, y_of(r_)))
+            for k in win.tracks:
+                col = LABEL_COLORS.get(d.name(mid, k), GREY)
                 p.setPen(QtGui.QPen(QtGui.QColor(col[2], col[1], col[0]), 2))
                 vals = series[ta:tb + 1, k]
                 pts = [QtCore.QPointF(xs[i], y_of(v)) for i, v in enumerate(vals) if np.isfinite(v)]
                 if len(pts) > 1:
                     p.drawPolyline(QtGui.QPolygonF(pts))
         p.setPen(QtGui.QColor(215, 215, 215))
-        labels = list(self.ROWS)
-        labels[3], labels[4] = "step mm (6)", "length/med"
-        for i, name in enumerate(labels):
-            cell = QtCore.QRectF(0, tops[i], 6 * f, hs[i])
+        for i, name in ((0, "event"), (4, "ID-pass"), (5, "appear."), (6, "step mm (6)"), (7, "length/med")):
+            cell = QtCore.QRectF(0, tops[i], 7.5 * f, hs[i])
             p.fillRect(cell, QtGui.QColor(0, 0, 0, 150))
             p.drawText(cell.adjusted(3, 0, 0, 0), QtCore.Qt.AlignVCenter, name)
         for sec in range(int((b - a) / d.fps) + 1):
@@ -301,11 +477,17 @@ class Timeline(QtWidgets.QWidget):
     def mousePressEvent(self, e):
         a, b = self.win.span
         f = int(a + e.x() / max(self.width() - 1, 1) * (b - a))
-        if e.y() < self.height() * 0.12:                        # the event row: pick a half of a split event
+        y = e.y() / max(self.height(), 1)
+        if y < self.HS[0]:                                      # the event row: pick a half of a split event
             for sib in self.win.siblings().itertuples():
                 if sib.start <= f <= sib.end and sib.event_id != self.win.row().event_id:
                     self.win.goto(sib.event_id, f)
                     return
+        lane = int((y - self.HS[0]) // self.HS[1]) if self.HS[0] <= y < self.HS[0] + 3 * self.HS[1] else None
+        if lane is not None and 0 <= lane < 3 and not self.win.edit:   # a click on a fish lane chooses that fish
+            self.win.tracks = [lane]
+            self.win.crops = {}
+            self.win.changed()
         self.seek.emit(f)
 
 
@@ -318,10 +500,29 @@ class Main(QtWidgets.QMainWindow):
         self.log_path = self.d.folder / "decisions.log.jsonl"
         dec = read_decisions(self.d.folder)
         self.decisions = {r.event_id: {c: getattr(r, c) for c in DECISION_COLUMNS[1:]} for r in dec.itertuples()}
+        for e in self.d.events.itertuples():                   # merged events: their members' decisions
+            if e.event_id not in self.decisions and ";" in str(getattr(e, "members", "")):
+                md = Q.merged_decision(e, self.d.raw_events, self.decisions)
+                if md and md["complete"]:
+                    self.decisions[e.event_id] = {**{c: md.get(c, "") for c in DECISION_COLUMNS[1:]},
+                                                  "inherited": md["note"]}
         self.items = self.d.events
         self.i, self.pos, self.playing, self.speed = 0, 0.0, True, DEFAULT_SPEED
         self.zoom_on, self.solo = True, None
         self.edit, self.view_tf = None, {}
+        # display only (nothing saved with a decision): lines on / off, only the chosen fish, follow it,
+        # line width, and the wheel zoom of each camera
+        self.settings = QtCore.QSettings(*SETTINGS)
+        self.overlay = True
+        self.only_chosen = self.settings.value("only_chosen", False, type=bool)
+        self.follow = self.settings.value("follow", False, type=bool)
+        self.line_scale = float(self.settings.value("line_scale", 1.0, type=float))
+        self.follow_zoom = 1.0
+        self.manual_box, self.view_box, self.view_shape, self.pick_pts = {}, {}, {}, {}
+        self.drag, self.press_on_point = None, False          # (view, node) being dragged while placing nodes
+        self.show_tracked = False                             # T: the tracked skeleton under a correction (grey)
+        self.undo_stack, self.pending, self.result_key = [], None, None
+        self.result = self.result_src = self.claimed = self.top_err = None
         self.manual_path = self.d.folder / Q.MANUAL_FILE
         self.manual_saved = Q.read_manual(self.d.folder)
         self.t_item, self.last_tick = time.time(), time.time()
@@ -359,6 +560,9 @@ class Main(QtWidgets.QMainWindow):
             lab = ViewLabel()
             lab.double_clicked.connect(lambda v=v: None if self.edit else self.toggle_solo(v))
             lab.clicked.connect(lambda x, y, right, v=v: self.view_click(v, x, y, right))
+            lab.wheeled.connect(lambda x, y, n, v=v: self.view_wheel(v, x, y, n))
+            lab.panned.connect(lambda dx, dy, v=v: self.view_pan(v, dx, dy))
+            lab.dragged.connect(lambda x, y, phase, v=v: self.view_drag(v, x, y, phase))
             grid.addWidget(lab, 1)
             self.cams.append(lab)
         self.view3d = View3D()
@@ -396,6 +600,11 @@ class Main(QtWidgets.QMainWindow):
         self.split.setStretchFactor(0, 6)
         self.split.setStretchFactor(1, 2)
         self.split.setStretchFactor(2, 1)
+        self.info.setMinimumHeight(60)
+        saved = self.settings.value("splitter")
+        if saved is None or not self.split.restoreState(saved):
+            self.split.setSizes([620, 200, 180])               # cameras get most of the height
+        self.split.splitterMoved.connect(lambda *_: self.settings.setValue("splitter", self.split.saveState()))
         lay.addWidget(self.split, 1)
         nav = QtWidgets.QHBoxLayout()
         self.frame_label = QtWidgets.QLabel()
@@ -438,27 +647,50 @@ class Main(QtWidgets.QMainWindow):
         self.i = int(np.clip(i, 0, len(self.items) - 1))
         r, d = self.row(), self.d
         prev = self.decisions.get(r.event_id)
-        self.range = (int(prev["start"]), int(prev["end"])) if prev else (int(r.start), int(r.end))
+        self.inherited = prev.get("inherited", "") if prev else ""
+        if prev is None and ";" in str(getattr(r, "members", "")):   # partly decided before the merge: prefill
+            md = Q.merged_decision(r, d.raw_events, self.decisions)
+            if md:
+                prev, self.inherited = {c: md.get(c, "") for c in DECISION_COLUMNS[1:]}, md["note"] + " (partly)"
+        self.range = (int(r.start), int(r.end))                  # the event's own frames
         pad = int(PAD_S * d.fps)
         self.span = (max(d.first, int(r.root_start) - pad),
                      min(d.first + len(d.pkg["frames"]) - 1, int(r.root_end) + pad))
         self.tracks = Q.decision_tracks(r, prev.get("tracks", "") if prev else "")
-        self.names_app, self.pos_action = Q.parse_decision(prev["decision"] if prev else r.proposal)
-        self.anchors = set(Q.parse_anchors(prev.get("anchors", "")) if prev else [])
-        self.edit = None
-        mine = self.manual_saved[self.manual_saved.event_id == r.event_id]
-        self.manual = {key: {"nodes": nodes, "clicks": self.clicks_of(mine, *key)}
+        if prev:
+            self.names_app, pos = Q.parse_decision(prev["decision"])
+        else:                                                    # default: your 3D as it is, nothing changed
+            self.names_app, pos = Q.parse_decision(r.proposal)[0], "keep"
+        self.discard = pos == "discard"
+        self.plan = Q.parse_plan(prev.get("plan", "")) if prev and pos == "edit" else Q.empty_plan()
+        if prev and pos in ("bridge", "from2d"):                 # an older decision, shown as dropped frames
+            a, b = int(prev["start"]), int(prev["end"])
+            for k in self.tracks:
+                fp = Q.fish_plan(self.plan, k)
+                Q.drop_frames(fp, a, b, "interp" if pos == "bridge" else "from2d")
+                for f in Q.parse_anchors(prev.get("anchors", "")):
+                    Q.keep_frames(fp, f, f)
+                if pos == "from2d":
+                    fp["views"] = Q.parse_views(prev.get("views", ""))
+            self.plan["top_anchor"] = top_anchor_of(prev.get("top_anchor", True))
+        self.edit, self.pending, self.undo_stack, self.result_key = None, None, [], None
+        mine = Q.manual_for(self.manual_saved, r)
+        self.manual = {key: {"nodes": nodes, **self.clicks_of(mine, *key)}
                        for key, nodes in Q.manual_nodes(mine, list(d.pkg["node_names"])).items()}
         self.playing, self.t_item = False, time.time()
-        self.crops = {}
+        self.crops, self.manual_box, self.follow_zoom = {}, {}, 1.0
         allowed = Q.event_options(r, d.app_bins is not None)
         self.app_names = (Q.appearance_naming(d.app_bins, d.names, d.first, *self.span, d.app_logp, d.pect_pos)
                           if d.app_bins is not None else None)
         self.pos = float(self.focus_frame(r))
         self.update_preview()
         for dec, btn in self.buttons.items():
-            btn.setEnabled(dec in allowed or dec != "appearance")
-            btn.setToolTip("" if dec in allowed or dec != "appearance" else DISABLED_TIP)
+            on = dec in allowed or dec != "appearance"
+            btn.setEnabled(on)
+            btn.setToolTip("" if on else DISABLED_TIP)
+            if dec == "appearance":                              # say why 1 does nothing here
+                btn.setText(f"{KEYS[dec]}  {TEXT[dec]}" if on else
+                            f"{KEYS[dec]}  names: not for this event (geometry events keep the ID-pass names)")
         self.style_buttons()
         self.update_info()
         self.render()
@@ -490,84 +722,432 @@ class Main(QtWidgets.QMainWindow):
         return a + int(dev.max(axis=1).argmax())
 
     def update_preview(self):
-        """The positions the current choices give, per chosen track over the range (bridge only)."""
+        """Every fish over the clip after the plan (and the hand-placed frames, the one being placed too)."""
         d = self.d
-        a, b = d.t(self.range[0]), d.t(self.range[1])
-        self.preview = {}
-        if self.pos_action == "bridge":
-            anchors = [d.t(f) for f in self.anchors]
-            for k in self.tracks:
-                fixed = {d.t(f): m["nodes"] for (f, kk), m in self.manual.items() if kk == k}
-                self.preview[k] = bridged(d.nodes[:, k], a, b, anchors, fixed)
+        hand = {key: m["nodes"] for key, m in self.manual.items()}
+        if self.edit:
+            nodes, _err = self.edit_nodes()
+            if np.isfinite(nodes).all(axis=1).any():
+                hand[(self.edit["frame"], self.edit["track"])] = nodes
+        names = list(d.pkg["node_names"])
+        placed = {}                                              # the reviewer's own points: partner evidence
+        entries = list(self.manual.items()) + ([((self.edit["frame"], self.edit["track"]), self.edit)]
+                                               if self.edit else [])
+        for key_, m_ in entries:
+            for v, pts in m_["clicks"].items():
+                got = {names[j]: q for j, q in enumerate(pts)
+                       if q is not None and m_.get("origin", {}).get((v, j), "click") == "click"}
+                if got:
+                    placed.setdefault(key_, {})[v] = got
+        key = (Q.format_plan(self.plan), tuple(sorted((f, k, np.nan_to_num(v).round(4).tobytes())
+                                                      for (f, k), v in hand.items())),
+               repr(sorted((k_, sorted(v_.items())) for k_, v_ in placed.items())))
+        if key != self.result_key:
+            self.result, self.result_src, self.claimed = Q.apply_plan(d.nodes, d.kp, d.cam, self.plan, hand, d.first,
+                                                                      *self.span, clicks=placed, det=d.det,
+                                                                      slots=d.slots)
+            self.result_key = key
+            lo, hi = d.t(self.span[0]), d.t(self.span[1])
+            m_, K_, N_ = self.result.shape[:3]
+            uv = project(d.cam[0], self.result.reshape(-1, 3)).reshape(m_, K_, N_, 2)
+            err = np.linalg.norm(uv - d.kp[lo:hi + 1, :, 0], axis=3)
+            with np.errstate(all="ignore"):
+                self.top_err = np.where(np.isfinite(err).any(axis=2), np.nanmax(np.where(np.isfinite(err), err, -1), axis=2),
+                                        np.nan)
+
+    def at(self, frame: int, k: int) -> tuple[np.ndarray, int]:
+        """(nodes after the plan, PLAN_SOURCES index) of track ``k`` on ``frame``."""
+        i = frame - self.span[0]
+        if 0 <= i < len(self.result):
+            return self.result[i, k], int(self.result_src[i, k])
+        return self.d.nodes[self.d.t(frame), k], 0
+
+    # ---- the plan (per fish; nothing is saved until Enter)
+    def snapshot(self):
+        """Remember the state before a change, for Ctrl+Z."""
+        self.undo_stack.append(copy.deepcopy({"plan": self.plan, "manual": self.manual, "names_app": self.names_app,
+                                              "discard": self.discard, "tracks": list(self.tracks),
+                                              "pending": self.pending}))
+        del self.undo_stack[:-200]
+
+    def undo(self):
+        if self.edit:                                            # the last point placed in the cleared camera
+            e = self.edit
+            v = e["view"] if e["view"] is not None else max(e["clicks"], default=None)
+            pts = e["clicks"].get(v, []) if v is not None else []
+            placed = [j for j, q in enumerate(pts) if q is not None]
+            if placed:
+                pts[placed[-1]] = None
+                e["origin"].pop((v, placed[-1]), None)
+                self.changed()
+            else:
+                self.statusBar().showMessage("no point to take back in this camera (Esc drops the edit)", 3000)
+            return
+        if not self.undo_stack:
+            self.statusBar().showMessage("nothing to undo for this event", 3000)
+            return
+        st = self.undo_stack.pop()
+        self.plan, self.manual, self.names_app = st["plan"], st["manual"], st["names_app"]
+        self.discard, self.tracks, self.pending = st["discard"], st["tracks"], st["pending"]
+        self.crops = {}
+        self.statusBar().showMessage(f"undone ({len(self.undo_stack)} more steps can be undone)", 3000)
+        self.changed()
+
+    def fish_label(self, k: int) -> str:
+        return f"{self.d.pkg['fish_ids'][k]} ({self.d.name(self.d.t(int(self.pos)), k)})"
+
+    def run_at(self, k: int, f: int) -> list | None:
+        """The dropped run ``[first, last, method]`` of fish ``k`` holding frame ``f``."""
+        return Q.drop_run_at(self.plan["fish"].get(str(k)), f)
+
+    def has_plan(self) -> bool:
+        return bool(self.manual) or any(fp.get("drop") for fp in self.plan["fish"].values())
+
+    def mark_start(self):
+        """[ : the first wrong frame of the chosen fish."""
+        self.snapshot()
+        self.pending = int(self.pos)
+        self.statusBar().showMessage(f"[ at {self.pending} (first wrong frame) for "
+                                     f"{', '.join(map(self.fish_label, self.tracks))}: go to the last wrong frame and "
+                                     "press ]", 8000)
+        self.changed()
+
+    def mark_end(self):
+        """] : the last wrong frame; frames [ .. ] of the chosen fish are dropped (filled later)."""
+        if self.pending is None:
+            self.statusBar().showMessage("press [ first, at the first wrong frame", 5000)
+            return
+        a, b = sorted((self.pending, int(self.pos)))
+        self.snapshot()
+        for k in self.tracks:
+            Q.drop_frames(Q.fish_plan(self.plan, k), a, b)
+        self.pending = None
+        self.statusBar().showMessage(f"frames {a}-{b} of {', '.join(map(self.fish_label, self.tracks))} dropped and "
+                                     "rebuilt from SLEAP 2D guided by the kept and hand-placed frames (2: interpolate "
+                                     "only). E places some of them by hand; D gives one back", 9000)
+        self.changed()
+
+    def toggle_drop_frame(self):
+        """D: drop this one frame of the chosen fish, or give it back if dropped."""
+        f = int(self.pos)
+        self.snapshot()
+        for k in self.tracks:
+            fp = Q.fish_plan(self.plan, k)
+            if Q.drop_run_at(fp, f):
+                Q.keep_frames(fp, f, f)
+            else:
+                Q.drop_frames(fp, f, f)
+        self.changed()
+
+    def delete_interval(self):
+        """Backspace / Delete: give back the whole dropped run of the chosen fish under the frame."""
+        f = int(self.pos)
+        hit = [(k, self.run_at(k, f)) for k in self.tracks]
+        hit = [(k, r) for k, r in hit if r]
+        if not hit:
+            self.statusBar().showMessage("no dropped frames of the chosen fish here", 3000)
+            return
+        self.snapshot()
+        for k, (a, b, _m) in hit:
+            Q.keep_frames(Q.fish_plan(self.plan, k), a, b)
+        self.statusBar().showMessage(f"frames given back to {', '.join(self.fish_label(k) for k, _ in hit)}", 4000)
+        self.changed()
+
+    def set_method(self, method: str):
+        """2 / 5: how the chosen fish's dropped frames are filled - the run under the frame, else all its runs."""
+        f = int(self.pos)
+        done = []
+        for k in self.tracks:
+            fp = self.plan["fish"].get(str(k))
+            if not fp or not fp.get("drop"):
+                continue
+            run = Q.drop_run_at(fp, f)
+            for a, b, _m in ([run] if run else list(fp["drop"])):
+                done.append((k, a, b))
+        if not done:
+            self.statusBar().showMessage("drop the wrong frames first: [ at the first, ] at the last (or D for one)", 5000)
+            return
+        self.snapshot()
+        for k, a, b in done:
+            Q.drop_frames(Q.fish_plan(self.plan, k), a, b, method)
+        self.statusBar().showMessage(f"dropped frames {METHOD_TEXT[method]}: "
+                                     + ", ".join(f"{self.d.pkg['fish_ids'][k]} {a}-{b}" for k, a, b in done), 5000)
+        self.changed()
+
+    def reset_fish(self):
+        """3: back to the tracked 3D for the chosen fish: its dropped frames, cameras and hand frames go."""
+        self.snapshot()
+        for k in self.tracks:
+            self.plan["fish"].pop(str(k), None)
+            for key in [key for key in self.manual if key[1] == k]:
+                self.manual.pop(key)
+        self.discard, self.pending = False, None
+        self.statusBar().showMessage(f"{', '.join(map(self.fish_label, self.tracks))}: your 3D as tracked "
+                                     "(Ctrl+Z brings the changes back)", 5000)
+        self.changed()
+
+    def toggle_discard(self):
+        self.snapshot()
+        self.discard = not self.discard
+        self.changed()
+
+    def toggle_names(self):
+        if "appearance" not in Q.event_options(self.row(), self.d.app_bins is not None):
+            self.statusBar().showMessage(DISABLED_TIP, 4000)
+            return
+        self.snapshot()
+        self.names_app = not self.names_app
+        self.changed()
 
     # ---- nodes placed by hand
     def clicks_of(self, rows: pd.DataFrame, frame: int, k: int) -> dict:
+        """``{"clicks": {view: [point or None per node]}, "origin": {(view, node): "click" | "detection"}}``."""
         g = rows[(rows.frame == frame) & (rows.track == k)]
         names = list(self.d.pkg["node_names"])
-        out = {}
+        clicks, origin = {}, {}
         for v, h in g.groupby("view"):
             pts = [None] * len(names)
             for row in h.itertuples():
-                pts[names.index(row.node)] = (float(row.u), float(row.v))
-            out[VIEWS.index(v)] = pts
-        return out
+                j = names.index(row.node)
+                pts[j] = (float(row.u), float(row.v))
+                origin[(VIEWS.index(v), j)] = str(getattr(row, "origin", "click") or "click")
+            clicks[VIEWS.index(v)] = pts
+        return {"clicks": clicks, "origin": origin}
 
-    def start_edit(self):
+    def camera_under_mouse(self) -> int | None:
+        pos = QtGui.QCursor.pos()
+        for v, lab in enumerate(self.cams):
+            if lab.isVisible() and lab.rect().contains(lab.mapFromGlobal(pos)):
+                return v
+        return None
+
+    def start_edit(self, from_2d: bool = False):
+        """E (mouse on a camera): this fish's points in that camera on this frame are cleared and placed again;
+        the other cameras keep its 2D detections (drag a wrong one, right-click removes it). Shift+E clears
+        nothing: every camera starts from the detections."""
         if len(self.tracks) != 1:
-            self.statusBar().showMessage("choose one fish with 7 / 8 / 9 first, then E", 5000)
+            self.statusBar().showMessage("choose one fish first (click it, or 7 / 8 / 9), then E", 5000)
             return
-        f, k = int(self.pos), self.tracks[0]
+        v = None if from_2d else self.camera_under_mouse()
+        if v is None and not from_2d:
+            self.statusBar().showMessage("put the mouse on the camera whose points are wrong, then press E "
+                                         "(Shift+E: start from the detections in every camera)", 6000)
+            return
+        d, f, k = self.d, int(self.pos), self.tracks[0]
         self.playing = False
         old = self.manual.get((f, k))
-        self.edit = {"frame": f, "track": k, "clicks": {v: list(p) for v, p in (old["clicks"] if old else {}).items()}}
+        if old:
+            clicks = {u: list(pts) for u, pts in old["clicks"].items()}
+            origin = dict(old.get("origin", {}))
+        else:
+            used = Q.fish_plan(copy.deepcopy(self.plan), k)["views"]
+            clicks = {u: row for u, row in prefill_clicks(d.kp[d.t(f), k]).items() if u in used}
+            origin = {(u, j): "detection" for u, row in clicks.items() for j, q in enumerate(row) if q is not None}
+        if v is not None:
+            clicks[v] = [None] * len(d.pkg["node_names"])
+            origin = {key: o for key, o in origin.items() if key[0] != v}
+        self.snapshot()
+        self.edit = {"frame": f, "track": k, "view": v, "clicks": clicks, "origin": origin}
+        self.statusBar().showMessage(
+            (f"{VIEWS[v]} cleared for {self.fish_label(k)} on frame {f}: click MOUTH, PECTORAL, TAIL there; "
+             if v is not None else "every camera starts from the detections: ")
+            + "drag a wrong point in any camera, right-click removes it, Ctrl+Z takes the last one back; "
+              "E or Enter ends, Esc drops", 10000)
         self.changed()
 
     def edit_nodes(self) -> tuple[np.ndarray, np.ndarray]:
-        """Triangulated nodes ``(N, 3)`` of the clicks so far and the worst reprojection error per node."""
+        """Nodes ``(N, 3)`` of the points being placed (top anchor as in the plan; a node seen by the top camera
+        alone takes the tracked depth) and the worst reprojection error per node."""
         d, e = self.d, self.edit
-        n_nodes = len(d.pkg["node_names"])
-        nodes, err = np.full((n_nodes, 3), np.nan), np.full(n_nodes, np.nan)
+        n_nodes, n_views = len(d.pkg["node_names"]), len(VIEWS)
+        arr = np.full((1, n_views, n_nodes, 2), np.nan)
+        for u, pts in e["clicks"].items():
+            for j, q in enumerate(pts[:n_nodes]):
+                if q is not None:
+                    arr[0, u, j] = q
+        views = [u for u in range(n_views) if np.isfinite(arr[0, u]).all(axis=1).any()]
+        tracked = d.nodes[d.t(e["frame"]), e["track"]][None]
+        nodes = Q.from_2d_nodes(arr, d.cam, views, bool(self.plan.get("top_anchor", True)), fallback=tracked)[0]
+        err = np.full(n_nodes, np.nan)
         for j in range(n_nodes):
-            views = [v for v, pts in e["clicks"].items()
-                     if j < len(pts) and pts[j] is not None and np.isfinite(pts[j]).all()]
-            if len(views) >= 2:
-                X, ev = dlt.triangulate([d.cam[v] for v in views], [e["clicks"][v][j] for v in views])
-                nodes[j], err[j] = X, ev.max()
+            if np.isfinite(nodes[j]).all():
+                errs = [float(np.linalg.norm(project(d.cam[u], nodes[j])[0] - arr[0, u, j]))
+                        for u in views if np.isfinite(arr[0, u, j]).all()]
+                err[j] = max(errs) if errs else np.nan
         return nodes, err
 
     def finish_edit(self):
         e = self.edit
         nodes, err = self.edit_nodes()
         if not np.isfinite(nodes).all(axis=1).any():
-            self.statusBar().showMessage("nothing placed: click each node in at least two cameras (Esc drops)", 5000)
+            self.statusBar().showMessage("nothing placed: each node needs a point in two cameras, or in the top "
+                                         "camera (Esc drops)", 5000)
             return
-        self.manual[(e["frame"], e["track"])] = {"nodes": nodes, "clicks": e["clicks"], "err": err}
+        self.manual[(e["frame"], e["track"])] = {"nodes": nodes, "clicks": e["clicks"], "origin": e["origin"],
+                                                 "err": err}
         self.edit = None
-        if self.pos_action == "discard":
-            self.pos_action = "keep"
-        self.statusBar().showMessage(f"frame {e['frame']}: {int(np.isfinite(nodes).all(axis=1).sum())} nodes placed "
-                                     f"(worst reprojection {np.nanmax(err):.1f} px); Enter saves", 6000)
+        inside = self.run_at(e["track"], e["frame"]) is not None
+        self.statusBar().showMessage(
+            f"frame {e['frame']}: {int(np.isfinite(nodes).all(axis=1).sum())} nodes (worst reprojection "
+            f"{np.nanmax(err):.1f} px); " + ("the filling of the dropped frames passes through it"
+                                             if inside else "this frame is replaced") + "; Enter saves", 9000)
         self.changed()
 
     def drop_manual(self):
-        f, k = int(self.pos), self.tracks[0] if self.tracks else -1
-        if self.manual.pop((f, k), None) is not None:
-            self.changed()
+        """X: remove the hand-placed nodes on this frame (a chosen fish's first, else any fish's). Not on one:
+        go to the nearest hand-placed frame of this event, so a second X removes it."""
+        f = int(self.pos)
+        here = [k for (ff, k) in self.manual if ff == f]
+        if not here:
+            if not self.manual:
+                self.statusBar().showMessage("no hand-placed nodes in this event", 4000)
+                return
+            target = min(self.manual, key=lambda key: abs(key[0] - f))
+            self.playing = False
+            self.seek(target[0])
+            self.statusBar().showMessage(f"hand-placed nodes of {self.d.pkg['fish_ids'][target[1]]} on frame "
+                                         f"{target[0]}: press X again to remove them", 6000)
+            return
+        k = next((k for k in here if k in self.tracks), here[0])
+        self.snapshot()
+        self.manual.pop((f, k))
+        self.statusBar().showMessage(f"hand-placed nodes of {self.d.pkg['fish_ids'][k]} on frame {f} removed "
+                                     "(Ctrl+Z brings them back); Enter saves", 6000)
+        self.changed()
 
     def view_click(self, v: int, x: float, y: float, right: bool):
+        if v not in self.view_tf:
+            return
+        if not self.edit:
+            if not right:
+                self.pick_fish(v, x, y)
+            return
+        if self.press_on_point:                                 # the press was on a point: a drag, not a new one
+            self.press_on_point = False
+            return
+        n_nodes = len(self.d.pkg["node_names"])
+        pts = self.edit["clicks"].setdefault(v, [])
+        pts += [None] * (n_nodes - len(pts))
+        j = nearest_point(self.screen_points(v), x, y, PICK_PX / 2)
+        if right:                                               # right-click on a point: it no longer counts
+            if j is None:
+                self.statusBar().showMessage("right-click on a point to remove it", 3000)
+                return
+            pts[j] = None
+            self.edit["origin"].pop((v, j), None)
+        else:
+            free = [i for i, q in enumerate(pts) if q is None]
+            if not free:
+                self.statusBar().showMessage("every node is placed in this camera: drag a point to move it, "
+                                             "right-click removes it", 4000)
+                return
+            pts[free[0]] = self.to_source(v, x, y)
+            self.edit["origin"][(v, free[0])] = "click"
+        self.changed()
+
+    def to_source(self, v: int, x: float, y: float) -> tuple[float, float]:
+        """Screen position in camera ``v`` -> source-video pixels."""
+        x0, y0, z, ox, oy, s = self.view_tf[v]
+        return (x0 + (x - ox) / z) / s, (y0 + (y - oy) / z) / s
+
+    def screen_points(self, v: int) -> list:
+        """The points being placed in camera ``v``, in screen pixels (None where missing)."""
+        x0, y0, z, ox, oy, s = self.view_tf[v]
+        return [None if q is None else ((q[0] * s - x0) * z + ox, (q[1] * s - y0) * z + oy)
+                for q in self.edit["clicks"].get(v, [])]
+
+    def view_drag(self, v: int, x: float, y: float, phase: int):
+        """Left drag on a point while placing nodes: move it; the 3D follows at once."""
         if not self.edit or v not in self.view_tf:
             return
-        x0, y0, z, ox, oy, s = self.view_tf[v]
-        u, w = (x0 + (x - ox) / z) / s, (y0 + (y - oy) / z) / s      # source-video pixels
-        pts = self.edit["clicks"].setdefault(v, [])
-        if right:
-            while pts and pts[-1] is None:
-                pts.pop()
-            if pts:
-                pts.pop()
-        elif len(pts) < len(self.d.pkg["node_names"]):
-            pts.append((u, w))
-        self.changed()
+        if phase == 0:
+            j = nearest_point(self.screen_points(v), x, y, PICK_PX / 2)
+            self.drag = (v, j) if j is not None else None
+            self.press_on_point = j is not None
+            return
+        if self.drag is None or self.drag[0] != v:
+            return
+        self.edit["clicks"][v][self.drag[1]] = self.to_source(v, x, y)
+        self.edit["origin"][(v, self.drag[1])] = "click"
+        if phase == 2:
+            self.drag = None
+            self.changed()
+        else:
+            self.render()
+
+    def pick_fish(self, v: int, x: float, y: float):
+        """A click on a fish chooses it alone (Ctrl+click adds or removes it), as 7 / 8 / 9 do."""
+        k = nearest_fish(self.pick_pts.get(v, {}), x, y, PICK_PX)
+        if k is None:
+            self.statusBar().showMessage("no fish under the click (click on a skeleton)", 3000)
+            return
+        if QtWidgets.QApplication.keyboardModifiers() & QtCore.Qt.ControlModifier:
+            self.toggle_track(k)
+        else:
+            self.tracks = [k]
+            self.crops = {}
+            self.changed()
+        t = self.d.t(int(self.pos))
+        chosen = ", ".join(f"{self.d.pkg['fish_ids'][j]} ({self.d.name(t, j)})" for j in self.tracks)
+        self.statusBar().showMessage(f"chosen: {chosen}", 4000)
+
+    def view_wheel(self, v: int, x: float, y: float, notches: float):
+        """Wheel on a camera: zoom about the pointer (with F on: tighter / looser around the chosen fish)."""
+        if v not in self.view_tf or v not in self.view_box:
+            return
+        factor = WHEEL_STEP ** notches
+        if self.follow_active():
+            self.follow_zoom = float(np.clip(self.follow_zoom * factor, 0.3, 6.0))
+        else:
+            x0, y0, z, ox, oy, _s = self.view_tf[v]
+            W, H = self.view_shape[v]
+            self.manual_box[v] = zoom_box(self.view_box[v], x0 + (x - ox) / z, y0 + (y - oy) / z, factor, W, H)
+        self.render()
+
+    def view_pan(self, v: int, dx: float, dy: float):
+        """Right / middle drag on a camera: move the zoomed picture."""
+        if v not in self.view_tf or v not in self.view_box:
+            return
+        if self.follow_active():
+            self.statusBar().showMessage("F follows the chosen fish; press F to pan freely", 3000)
+            return
+        z = self.view_tf[v][2]
+        x0, y0, w, h = self.view_box[v]
+        self.manual_box[v] = clamp_box((x0 - dx / z, y0 - dy / z, w, h), *self.view_shape[v])
+        self.render()
+
+    def follow_active(self) -> bool:
+        return self.follow and bool(self.shown_tracks())
+
+    def shown_tracks(self) -> list[int]:
+        """The fish drawn: the chosen ones with H on, else all three. While placing nodes the placed fish is
+        drawn only as its clicks (its skeleton on that frame is cleared); the others stay as they are."""
+        shown = list(self.tracks) if self.only_chosen else [0, 1, 2]
+        if self.edit and self.edit["track"] not in shown:
+            shown = sorted({*shown, self.edit["track"]})
+        return shown
+
+    def toggle_view(self, what: str):
+        """O lines, H only the chosen fish, F follow, + / - line width: display only, nothing is saved."""
+        if what == "overlay":
+            self.overlay = not self.overlay
+            msg = "lines on" if self.overlay else "lines off: video only (O brings them back)"
+        elif what == "only":
+            self.only_chosen = not self.only_chosen
+            msg = "only the chosen fish drawn (7 8 9 or click to choose)" if self.only_chosen else "all fish drawn"
+        elif what == "follow":
+            self.follow, self.manual_box, self.follow_zoom = not self.follow, {}, 1.0
+            msg = "cameras follow the chosen fish (wheel: tighter / looser)" if self.follow else "follow off"
+        else:
+            i = int(np.argmin([abs(s - self.line_scale) for s in LINE_SCALES]))
+            i = int(np.clip(i + (1 if what == "thicker" else -1), 0, len(LINE_SCALES) - 1))
+            self.line_scale = LINE_SCALES[i]
+            msg = f"line width x{self.line_scale:g}"
+        for key, value in (("only_chosen", self.only_chosen), ("follow", self.follow),
+                           ("line_scale", self.line_scale)):
+            self.settings.setValue(key, value)
+        self.statusBar().showMessage(msg, 3000)
+        self.render()
 
     def changed(self):
         self.update_preview()
@@ -576,35 +1156,55 @@ class Main(QtWidgets.QMainWindow):
         self.render()
 
     def press(self, what: str):
-        r = self.row()
-        if what == "appearance":
-            if "appearance" not in Q.event_options(r, self.d.app_bins is not None):
-                self.statusBar().showMessage(DISABLED_TIP, 4000)
-                return
-            self.names_app = not self.names_app
-        elif what == "bridge":
-            self.pos_action = "keep" if self.pos_action == "bridge" else "bridge"
-        elif what == "keep":
-            self.pos_action = "keep"
-        elif what == "discard":
-            self.pos_action = "keep" if self.pos_action == "discard" else "discard"
+        """Buttons / keys 1-5."""
+        {"appearance": self.toggle_names, "bridge": lambda: self.set_method("interp"), "keep": self.reset_fish,
+         "discard": self.toggle_discard, "from2d": lambda: self.set_method("sleap")}[what]()
+
+    def toggle_from2d_view(self, v: int):
+        """Ctrl+1/2/3: the chosen fish uses the top / side1 / side2 camera (rebuilding from 2D, E's starting
+        points, the partner fix), or leaves it out."""
+        self.snapshot()
+        for k in self.tracks:
+            fp = Q.fish_plan(self.plan, k)
+            views = sorted(set(fp["views"]) ^ {v})
+            if views:
+                fp["views"] = views
+        self.statusBar().showMessage("; ".join(f"{self.fish_label(k)} uses "
+                                               + ", ".join(VIEWS[u] for u in Q.fish_plan(self.plan, k)["views"])
+                                               for k in self.tracks), 5000)
+        self.changed()
+
+    def toggle_top_anchor(self):
+        self.snapshot()
+        self.plan["top_anchor"] = not self.plan.get("top_anchor", True)
+        self.statusBar().showMessage("top anchor on: nodes on the top camera's ray (top bend kept, sides give depth)"
+                                     if self.plan["top_anchor"] else "top anchor off: every camera counts the same",
+                                     5000)
+        self.changed()
+
+    def toggle_partner(self):
+        """P: fix other fish whose detections sat on a corrected fish's nodes."""
+        self.snapshot()
+        self.plan["partner"] = not self.plan.get("partner", True)
+        self.statusBar().showMessage("partner fix on: a detection on a corrected fish's node is taken from the other "
+                                     "fish" if self.plan["partner"] else "partner fix off", 5000)
         self.changed()
 
     def toggle_anchor(self):
-        f = int(self.pos)
-        if not self.range[0] <= f <= self.range[1]:
-            self.statusBar().showMessage("anchors go inside the event range", 4000)
-            return
-        self.anchors ^= {f}
-        if self.anchors and self.pos_action != "bridge":
-            self.pos_action = "bridge"
-        self.changed()
+        """A: as D (an older key)."""
+        self.toggle_drop_frame()
 
     def style_buttons(self):
+        f = int(self.pos)
+        runs = [self.run_at(k, f) for k in self.tracks]
+        methods = {r[2] for r in runs if r}
+        on = {"appearance": self.names_app, "bridge": "interp" in methods, "from2d": bool(methods & set(REBUILT)),
+              "discard": self.discard,
+              "keep": not self.discard and not any(self.plan["fish"].get(str(k), {}).get("drop")
+                                                   or any(kk == k for _f, kk in self.manual) for k in self.tracks)}
         for dec, btn in self.buttons.items():
-            on = self.names_app if dec == "appearance" else dec == self.pos_action
             btn.setStyleSheet(("font-weight:bold; background:#f3c6ef;" if dec == "appearance" else
-                               "font-weight:bold; background:#cfe8ff;") if on else "")
+                               "font-weight:bold; background:#cfe8ff;") if on[dec] else "")
 
     def shown_name(self, r, frame: int, k: int, inside: bool) -> tuple[str, str]:
         """(name drawn for track ``k`` at ``frame``, its ID-pass name): the appearance name where the
@@ -622,46 +1222,77 @@ class Main(QtWidgets.QMainWindow):
         r, d = self.row(), self.d
         prev = self.decisions.get(r.event_id)
         mid = d.t((int(r.start) + int(r.end)) // 2)
-        who = "all three fish" if r.group == "identity" else ", ".join(
-            f"{d.pkg['fish_ids'][k]} ({d.name(mid, k)})" for k in Q.event_tracks(r))
-        sel = " ".join(f"<b>{7 + k}</b> {'[x]' if k in self.tracks else '[ ]'} {d.pkg['fish_ids'][k]} ({d.name(mid, k)})"
-                       for k in range(3))
-        s, e = self.range
+        fish = " &nbsp; ".join(f"<b>{7 + k}</b> {'&#9745;' if k in self.tracks else '&#9744;'} {self.fish_label(k)}"
+                               for k in range(3))
+        lines = []
+        for k in range(3):
+            fp = self.plan["fish"].get(str(k), {})
+            parts = []
+            for a, b, m_ in Q.normalize_drop(fp.get("drop", [])):
+                cams = "" if m_ not in REBUILT else " [" + ", ".join(VIEWS[u].split("_")[0] for u in fp.get("views", [0, 1, 2])) + "]"
+                parts.append(f"{a}-{b} {METHOD_TEXT[m_]}{cams}" if b > a else f"{a} {METHOD_TEXT[m_]}{cams}")
+            hand = sorted(f for f, kk in self.manual if kk == k)
+            if hand:
+                parts.append("hand " + ", ".join(map(str, hand)))
+            auto = int((self.result_src[:, k] == 4).sum())
+            if auto:
+                parts.append(f"{auto} frames fixed as partner")
+            if parts:
+                col = LABEL_COLORS.get(d.name(mid, k), GREY)
+                lines.append(f"<span style='color:rgb({col[2]},{col[1]},{col[0]})'><b>{self.fish_label(k)}</b></span>"
+                             f" dropped " + "; ".join(parts))
+        if self.pending is not None:
+            lines.append(f"<b>[ at {self.pending}</b> - press ] at the last wrong frame")
+        state = "<br>".join(lines) if lines else "nothing changed: your 3D as tracked"
         self.info.setText(
-            f"<b>{r.event_id}: {r.kind}</b> ({r.group}, {who})<br>"
-            f"{r.start / d.fps:.2f}-{r.end / d.fps:.2f} s ({(r.end - r.start + 1) / d.fps:.2f} s); range now "
-            f"{s}-{e}{' (moved with [ ])' if (s, e) != (int(r.start), int(r.end)) else ''}<br>{r.detail}<br>"
-            f"bridge / discard applies to: {sel} &nbsp; (S split here, Shift+S join)<br>"
-            f"shown now (not saved until Enter): names <b>{'APPEARANCE' if self.names_app else 'ID-pass'}</b>, "
-            f"positions <b>{self.pos_action}</b>"
-            f"{f', anchors {sorted(self.anchors)}' if self.anchors else ''}"
-            f"&nbsp;&nbsp; proposal: {PROPOSAL_TEXT[r.proposal]}<br>"
+            f"<b>{r.event_id}</b> {r.kind} - frames {r.start}-{r.end} ({r.start / d.fps:.2f}-{r.end / d.fps:.2f} s) - "
+            f"{str(r.detail)[:220]}<br>"
+            f"fish (click one): {fish}<br>"
+            f"<b>STEPS</b>: choose a fish &rarr; <b>[</b> first wrong frame, <b>]</b> last wrong frame (or <b>D</b> one "
+            f"frame) &rarr; <b>E</b> on a few of them (mouse on the wrong camera) &rarr; they are rebuilt from SLEAP 2D "
+            f"(<b>5</b>, default) or <b>2</b> interpolated &rarr; <b>Enter</b>. &nbsp; Ctrl+Z undo, 3 restore the fish, "
+            f"orange in its lane: 3D off the top 2D<br><b>now</b> (saved with Enter): {state}<br>"
+            f"names <b>{'APPEARANCE' if self.names_app else 'ID-pass'}</b>"
+            f"{' &nbsp; <b>DISCARD</b> ' + ', '.join(map(self.fish_label, self.tracks)) if self.discard else ''}"
+            f" &nbsp; top anchor {'on' if self.plan.get('top_anchor', True) else 'off'} (Shift+5) &nbsp; partner fix "
+            f"{'on' if self.plan.get('partner', True) else 'off'} (P)<br>"
             + self.edit_text()
-            + f"<span style='color:#444'>{HINTS.get(r.kind, GEOMETRY_HINT)}</span>"
-            + (f"<br><span style='color:#1a7f37'>decided: <b>{prev['decision']}</b> by {prev['reviewer']}</span>"
-               if prev else "<br><span style='color:#b35900'>not decided yet</span>"))
+            + f"<span style='color:#555'>{self.hint(r)}</span>"
+            + (f"<br><span style='color:#1a7f37'>saved: <b>{prev['decision']}</b> by {prev['reviewer']}"
+               + (f" - {prev['inherited']}" if prev.get("inherited") else "") + "</span>"
+               if prev else "<br><span style='color:#b35900'>not saved yet"
+               + (f" - prefilled {self.inherited}" if self.inherited else "") + "</span>"))
         n_done = int(self.d.events.event_id.isin(list(self.decisions)).sum())
         self.header.setText(f"<b>{self.d.package.parent.name}</b> &nbsp; item {self.i + 1} / {len(self.items)} in the list")
         self.progress.setText(f"decided {n_done} / {len(self.d.events)}"
                               + ("  - all done: run export_events" if n_done == len(self.d.events) else ""))
 
+    @staticmethod
+    def hint(r) -> str:
+        for kind in ("appearance", "discarded"):
+            if Q.has_kind(r, kind):
+                return HINTS[kind]
+        return GEOMETRY_HINT
+
     def edit_text(self) -> str:
         d = self.d
-        placed = ", ".join(f"{f} {d.pkg['fish_ids'][k]}" for f, k in sorted(self.manual))
         if not self.edit:
-            return (f"<span style='color:#0a6'>hand-placed frames: {placed}</span> (E edits, X drops)<br>"
-                    if placed else "")
+            return ""
         e, names = self.edit, list(d.pkg["node_names"])
         per_view = []
         for v in range(len(VIEWS)):
             pts = e["clicks"].get(v, [])
-            nxt = names[len(pts)] if len(pts) < len(names) else "done"
-            per_view.append(f"{VIEWS[v]}: {len(pts)}/{len(names)} (next {nxt})")
+            have = [j for j in range(len(names)) if j < len(pts) and pts[j] is not None]
+            missing = [names[j] for j in range(len(names)) if j not in have]
+            per_view.append(f"{VIEWS[v]}{' (cleared)' if v == e['view'] else ''}: {len(have)}/{len(names)}"
+                            + (f" (missing {', '.join(missing)})" if missing else ""))
         _nodes, err = self.edit_nodes()
         done = [f"{names[j]} {err[j]:.1f}px" for j in range(len(names)) if np.isfinite(err[j])]
-        return (f"<span style='color:#c00'><b>PLACING NODES</b> of {d.pkg['fish_ids'][e['track']]} on frame "
-                f"{e['frame']}: click {' / '.join(names)} in a camera, then in a second one; right-click undoes."
-                f"</span><br>{' | '.join(per_view)}<br>triangulated: {', '.join(done) or 'none yet'} "
+        return (f"<span style='color:#c00'><b>PLACING POINTS</b> of {self.fish_label(e['track'])} on frame "
+                f"{e['frame']}" + (f", {VIEWS[e['view']]} cleared: click mouth, pectoral, tail there"
+                                   if e["view"] is not None else "")
+                + "; drag a wrong point in any camera, right-click removes it, Ctrl+Z takes the last one back."
+                f"</span><br>{' | '.join(per_view)}<br>3D (worst reprojection): {', '.join(done) or 'none yet'} "
                 f"(E or Enter: done, Esc: drop)<br>")
 
     def next_undecided(self):
@@ -672,22 +1303,25 @@ class Main(QtWidgets.QMainWindow):
         self.statusBar().showMessage("every item in the list is decided", 5000)
 
     def decide(self, *_):
-        """Save what is shown (names, positions, fish, anchors, hand-placed nodes) and go on."""
+        """Save what is shown (names, discard or the per-fish plan with its hand-placed frames) and go on."""
         if self.edit:
             self.finish_edit()
             return
         r = self.row()
-        decision = "discard" if self.pos_action == "discard" else Q.compose_decision(self.names_app, self.pos_action)
-        names_app, _pos = Q.parse_decision(decision)
+        pos = "discard" if self.discard else ("edit" if self.has_plan() else "keep")
+        decision = Q.compose_decision(self.names_app, pos)
         options = Q.event_options(r, self.d.app_bins is not None)
-        if (names_app and "appearance" not in options) or (not names_app and decision not in options):
+        if (self.names_app and "appearance" not in options) or (not self.names_app and pos not in options):
             self.statusBar().showMessage(f"'{decision}' is not an option for a {r.kind} event", 4000)
             return
-        entry = {"decision": decision, "start": self.range[0], "end": self.range[1], "reviewer": self.reviewer,
+        start, end = int(r.start), int(r.end)             # names apply here; a plan carries its own frames
+        entry = {"decision": decision, "start": start, "end": end, "reviewer": self.reviewer,
                  "saved_at": time.strftime("%Y-%m-%d %H:%M:%S"), "seconds_on_item": round(time.time() - self.t_item),
                  "note": "",
-                 "tracks": "" if sorted(self.tracks) == Q.event_tracks(r) else ";".join(map(str, sorted(self.tracks))),
-                 "anchors": ";".join(str(f) for f in sorted(self.anchors)) if self.pos_action == "bridge" else ""}
+                 "tracks": ("" if sorted(self.tracks) == Q.event_tracks(r) else ";".join(map(str, sorted(self.tracks))))
+                 if pos == "discard" else "",
+                 "anchors": "", "views": "", "top_anchor": "",
+                 "plan": Q.format_plan(self.plan) if pos == "edit" else ""}
         self.decisions[r.event_id] = entry
         self.write_decisions()
         self.write_manual(r.event_id)
@@ -727,8 +1361,10 @@ class Main(QtWidgets.QMainWindow):
                     rows.append({"event_id": event_id, "frame": f, "track": k, "node": names[j], "view": VIEWS[v],
                                  "u": q[0], "v": q[1], "x": m["nodes"][j][0], "y": m["nodes"][j][1],
                                  "z": m["nodes"][j][2], "reproj_px": round(err, 2), "reviewer": self.reviewer,
-                                 "saved_at": now})
-        rest = self.manual_saved[self.manual_saved.event_id != event_id]
+                                 "saved_at": now, "origin": m.get("origin", {}).get((v, j), "click")})
+        row = self.items[self.items.event_id == event_id]
+        ids = {event_id, *(str(row.iloc[0].members).split(";") if len(row) and "members" in row else [])}
+        rest = self.manual_saved[~self.manual_saved.event_id.isin(ids)]   # a merged event takes its members' points
         self.manual_saved = pd.concat([rest, pd.DataFrame(rows, columns=Q.MANUAL_COLUMNS)], ignore_index=True)
         if len(self.manual_saved) or self.manual_path.is_file():
             tmp = self.manual_path.with_suffix(".tmp")
@@ -736,7 +1372,8 @@ class Main(QtWidgets.QMainWindow):
             os.replace(tmp, self.manual_path)
 
     def write_decisions(self):
-        rows = [{"event_id": k, **v} for k, v in self.decisions.items()]
+        rows = [{"event_id": k, **{c: v.get(c, "") for c in DECISION_COLUMNS[1:]}}
+                for k, v in self.decisions.items() if not v.get("inherited")]
         tmp = self.decisions_path.with_suffix(".tmp")
         pd.DataFrame(rows, columns=DECISION_COLUMNS).to_csv(tmp, index=False)
         os.replace(tmp, self.decisions_path)
@@ -833,19 +1470,37 @@ class Main(QtWidgets.QMainWindow):
         a, b = d.t(self.span[0]), d.t(self.span[1])
         shown = sorted(set(self.tracks) | set(Q.event_tracks(self.row())))
         pts = (d.proj[a:b + 1][:, shown, v] * d.scale[v]).reshape(-1, 2)
-        pts = pts[np.isfinite(pts).all(axis=1)]
         H, W = shape
-        if not len(pts):
-            box = (0, 0, W, H)
-        else:
-            (x0, y0), (x1, y1) = pts.min(axis=0) - CROP_PAD, pts.max(axis=0) + CROP_PAD
-            cw, ch = max(x1 - x0, CROP_MIN), max(y1 - y0, CROP_MIN)
-            cw, ch = (ch * aspect, ch) if cw / ch < aspect else (cw, cw / aspect)
-            cw, ch = min(cw, W), min(ch, H)
-            cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
-            box = (int(np.clip(cx - cw / 2, 0, W - cw)), int(np.clip(cy - ch / 2, 0, H - ch)), int(cw), int(ch))
+        box = fit_box(pts, aspect, W, H, CROP_PAD, CROP_MIN)
         self.crops[key] = box
         return box
+
+    def follow_box(self, v: int, t: int, shape, aspect: float):
+        """F: a box around the shown fish at frame index ``t`` only (detections, 3D cross, plan result)."""
+        d, s = self.d, self.d.scale[v]
+        pts = []
+        for k in self.shown_tracks():
+            pts += [d.kp[t, k, v] * s, d.proj[t, k, v][None] * s]
+            nodes, src = self.at(d.first + t, k)
+            if src:
+                pts.append(project(d.cam[v], nodes) * s)
+        H, W = shape
+        x0, y0, w, h = fit_box(np.concatenate(pts), aspect, W, H, FOLLOW_PAD, FOLLOW_MIN)
+        return zoom_box((x0, y0, w, h), x0 + w / 2, y0 + h / 2, self.follow_zoom, W, H)
+
+    def camera_box(self, v: int, t: int, shape, aspect: float):
+        """What camera ``v`` shows: the wheel zoom, else F's box, else Z's box of the clip, else everything."""
+        H, W = shape
+        if v in self.manual_box:
+            x0, y0, w, h = self.manual_box[v]
+            if abs(w / h - aspect) > 0.02:                        # the panel was resized: keep width and centre
+                self.manual_box[v] = clamp_box((x0, y0 + h / 2 - w / aspect / 2, w, w / aspect), W, H)
+            return self.manual_box[v]
+        if self.follow_active():
+            return self.follow_box(v, t, shape, aspect)
+        if self.zoom_on:
+            return self.crop(v, shape, aspect)
+        return 0.0, 0.0, float(W), float(H)
 
     def render(self):
         if not hasattr(self, "range"):
@@ -861,94 +1516,150 @@ class Main(QtWidgets.QMainWindow):
             if img is None:
                 continue
             lw_, lh_ = max(50, lab.width()), max(50, lab.height())
-            x0, y0, cw, ch = self.crop(v, img.shape[:2], lw_ / lh_) if self.zoom_on else (0, 0, img.shape[1], img.shape[0])
+            box = self.camera_box(v, t, img.shape[:2], lw_ / lh_)
+            self.view_box[v], self.view_shape[v] = box, (img.shape[1], img.shape[0])
+            x0, y0 = int(box[0]), int(box[1])
+            cw, ch = max(1, int(round(box[2]))), max(1, int(round(box[3])))
             z = min(lw_ / cw, lh_ / ch)
-            out = cv2.resize(img[y0:y0 + ch, x0:x0 + cw], (max(1, int(cw * z)), max(1, int(ch * z))))
-            self.view_tf[v] = (x0, y0, z, (lab.width() - out.shape[1]) / 2, (lab.height() - out.shape[0]) / 2,
-                               d.scale[v])
+            out = cv2.resize(img[y0:y0 + ch, x0:x0 + cw], (max(1, int(cw * z)), max(1, int(ch * z))),
+                             interpolation=cv2.INTER_CUBIC if z > 1.5 else cv2.INTER_LINEAR)
+            ox, oy = (lab.width() - out.shape[1]) / 2, (lab.height() - out.shape[0]) / 2
+            self.view_tf[v] = (x0, y0, z, ox, oy, d.scale[v])
             m = float(np.clip(min(out.shape[:2]) / 450.0, 0.7, 2.5))
-            th = max(1, int(round(2 * m)))
+            th = max(1, int(round(2 * m * self.line_scale)))
             s = d.scale[v]
-            for k in range(3):
+            self.pick_pts[v] = {}
+            for k in range(3):                                   # click targets: every fish, drawn or not
+                nodes_k, src_k = self.at(k_frame, k)
+                pk = [skeleton_samples(d.kp[t, k, v], d.edges), d.proj[t, k, v][None]]
+                if src_k:
+                    pk.append(skeleton_samples(project(d.cam[v], nodes_k), d.edges))
+                pts = np.concatenate(pk)
+                self.pick_pts[v][k] = ((pts[np.isfinite(pts).all(axis=1)] * s - [x0, y0]) * z + [ox, oy])
+            i_clip = k_frame - self.span[0]
+            for k in (self.shown_tracks() if self.overlay else []):
                 name, alt_name = self.shown_name(r, k_frame, k, inside)
                 col = LABEL_COLORS.get(name, GREY)
+                if self.edit and self.edit["frame"] == k_frame and self.edit["track"] == k:
+                    # placing this fish's points: only the points (drawn below) and, thin, the 3D they give
+                    hand = self.hand_nodes(k_frame, k)
+                    if hand is not None:
+                        uv = project(d.cam[v], np.nan_to_num(hand))
+                        qq = ((uv * s - [x0, y0]) * z).astype(int)
+                        okh = np.isfinite(hand).all(axis=1)
+                        for a_, b_ in d.edges:
+                            if okh[a_] and okh[b_]:
+                                cv2.line(out, tuple(qq[a_]), tuple(qq[b_]), col, max(1, th - 1), cv2.LINE_AA)
+                    continue
                 kp = d.kp[t, k, v]
                 ok = np.isfinite(kp).all(axis=1)
                 q = np.nan_to_num((kp * s - [x0, y0]) * z).astype(int)
-                new = self.preview.get(k) if inside else None
-                hand = self.hand_nodes(k_frame, k)
-                if hand is not None:                             # hand-placed nodes replace the tracked ones here
-                    new = None
-                for a, b in d.edges:
-                    if ok[a] and ok[b]:
-                        cv2.line(out, tuple(q[a]), tuple(q[b]), GREY if new is not None else col,
-                                 1 if new is not None else th, cv2.LINE_AA)
-                if new is not None:                              # the bridged skeleton, as it will be exported
-                    uv = project(d.cam[v], new[t - d.t(self.range[0])])
+                nodes_k, src_k = self.at(k_frame, k)
+                # the 2D detection: drawn as the fish where nothing changed it; under a correction only with T
+                if not src_k or self.show_tracked:
+                    for a_, b_ in d.edges:
+                        if ok[a_] and ok[b_]:
+                            cv2.line(out, tuple(q[a_]), tuple(q[b_]), col if not src_k else GREY,
+                                     th if not src_k else 1, cv2.LINE_AA)
+                anchor = None                                    # where the label and ring go
+                if src_k:                                        # the corrected skeleton, as it will be exported
+                    uv = project(d.cam[v], nodes_k)
+                    okn = np.isfinite(uv).all(axis=1)
                     qq = np.nan_to_num((uv * s - [x0, y0]) * z).astype(int)
-                    for a, b in d.edges:
-                        cv2.line(out, tuple(qq[a]), tuple(qq[b]), col, th + 1, cv2.LINE_AA)
-                    cv2.circle(out, tuple(qq[d.head]), max(2, th + 1), col, -1, cv2.LINE_AA)
-                if hand is not None:
-                    uv = project(d.cam[v], np.nan_to_num(hand))
-                    qq = ((uv * s - [x0, y0]) * z).astype(int)
-                    okh = np.isfinite(hand).all(axis=1)
-                    for a, b in d.edges:
-                        if okh[a] and okh[b]:
-                            cv2.line(out, tuple(qq[a]), tuple(qq[b]), (255, 255, 255), th + 3, cv2.LINE_AA)
-                            cv2.line(out, tuple(qq[a]), tuple(qq[b]), col, th + 1, cv2.LINE_AA)
-                    for j in np.flatnonzero(okh):
-                        cv2.circle(out, tuple(qq[j]), max(3, th + 2), col, -1, cv2.LINE_AA)
-                if inside and self.pos_action == "discard" and k in self.tracks:
-                    pr_ = d.proj[t, k, v]
-                    if np.isfinite(pr_).all():
-                        cc = tuple(((pr_ * s - [x0, y0]) * z).astype(int))
-                        cv2.drawMarker(out, cc, (60, 60, 230), cv2.MARKER_TILTED_CROSS, int(30 * m), th + 1)
+                    hand_frame = src_k == 3
+                    for a_, b_ in d.edges:
+                        if okn[a_] and okn[b_]:
+                            if hand_frame:
+                                cv2.line(out, tuple(qq[a_]), tuple(qq[b_]), (255, 255, 255), th + 3, cv2.LINE_AA)
+                            cv2.line(out, tuple(qq[a_]), tuple(qq[b_]), col, th + 1, cv2.LINE_AA)
+                    if okn[d.head]:
+                        cv2.circle(out, tuple(qq[d.head]), max(2, th + 1), col, -1, cv2.LINE_AA)
+                    anchor = tuple(qq[d.pect]) if okn[d.pect] else None
+                if 0 <= i_clip < len(self.claimed):              # detections given to another fish: red x
+                    for jn in np.flatnonzero(self.claimed[i_clip, k, v] & ok):
+                        cv2.drawMarker(out, tuple(q[jn]), (60, 60, 255), cv2.MARKER_TILTED_CROSS, int(12 * m), th)
                 pr = d.proj[t, k, v]
-                if np.isfinite(pr).all():
-                    c = tuple(((pr * s - [x0, y0]) * z).astype(int))
+                if anchor is None and np.isfinite(pr).all():
+                    anchor = tuple(((pr * s - [x0, y0]) * z).astype(int))
                     if not ok.any():
-                        cv2.drawMarker(out, c, col, cv2.MARKER_CROSS, int(14 * m), th)
-                    if k in self.tracks and (r.group == "geometry" or len(self.tracks) < 3):
-                        cv2.circle(out, c, int(26 * m), (0, 230, 255), th, cv2.LINE_AA)
-                    ledger_name = d.name(t, k)
-                    alt = alt_name
-                    name = ledger_name if alt == ledger_name else name
-                    text = ledger_name if alt == ledger_name else f"{ledger_name}>{alt}"   # ID-pass > appearance
-                    org = (int(c[0] + 10 * m), int(c[1] - 10 * m))
-                    cv2.putText(out, text, org, cv2.FONT_HERSHEY_SIMPLEX, 0.8 * m, (0, 0, 0), th + 2, cv2.LINE_AA)
-                    cv2.putText(out, text, org, cv2.FONT_HERSHEY_SIMPLEX, 0.8 * m,
-                                col if alt == name else APPEAR_BGR, th, cv2.LINE_AA)
-            if self.edit and k_frame == self.edit["frame"]:        # the clicks of this camera
+                        cv2.drawMarker(out, anchor, col, cv2.MARKER_CROSS, int(14 * m), th)
+                if anchor is None:
+                    continue
+                if self.discard and k in self.tracks and inside:
+                    cv2.drawMarker(out, anchor, (60, 60, 230), cv2.MARKER_TILTED_CROSS, int(30 * m), th + 1)
+                if k in self.tracks and (r.group == "geometry" or len(self.tracks) < 3):
+                    cv2.circle(out, anchor, int(26 * m), (0, 230, 255), max(1, th - 1), cv2.LINE_AA)
+                ledger_name = d.name(t, k)
+                alt = alt_name
+                name = ledger_name if alt == ledger_name else name
+                text = ledger_name if alt == ledger_name else f"{ledger_name}>{alt}"   # ID-pass > appearance
+                org = (int(anchor[0] + 10 * m), int(anchor[1] - 10 * m))
+                cv2.putText(out, text, org, cv2.FONT_HERSHEY_SIMPLEX, 0.8 * m, (0, 0, 0), th + 2, cv2.LINE_AA)
+                cv2.putText(out, text, org, cv2.FONT_HERSHEY_SIMPLEX, 0.8 * m,
+                            col if alt == name else APPEAR_BGR, th, cv2.LINE_AA)
+            if self.edit and k_frame == self.edit["frame"]:        # the points of this camera
                 names = list(d.pkg["node_names"])
-                for j, q in enumerate(self.edit["clicks"].get(v, [])):
-                    if q is None:
+                pts = self.edit["clicks"].get(v, [])
+                cs = [None if q is None else (int((q[0] * s - x0) * z), int((q[1] * s - y0) * z)) for q in pts]
+                for a_, b_ in d.edges:                           # the placed skeleton of this camera, thin
+                    if a_ < len(cs) and b_ < len(cs) and cs[a_] is not None and cs[b_] is not None:
+                        cv2.line(out, cs[a_], cs[b_], (255, 255, 255), 1, cv2.LINE_AA)
+                dragging = self.drag[1] if self.drag and self.drag[0] == v else None
+                for j, c in enumerate(cs):
+                    if c is None:
                         continue
-                    c = (int((q[0] * s - x0) * z), int((q[1] * s - y0) * z))
-                    cv2.circle(out, c, max(4, th + 3), (255, 255, 255), 2, cv2.LINE_AA)
-                    cv2.putText(out, NODE_LETTERS.get(names[j], names[j][:1]).upper(), (c[0] + 6, c[1] - 6),
-                                cv2.FONT_HERSHEY_SIMPLEX, 0.6 * m, (255, 255, 255), th, cv2.LINE_AA)
-                n_here = len(self.edit["clicks"].get(v, []))
-                msg = f"click {names[n_here].upper()}" if n_here < len(names) else "done here"
-                cv2.putText(out, msg, (8, out.shape[0] - int(12 * m)), cv2.FONT_HERSHEY_SIMPLEX, 0.7 * m,
-                            (60, 60, 255), th + 1, cv2.LINE_AA)
-            if inside:
-                cv2.rectangle(out, (2, 2), (out.shape[1] - 3, out.shape[0] - 3), (0, 230, 255), max(3, th * 2))
-                if self.names_app:
-                    cv2.putText(out, "NAMES: APPEARANCE", (8, int(48 * m)), cv2.FONT_HERSHEY_SIMPLEX, 0.6 * m,
-                                APPEAR_BGR, th, cv2.LINE_AA)
-                if k_frame in self.anchors:
-                    cv2.putText(out, "ANCHOR", (8, int(72 * m)), cv2.FONT_HERSHEY_SIMPLEX, 0.6 * m,
-                                (255, 255, 255), th, cv2.LINE_AA)
-            cv2.putText(out, VIEWS[v], (8, int(24 * m)), cv2.FONT_HERSHEY_SIMPLEX, 0.6 * m, (255, 255, 255), th,
-                        cv2.LINE_AA)
+                    placed = self.edit["origin"].get((v, j)) == "click"
+                    color = (0, 230, 255) if j == dragging else (255, 255, 255) if placed else (190, 190, 190)
+                    cv2.circle(out, c, max(5, th + 4), color, -1 if placed else 2, cv2.LINE_AA)
+                    cv2.putText(out, NODE_LETTERS.get(names[j], names[j][:1]).upper(), (c[0] + 7, c[1] - 7),
+                                cv2.FONT_HERSHEY_SIMPLEX, 0.6 * m, color, max(1, th), cv2.LINE_AA)
+                free = [names[j] for j in range(len(names)) if j >= len(pts) or pts[j] is None]
+                if v == self.edit["view"]:
+                    msg = f"click {free[0].upper()}" if free else "drag a point to move it"
+                else:
+                    msg = "detections: drag a wrong one, right-click removes it" if pts else "not used"
+                cv2.putText(out, msg, (8, out.shape[0] - int(12 * m)), cv2.FONT_HERSHEY_SIMPLEX, 0.6 * m,
+                            (60, 60, 255), th, cv2.LINE_AA)
+            # what happens to the chosen fish on this frame (border in the fish's colour)
+            lines = []
+            for k in self.tracks:
+                col_k = LABEL_COLORS.get(d.name(t, k), GREY)
+                run = self.run_at(k, k_frame)
+                if (k_frame, k) in self.manual:
+                    lines.append((f"{d.pkg['fish_ids'][k]}: hand-placed", col_k))
+                elif run:
+                    lines.append((f"{d.pkg['fish_ids'][k]}: DROPPED ({run[0]}-{run[1]}), {METHOD_TEXT[run[2]]}", col_k))
+            if lines:
+                cv2.rectangle(out, (1, 1), (out.shape[1] - 2, out.shape[0] - 2), lines[0][1], max(2, th))
+            if self.pending is not None:
+                lines.append((f"[ at {self.pending}: ] at the last wrong frame", (255, 255, 255)))
+            if self.names_app and inside:
+                lines.append(("NAMES: APPEARANCE", APPEAR_BGR))
+            for li, (text, col_t) in enumerate(lines):
+                cv2.putText(out, text, (8, int((48 + 22 * li) * m)), cv2.FONT_HERSHEY_SIMPLEX, 0.55 * m, (0, 0, 0),
+                            th + 2, cv2.LINE_AA)
+                cv2.putText(out, text, (8, int((48 + 22 * li) * m)), cv2.FONT_HERSHEY_SIMPLEX, 0.55 * m, col_t, th,
+                            cv2.LINE_AA)
+            title, warn = VIEWS[v], False
+            left_out = [d.pkg["fish_ids"][k] for k in self.tracks
+                        if v not in self.plan["fish"].get(str(k), {}).get("views", [0, 1, 2])]
+            if left_out:
+                title += f"  [left out for {', '.join(left_out)}]"
+                warn = True
+            elif v == 0 and self.plan.get("top_anchor", True):
+                title += "  [top anchor]"
+            cv2.putText(out, title, (8, int(24 * m)), cv2.FONT_HERSHEY_SIMPLEX, 0.6 * m,
+                        (80, 80, 255) if warn else (255, 255, 255), th, cv2.LINE_AA)
             show(lab, out)
         if self.view3d.isVisible():
             self.draw3d(t, inside)
         self.timeline.update()
         self.frame_label.setText(f"frame {k_frame} ({k_frame / d.fps:.2f} s)   speed x{self.speed:g}   "
-                                 f"{'IN EVENT' if inside else ''}   {'PLAYING' if self.playing else 'paused (Space)'}"
-                                 f"   [ ] move start/end, Backspace reset, A anchor, Z zoom")
+                                 f"{'IN EVENT' if inside else ''}   {'PLAYING' if self.playing else 'paused (Space)'}   Ctrl+Z undo |"
+                                 f"   click fish: choose | O lines {'on' if self.overlay else 'OFF'} | "
+                                 f"H only chosen {'ON' if self.only_chosen else 'off'} | "
+                                 f"F follow {'ON' if self.follow else 'off'} | wheel zoom, right-drag pan, Z reset | "
+                                 f"+/- line x{self.line_scale:g}")
 
     def hand_nodes(self, frame: int, k: int) -> np.ndarray | None:
         """Nodes placed by hand for track ``k`` on ``frame``: the edit in progress, else a finished one."""
@@ -966,39 +1677,41 @@ class Main(QtWidgets.QMainWindow):
         d, r = self.d, self.row()
         trail = np.arange(max(0, t - int(TRAIL_S * d.fps)), t + 1, 3)
         fish = []
-        a = d.t(self.range[0])
-        for k in range(3):
+        for k in self.shown_tracks():
             name = self.shown_name(r, d.first + t, k, inside)[0]
-            new = self.preview.get(k) if inside else None
-            hand = self.hand_nodes(d.first + t, k)
             ring = k in self.tracks and (r.group == "geometry" or len(self.tracks) < 3)
-            if new is not None:                                  # tracked: grey dashed; bridged: the fish's colour
-                fish.append({"nodes": d.nodes[t, k], "edges": d.edges, "head": d.head, "color": GREY, "name": "",
-                             "dashed": True})
-            if hand is not None:
-                base = d.nodes[t, k].copy()
-                okh = np.isfinite(hand).all(axis=1)
-                base[okh] = hand[okh]
-                fish.append({"nodes": d.nodes[t, k], "edges": d.edges, "head": d.head, "color": GREY, "name": "",
-                             "dashed": True})
-            fish.append({"nodes": base if hand is not None else new[t - a] if new is not None else d.nodes[t, k],
-                         "edges": d.edges, "head": d.head,
+            editing = self.edit is not None and self.edit["frame"] == d.first + t and self.edit["track"] == k
+            hand = self.hand_nodes(d.first + t, k) if editing else None
+            if editing and hand is None:                         # cleared, nothing triangulated yet
+                continue
+            nodes, src = (hand, 3) if editing else self.at(d.first + t, k)
+            if src and self.show_tracked:                        # the tracked skeleton under a correction (T)
+                fish.append({"nodes": d.nodes[t, k], "edges": d.edges, "head": d.head, "color": GREY,
+                             "name": "", "dashed": True})
+            fish.append({"nodes": nodes, "edges": d.edges, "head": d.head,
                          "color": LABEL_COLORS.get(name, GREY), "name": name, "trail": d.pkg["xyz"][trail, k],
                          "ring": ring})
         img, _ = scene3d.render_scene(self.view3d.width(), self.view3d.height(), self.view3d.orbit, d.lo, d.hi, fish,
-                                      footer="grey dashed: tracked, replaced by the bridge | drag rotate, wheel zoom")
+                                      footer="T: tracked (grey dashed) under a correction | drag rotate, wheel zoom")
         show(self.view3d, img)
 
     # ---- keys
     def keyPressEvent(self, e):
         key, mod = e.key(), e.modifiers()
-        n = 10 if mod & QtCore.Qt.ShiftModifier else 1
-        r = self.row()
-        if self.edit and key not in (QtCore.Qt.Key_E, QtCore.Qt.Key_Escape, QtCore.Qt.Key_Return,
-                                     QtCore.Qt.Key_Enter, QtCore.Qt.Key_Z):
-            self.statusBar().showMessage("placing nodes: click in the cameras; E or Enter ends, Esc drops", 3000)
+        ctrl, shift = bool(mod & QtCore.Qt.ControlModifier), bool(mod & QtCore.Qt.ShiftModifier)
+        n = 10 if shift else 1
+        view_keys = {QtCore.Qt.Key_O: "overlay", QtCore.Qt.Key_H: "only", QtCore.Qt.Key_F: "follow",
+                     QtCore.Qt.Key_Plus: "thicker", QtCore.Qt.Key_Equal: "thicker", QtCore.Qt.Key_Minus: "thinner"}
+        if ctrl and key == QtCore.Qt.Key_Z:
+            self.undo()
             return
-        if key == QtCore.Qt.Key_Space:
+        if self.edit and key not in (QtCore.Qt.Key_E, QtCore.Qt.Key_Escape, QtCore.Qt.Key_Return,
+                                     QtCore.Qt.Key_Enter, QtCore.Qt.Key_Z, *view_keys):
+            self.statusBar().showMessage("placing points: click / drag in the cameras; E or Enter ends, Esc drops", 3000)
+            return
+        if key in view_keys:
+            self.toggle_view(view_keys[key])
+        elif key == QtCore.Qt.Key_Space:
             self.playing = not self.playing
             self.last_tick = time.time()
         elif key == QtCore.Qt.Key_R:
@@ -1013,29 +1726,39 @@ class Main(QtWidgets.QMainWindow):
             self.render()
         elif key in (QtCore.Qt.Key_Return, QtCore.Qt.Key_Enter):
             self.decide()
-        elif QtCore.Qt.Key_1 <= key <= QtCore.Qt.Key_4:
+        elif ctrl and QtCore.Qt.Key_1 <= key <= QtCore.Qt.Key_3:
+            self.toggle_from2d_view(key - QtCore.Qt.Key_1)
+        elif key == QtCore.Qt.Key_Percent or (key == QtCore.Qt.Key_5 and shift):
+            self.toggle_top_anchor()
+        elif QtCore.Qt.Key_1 <= key <= QtCore.Qt.Key_5:
             self.press(Q.DECISIONS[key - QtCore.Qt.Key_1])
-        elif key == QtCore.Qt.Key_A:
-            self.toggle_anchor()
+        elif key in (QtCore.Qt.Key_D, QtCore.Qt.Key_A):
+            self.toggle_drop_frame()
         elif key == QtCore.Qt.Key_E:
             if self.edit:
                 self.finish_edit()
             else:
-                self.start_edit()
+                self.start_edit(from_2d=shift)
         elif key == QtCore.Qt.Key_Escape and self.edit:
             self.edit = None
+            if self.undo_stack:
+                self.undo_stack.pop()                            # the snapshot taken when the edit began
             self.changed()
-        elif key == QtCore.Qt.Key_X and not self.edit:
+        elif key == QtCore.Qt.Key_X:
             self.drop_manual()
         elif key == QtCore.Qt.Key_BracketLeft:
-            self.range = (min(int(self.pos), self.range[1]), self.range[1])
-            self.changed()
+            self.mark_start()
         elif key == QtCore.Qt.Key_BracketRight:
-            self.range = (self.range[0], max(int(self.pos), self.range[0]))
-            self.changed()
-        elif key == QtCore.Qt.Key_Backspace:
-            self.range = (int(r.start), int(r.end))
-            self.changed()
+            self.mark_end()
+        elif key in (QtCore.Qt.Key_Backspace, QtCore.Qt.Key_Delete):
+            self.delete_interval()
+        elif key == QtCore.Qt.Key_P:
+            self.toggle_partner()
+        elif key == QtCore.Qt.Key_T:
+            self.show_tracked = not self.show_tracked
+            self.statusBar().showMessage("tracked skeleton under a correction " +
+                                         ("shown (grey)" if self.show_tracked else "hidden"), 3000)
+            self.render()
         elif key in (QtCore.Qt.Key_PageDown, QtCore.Qt.Key_Period):
             self.load(self.i + 1)
         elif key in (QtCore.Qt.Key_PageUp, QtCore.Qt.Key_Comma):
@@ -1043,10 +1766,13 @@ class Main(QtWidgets.QMainWindow):
         elif key == QtCore.Qt.Key_U:
             self.next_undecided()
         elif key == QtCore.Qt.Key_Z:
-            self.zoom_on = not self.zoom_on
+            if self.manual_box or self.follow_zoom != 1.0:        # first Z undoes the wheel zoom
+                self.manual_box, self.follow_zoom = {}, 1.0
+            else:
+                self.zoom_on = not self.zoom_on
             self.render()
         elif key == QtCore.Qt.Key_S:
-            if mod & QtCore.Qt.ShiftModifier:
+            if shift:
                 self.join_split()
             else:
                 self.split_here()
@@ -1061,28 +1787,16 @@ class Main(QtWidgets.QMainWindow):
         super().closeEvent(e)
 
 
-GEOMETRY_HINT = ("Opens on the worst frame. Is the ringed fish's skeleton on the fish?<br>"
-                 "<b>2</b> no: bridge it (the bridged skeleton is drawn at once, the tracked one thin and grey); "
-                 "fit [ ] to the bad frames, <b>A</b> marks a right frame for the bridge to pass, <b>E</b> places "
-                 "the nodes of a frame by hand (click in two cameras) | "
-                 "<b>3</b> yes, a false alarm | <b>4</b> wrong for long or not visible | then <b>Enter</b> saves")
+GEOMETRY_HINT = ("Frames you do not drop stay as tracked. Dropped frames are rebuilt from SLEAP's 2D detections "
+                 "(every detection, the one nearest where the kept and hand-placed frames put the fish); only what "
+                 "SLEAP did not detect is interpolated (2 interpolates everything). Ctrl+1/2/3 leave a wrong camera out. "
+                 "P: another fish whose points sat on the corrected fish is fixed too (red x). 4: wrong and unfixable.")
 HINTS = {
-    "discarded": ("You discarded this stretch in the ID-pass. Names are yours; magenta labels read "
-                  "yours&gt;appearance (appearance votes per 0.25 s; plain label: appearance agrees or has no votes).<br>"
-                  "Grey in the appear. row: no crop votes (crops are taken every 8 frames and only where the fish do "
-                  "not overlap, so contacts have none).<br>"
-                  "<b>1</b> switch to the appearance names, then judge the skeletons | "
-                  "<b>2</b> short and simple motion: bridge the chosen fish | "
-                  "<b>3</b> skeletons and names are right throughout: use as is (nothing changes) | "
-                  "<b>4</b> keep discarded (long or tangled).<br>Lines: magenta = where appearance switches names "
-                  "(moved to the jump or closest approach), white dashed = your ID-pass swap.<br>"
-                  "Right in one part and wrong in another: "
-                  "<b>S</b> splits at the current frame, then decide each half. One fish wrong only: "
-                  "<b>7 8 9</b> choose the fish, then 2 or 4. Nothing is saved until <b>Enter</b>."),
-    "appearance": ("Your ID-pass names and appearance disagree in frames you kept; magenta labels read "
-                   "yours&gt;appearance.<br>"
-                   "<b>1</b> switch to the appearance names | then <b>3</b> skeletons right / "
-                   "<b>2</b> bridge the chosen fish | <b>4</b> cannot tell: discard | <b>Enter</b> saves"),
+    "discarded": ("You discarded this stretch in the ID-pass. 1: appearance names for the whole event; right only in "
+                  "part: S splits the event at this frame, then press 1 in the right half only. 3 everything right, "
+                  "4 keep discarded. Magenta labels read yours&gt;appearance."),
+    "appearance": ("Your names and appearance disagree here. 1: appearance names for the whole event; right only in "
+                   "part: S splits the event at this frame, then press 1 in the right half only. 4 cannot tell."),
 }
 DISABLED_TIP = "Only for appearance and discarded events with appearance evidence: geometry events never rename fish."
 
@@ -1098,8 +1812,9 @@ def list_packages(root: Path) -> list[dict]:
     out = []
     for ev in sorted(root.glob(f"*/*/{Q.FOLDER}/events.csv")):
         package = ev.parent.parent
-        n = len(Q.load_events(ev.parent))
-        done = int(Q.load_events(ev.parent).event_id.isin(read_decisions(ev.parent).event_id).sum())
+        events = Q.load_events(ev.parent)
+        dec = inherit_merged(events, Q.load_events(ev.parent, merge=False), read_decisions(ev.parent))
+        n, done = len(events), int(events.event_id.isin(dec.event_id).sum())
         out.append({"package": package, "recording": package.parent.name, "events": n, "decided": done})
     return out
 

@@ -24,7 +24,12 @@ One row per analysed frame (from max(60 s, the reviewer's S) to the end) and fis
 ``M2``: ``frame``, ``time_s``, ``label``, ``package_id``, ``X/Y/Z`` (the fish centroid of the package,
 moved with the pectoral where repaired), every node ``<node>_X/Y/Z``, ``position_source`` (0
 observed, 1 package_interpolated, 2 auto_spike, 3 bridged, 4 filled, 5 held, 6 discarded_filled, 7 manual:
-nodes placed by hand in ``event_gui``, triangulated from two or more cameras),
+nodes placed by hand in ``event_gui``, triangulated from two or more cameras, 8 from_2d: rebuilt from the
+2D detections - the ones the 3D step gave the fish (``from2d``) or re-picked from every SLEAP detection
+(``sleap``) - with the top camera on its ray, the side cameras giving depth, the fish's usual lengths kept),
+9 partner_fixed: a node of this fish whose detection lay on another fish's corrected node was rebuilt
+without it (decision ``edit`` with ``partner``); inside an ``edit`` plan, interpolated frames are 3 bridged,
+rebuilt ones 8 from_2d, hand-placed ones 7 manual),
 ``identity_ok`` (False only inside identity events decided ``discard``), ``position_ok`` (False where
 positions were discarded, or filled inside a discarded range), ``event_id`` / ``decision`` of the
 event covering the row, if any, ``names_source`` (``id_pass`` or ``appearance``). For analyses: ``identity_ok & position_ok``; for a measured-only
@@ -40,7 +45,7 @@ import argparse
 import json
 import sys
 import time
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 
 import numpy as np
 import pandas as pd
@@ -52,23 +57,147 @@ from scripts.review.id_names import LABELS, names_from_events
 from scripts.review.ledger import EVENT_COLUMNS, PAIR_SEP
 
 SOURCE_NAMES = ("observed", "package_interpolated", "auto_spike", "bridged", "filled", "held", "discarded_filled",
-                "manual")
-OBSERVED, PACKAGE_INTERP, AUTO_SPIKE, BRIDGED, FILLED, HELD, DISCARDED, MANUAL = range(8)
+                "manual", "from_2d", "partner_fixed")
+OBSERVED, PACKAGE_INTERP, AUTO_SPIKE, BRIDGED, FILLED, HELD, DISCARDED, MANUAL, FROM_2D, PARTNER = range(10)
+PLAN_CODES = {1: BRIDGED, 2: FROM_2D, 3: MANUAL, 4: PARTNER}     # event_queue.PLAN_SOURCES -> position_source
 DECISION_COLUMNS = ["event_id", "decision", "start", "end", "reviewer", "saved_at", "seconds_on_item", "note",
-                    "tracks", "anchors"]
-# tracks: ";"-separated package tracks a bridge / discard applies to (empty: the event's);
-# anchors: ";"-separated frames inside a bridged range whose tracked positions are kept (the bridge passes them)
+                    "tracks", "anchors", "views", "top_anchor", "plan"]
+# tracks: ";"-separated package tracks a bridge / discard / from2d applies to (empty: the event's);
+# anchors: ";"-separated frames inside a bridged range whose tracked positions are kept (the bridge passes them);
+# views: ";"-separated cameras a from2d decision uses (empty: all); top_anchor: from2d puts nodes on the top ray;
+# plan: JSON of an "edit" decision (event_queue.format_plan): per fish intervals / anchors / cameras
 
 
 def read_decisions(folder: Path) -> pd.DataFrame:
     path = folder / "decisions.csv"
     if not path.is_file():
         return pd.DataFrame(columns=DECISION_COLUMNS)
-    d = pd.read_csv(path, dtype={"event_id": str, "decision": str, "tracks": str, "anchors": str})
-    for c in ("tracks", "anchors"):
+    d = pd.read_csv(path, dtype={"event_id": str, "decision": str, "tracks": str, "anchors": str, "views": str,
+                                 "top_anchor": str, "plan": str})
+    for c in ("tracks", "anchors", "views", "plan"):
         if c not in d:
             d[c] = ""
-    return d.fillna({"note": "", "tracks": "", "anchors": ""})
+    if "top_anchor" not in d:
+        d["top_anchor"] = "True"
+    return d.fillna({"note": "", "tracks": "", "anchors": "", "views": "", "top_anchor": "True", "plan": ""})
+
+
+def inherit_merged(events: pd.DataFrame, raw: pd.DataFrame, decisions: pd.DataFrame) -> pd.DataFrame:
+    """Decisions with a row for every merged event that has none yet but whose members were all decided
+    before the merge (``event_queue.merged_decision``)."""
+    have = set(decisions.event_id)
+    by_id = {r.event_id: r._asdict() for r in decisions.itertuples(index=False)}
+    rows = []
+    for e in events.itertuples():
+        if e.event_id in have or ";" not in str(getattr(e, "members", "")):
+            continue
+        md = Q.merged_decision(e, raw, by_id)
+        if md and md["complete"]:
+            rows.append({"event_id": e.event_id, **{c: md.get(c, "") for c in DECISION_COLUMNS[1:]}})
+    return pd.concat([decisions, pd.DataFrame(rows, columns=DECISION_COLUMNS)], ignore_index=True) if rows else decisions
+
+
+def remap_manual(manual: pd.DataFrame, events: pd.DataFrame) -> pd.DataFrame:
+    """Hand-placed points filed under a merged event's members, filed under the merged event."""
+    owner = {}
+    for e in events.itertuples():
+        for m_ in str(getattr(e, "members", "")).split(";"):
+            if m_ and m_ != e.event_id:
+                owner[m_] = e.event_id
+    manual = manual.copy()
+    manual["event_id"] = manual.event_id.map(lambda x: owner.get(x, x))
+    return manual
+
+
+def names_range(e, a: int, b: int) -> tuple[int, int]:
+    """Frames ``a..b`` of an event limited to its identity members' frames (where names may change)."""
+    lo, hi = getattr(e, "names_start", np.nan), getattr(e, "names_end", np.nan)
+    if pd.notna(lo) and pd.notna(hi):
+        return max(a, int(lo)), min(b, int(hi))
+    return a, b
+
+
+def appearance_folder(package: Path, record: dict) -> Path:
+    """The appearance run the event list was built from. The list stores an absolute path, and drive letters
+    differ between computers: if that path is missing, the run of the same name inside this package is
+    used, provided its ``evidence.npz`` has the SHA-256 the list recorded."""
+    folder = Path(record["folder"])
+    if (folder / "evidence.npz").is_file():
+        return folder
+    name = PureWindowsPath(record["folder"]).name if "\\" in str(record["folder"]) else folder.name
+    local = package / "appearance" / name
+    want = record.get("evidence_sha256")
+    if (local / "evidence.npz").is_file() and (not want or Q.sha256(local / "evidence.npz") == want):
+        return local
+    raise SystemExit(f"appearance evidence of the event list not found: {folder} (nor a matching {local})")
+
+
+def load_2d(package: Path, pkg: dict) -> tuple[np.ndarray, list]:
+    """The package's 2D detections ``(n, K, V, N, 2)`` and its fitted cameras (as event_gui fits them)."""
+    from scripts.review import dlt
+    with np.load(package / "review_data.npz") as z:
+        kp, proj = np.asarray(z["kp2d"]), np.asarray(z["proj2d"])
+    return kp, [dlt.fit(pkg["xyz"], proj[:, :, v]) for v in range(proj.shape[2])]
+
+
+def apply_plans(package: Path, pkg: dict, events: pd.DataFrame, dec: pd.DataFrame, manual: pd.DataFrame,
+                clean: np.ndarray) -> np.ndarray:
+    """``edit`` decisions: every plan applied in place to ``clean``; returns ``(n, 3)`` position_source codes
+    (-1 where no plan changed the fish)."""
+    n, first = len(pkg["frames"]), int(pkg["frames"][0])
+    codes = np.full((n, 3), -1, int)
+    todo = [(e, dec.loc[e.event_id]) for e in events.itertuples()
+            if e.event_id in dec.index and Q.parse_decision(dec.loc[e.event_id, "decision"])[1] == "edit"]
+    if not todo:
+        return codes
+    kp, cams = load_2d(package, pkg)
+    det, slots = Q.load_detections(package)
+    names = list(pkg["node_names"])
+    for e, d in todo:
+        plan = Q.parse_plan(d["plan"])
+        hand = Q.manual_nodes(manual[manual.event_id == e.event_id], names)
+        span = Q.plan_frames(plan, hand)
+        if span is None:
+            continue
+        lo, hi = max(first, span[0]), min(first + n - 1, span[1])
+        clicks = Q.manual_clicks(manual[manual.event_id == e.event_id])
+        seg, src, _claimed = Q.apply_plan(clean, kp, cams, plan, hand, first, lo, hi, clicks, det, slots)
+        clean[lo - first:hi - first + 1] = seg
+        for code, value in PLAN_CODES.items():
+            block = codes[lo - first:hi - first + 1]
+            block[src == code] = value
+    return codes
+
+
+def top_anchor_of(field) -> bool:
+    return str(field).strip().lower() not in ("false", "0", "no")
+
+
+def apply_from_2d(package: Path, pkg: dict, events: pd.DataFrame, dec: pd.DataFrame, clean: np.ndarray) -> tuple:
+    """``from2d`` decisions: the chosen fish's nodes over the range rebuilt from its 2D detections (in place in
+    ``clean``). Returns ``(rebuilt, gap)`` ``(n, 3)`` masks: some node rebuilt (a node that cannot be keeps its
+    tracked position) / none rebuilt (bridged like a bridge)."""
+    n, first = len(pkg["frames"]), int(pkg["frames"][0])
+    rebuilt, gap = np.zeros((n, 3), bool), np.zeros((n, 3), bool)
+    todo = [(e, dec.loc[e.event_id]) for e in events.itertuples()
+            if e.event_id in dec.index and Q.parse_decision(dec.loc[e.event_id, "decision"])[1] == "from2d"]
+    if not todo:
+        return rebuilt, gap
+    kp, cams = load_2d(package, pkg)
+    for e, d in todo:
+        a, b = max(0, int(d["start"]) - first), min(n - 1, int(d["end"]) - first)
+        chosen = Q.decision_tracks(e, d["tracks"])
+        for k in Q.event_tracks(e):
+            if k not in chosen:
+                continue
+            seg = clean[a:b + 1, k]
+            new = Q.from_2d_nodes(kp[a:b + 1, k], cams, Q.parse_views(d["views"]), top_anchor_of(d["top_anchor"]),
+                                  fallback=seg)
+            ok = np.isfinite(new).all(axis=2)
+            seg[ok] = new[ok]
+            rebuilt[a:b + 1, k] |= ok.any(axis=1)
+            gap[a:b + 1, k] |= ~ok.any(axis=1)
+    return rebuilt, gap
 
 
 def appearance_swaps(events: pd.DataFrame, decisions: pd.DataFrame, fish_ids: list[str]) -> pd.DataFrame:
@@ -92,7 +221,7 @@ def appearance_swaps(events: pd.DataFrame, decisions: pd.DataFrame, fish_ids: li
 def build(package: Path, allow_incomplete: bool = False) -> tuple[pd.DataFrame, dict]:
     folder = package / Q.FOLDER
     events = Q.load_events(folder)
-    decisions = read_decisions(folder)
+    decisions = inherit_merged(events, Q.load_events(folder, merge=False), read_decisions(folder))
     pkg = Q.load_package(package)
     state = Q.id_pass_state(package, pkg)
     first, n, fps, fish_ids = int(pkg["frames"][0]), len(pkg["frames"]), pkg["fps"], pkg["fish_ids"]
@@ -105,25 +234,27 @@ def build(package: Path, allow_incomplete: bool = False) -> tuple[pd.DataFrame, 
     ledger_events = pd.concat([state["events"], appearance_swaps(events, decisions, fish_ids)], ignore_index=True)
     names = names_from_events(ledger_events, fish_ids, pkg["frames"])
     names_src = np.zeros(n, bool)                                   # True: named by appearance votes
-    app_disc = [e for e in events.itertuples() if e.kind == "discarded" and e.event_id in dec.index
+    app_disc = [e for e in events.itertuples() if Q.has_kind(e, "discarded") and e.event_id in dec.index
                 and Q.parse_decision(dec.loc[e.event_id, "decision"])[0]]
     meta = folder / "events.json"
     app_record = json.loads(meta.read_text(encoding="utf-8"))["inputs"].get("appearance") if meta.is_file() else None
     if app_disc:
         if not app_record:
             raise SystemExit("discarded ranges decided 'appearance' but the event list has no appearance run")
-        app = C.Appearance.load(Path(app_record["folder"]))
+        app = C.Appearance.load(appearance_folder(package, app_record))
         bins = C.appearance_bins(app, first, fps)
         pect_pos = Q.despike_tracks(pkg["nodes"], pkg["node_names"].index("pectoral"))[0][
             :, :, pkg["node_names"].index("pectoral")]
         for e in app_disc:
-            a, b = int(dec.loc[e.event_id, "start"]), int(dec.loc[e.event_id, "end"])
+            a, b = names_range(e, int(dec.loc[e.event_id, "start"]), int(dec.loc[e.event_id, "end"]))
             names[a - first:b - first + 1] = Q.appearance_naming(bins, names, first, a, b, app.logp, pect_pos)
             names_src[a - first:b - first + 1] = True
     pect = pkg["node_names"].index("pectoral")
     clean, fixed = Q.despike_tracks(pkg["nodes"], pect)
+    # from2d decisions rebuild nodes from the 2D detections (hand-placed frames below still win)
+    from2d, from2d_gap = apply_from_2d(package, pkg, events, dec, clean)
     # hand-placed nodes (clicked in two or more cameras) of decided events replace the tracked ones
-    manual = Q.read_manual(folder)
+    manual = remap_manual(Q.read_manual(folder), events)
     manual = manual[manual.event_id.isin(dec.index)]
     manual_mask = np.zeros((n, 3), bool)
     for (f, k), nodes in Q.manual_nodes(manual, list(pkg["node_names"])).items():
@@ -132,6 +263,8 @@ def build(package: Path, allow_incomplete: bool = False) -> tuple[pd.DataFrame, 
             have = np.isfinite(nodes).all(axis=1)
             clean[t, k, have] = nodes[have]
             manual_mask[t, k] = True
+    # edit decisions: per-fish plans (hand-placed frames are their key frames)
+    plan_codes = apply_plans(package, pkg, events, dec, manual, clean)
     shift = clean[:, :, pect] - pkg["nodes"][:, :, pect]
     xyz = pkg["xyz"] + np.nan_to_num(shift)                        # the centroid moves with a repaired pectoral
     analysed = np.arange(n) >= state["start"] - first
@@ -151,6 +284,8 @@ def build(package: Path, allow_incomplete: bool = False) -> tuple[pd.DataFrame, 
         _names_app, pos = Q.parse_decision(d["decision"])
         for k in Q.event_tracks(e):
             event_of[sl, k], decision_of[sl, k] = e.event_id, d["decision"]
+            if pos == "from2d" and k in chosen:
+                replace[sl, k] = from2d_gap[sl, k]                 # frames rebuilt from 2D are kept
             if pos in ("bridge", "discard") and k in chosen:
                 replace[sl, k] = True
                 if pos == "bridge":
@@ -160,11 +295,13 @@ def build(package: Path, allow_incomplete: bool = False) -> tuple[pd.DataFrame, 
             if pos == "discard" and k in chosen:
                 discard_pos[sl, k] = True
         if e.group == "identity" and pos == "discard":
-            id_bad[sl] = True
+            na, nb = names_range(e, a + first, b + first)
+            id_bad[max(0, na - first):max(0, nb - first + 1)] = True
     replace[manual_mask] = False                                    # a hand-placed frame is kept: bridges pass it
     if undecided:                                                   # inspection only: undecided identity events
         for e in events[events.event_id.isin(undecided) & (events.group == "identity")].itertuples():
-            id_bad[max(0, e.start - first): max(0, e.end - first + 1)] = True
+            na, nb = names_range(e, int(e.start), int(e.end))
+            id_bad[max(0, na - first): max(0, nb - first + 1)] = True
     rows_t = np.flatnonzero(analysed)
     t_all = np.arange(n)
     parts, counts = [], {}
@@ -184,7 +321,10 @@ def build(package: Path, allow_incomplete: bool = False) -> tuple[pd.DataFrame, 
         pos_src = np.where(~finite, FILLED, pos_src)
         pos_src = np.where(rep, BRIDGED, pos_src)
         pos_src = np.where(discard_pos[t_all, k_of], DISCARDED, pos_src)
+        pos_src = np.where(from2d[t_all, k_of] & ~rep, FROM_2D, pos_src)
         pos_src = np.where(manual_mask[t_all, k_of], MANUAL, pos_src)
+        pc = plan_codes[t_all, k_of]
+        pos_src = np.where((pc >= 0) & ~rep, pc, pos_src)
         pos_src = np.where(held, HELD, pos_src)
         src[pos_src >= BRIDGED] = -1
         c, nd = filled[:, :3], filled[:, 3:].reshape(nd.shape)

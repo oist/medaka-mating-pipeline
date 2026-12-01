@@ -474,7 +474,12 @@ The correction ledger is human-made data: copy `id_verified/` to the shared asse
 ## 10. Event review (version 2): a short queue instead of a second pass
 
 Same goal as section 9 - one complete, correct 3D file per recording - without watching the
-recording again. The ID-pass has been watched once; what still needs a human becomes a queue of
+recording again. Events whose frames overlap are shown and decided as one, whatever fish they concern
+(`event_queue.merge_same_stretch`, at load time; `events.csv` is unchanged; appearance events stay alone
+because they swap names at their own frames): P_1_2 113 -> 90 events. A merged event starts from its
+members' earlier decisions (`merged_decision`; it counts as decided when all of them were), takes their
+hand-placed points, and changes names only on its identity members' frames (`names_start` /
+`names_end`). The ID-pass has been watched once; what still needs a human becomes a queue of
 events, each decided on a looping clip with one key. Section 9's tools are unchanged; this version
 does not write the ID-pass ledger either.
 
@@ -486,23 +491,71 @@ $APP = "$PKG\appearance\appearance_local60_20261127_p12"          # from appeara
 .venv\Scripts\python.exe -m scripts.review.export_events $PKG     # when every event is decided
 ```
 
-Every key previews and nothing is saved until Enter: `1` switches the names shown between the
-ID-pass and appearance (skeletons recoloured), `2` / `4` turn bridging / discarding on and off, `3`
-keeps the tracked positions, `A` marks an anchor (a right frame the bridge passes through). The
-bridged skeleton is drawn at once in the cameras (projected with a 3x4 camera matrix fitted to the
-package's own centroids and projections, about 1 px median error) and in 3D. Enter saves names,
-positions, fish and anchors (`appearance`, `appearance+bridge`, column `anchors` in
-`decisions.csv`). Items open paused on their worst frame (largest jump or body-length error, or the
-first change of names).
+Nothing changes unless the reviewer changes it: an item opens on the tracked 3D, paused on its worst
+frame (largest jump or body-length error, or the first change of names); the machine's suggestion is
+only shown as text. Every key previews, `Enter` saves and moves on, `Ctrl`+`Z` undoes step by step.
+The skeletons are drawn in the cameras by projecting with a 3x4 camera matrix fitted to the package's
+own centroids and projections (about 1 px median error, `scripts/review/dlt.py`).
 
-`E` places the nodes of the chosen fish on the current frame by hand: click mouth, pectoral, tail in
-one camera, then in a second (right-click takes a click back). Each node clicked in two or more
-cameras is triangulated with the fitted camera matrices (`scripts/review/dlt.py`) and drawn at once
-in all three cameras and in 3D; `E` or Enter ends, `Esc` drops, `X` removes a finished frame. A
-hand-placed frame is kept and bridges pass through it. Enter saves the clicks, the triangulated
-nodes and their reprojection errors to `event_review/manual_points.csv` (human-made: back it up);
-the export marks those rows `position_source` 7 `manual`. `.` / `,`
-and the on-screen buttons move to the next / previous item like PgDn / PgUp.
+**Steps** (decision `edit`; `event_queue.apply_plan`, the same code the export runs):
+
+1. Choose a fish: click its skeleton (`Ctrl`+click adds / removes), `7` / `8` / `9`, or its lane on the
+   timeline.
+2. Drop its wrong frames: `[` at the first, `]` at the last (inclusive); `D` drops or gives back one
+   frame; `Backspace` / `Delete` gives back the run under the frame. Frames not dropped stay as tracked.
+   Orange at the top of the fish's lane: its 3D projects more than 15 source px from the top detection
+   - the frames to look at.
+3. `E` with the mouse on the wrong camera, on a few dropped frames: this fish's points in that camera
+   on this frame are cleared; click mouth, pectoral, tail there. The other cameras keep its 2D
+   detections (hollow points: drag a wrong one, right-click removes it); `Shift`+`E` clears nothing.
+   `E` / `Enter` ends, `Esc` drops, `X` removes a hand-placed frame.
+4. The dropped frames are filled between the kept frame on each side and the hand-placed frames. By
+   default (`5`) they are rebuilt from SLEAP's 2D detections: every detection of `detections.npz`,
+   followed frame by frame forward from one key frame and backward from the other
+   (`event_queue.track_2d`; a view's detection is used where both directions take it, else the one the
+   3D step gave the fish if either took it, else none), triangulated; only what SLEAP did not detect is
+   interpolated. `2` interpolates everything node by node. Either applies to the run under the frame,
+   else all runs of the chosen fish.
+   `Ctrl`+`1` / `2` / `3` leave the top / side1 / side2 camera out for the chosen fish. With the top
+   anchor (default; `Shift`+`5`) a node lies on the top camera's ray, so it matches the top detection
+   exactly, and the side cameras give only its depth; a mouth or tail whose distance to the pectoral is
+   more than 20% off the fish's usual one is moved along its top ray to that distance
+   (`event_queue.keep_length`) - turn the anchor off where the fish points at the top camera (standing
+   up, diving). On P_1_2's 124 stretches (1,651 fish-frames) where the tracked 3D was more than 15 px
+   off the top detection: rebuilt from SLEAP 66 frames still off, 18 jumps > 6 mm, 142 frames with a body
+   length outside 0.65-1.25 (tracked: 1,651 / 24 / 509; interpolated: 1,020 / 0 / 28).
+5. `Enter` saves, `Ctrl`+`Z` undoes step by step.
+
+Why the 2D can look right while the 3D is wrong (P_1_2 E0014, ID_2, 66 frames): mouth and pectoral
+projected within 1-3 px of every camera's detection, the tail 13 px (top) to 27 px (side2) off. The fish
+was 5-10 mm from another one and overlapped it in some camera on 47 frames; the build left one camera
+out of the triangulation on every frame, and the automatic spike repair (out-and-back runs of up to 12
+frames) reshaped the tail on 13 frames - a quick tail flick at 166 fps looks like a spike. Filling from
+2D (`5`) uses the detections directly: on E0014 the frames more than 15 px off the top detection went
+from 26 to 0.
+
+`P`, partner fix (default on): where a fish was corrected, another fish's detection lying within 10
+source px (`CLAIM_PX`, a third of a mouth-pectoral distance) of its corrected nodes, or of a point the
+reviewer placed for it, in the same camera and frame is taken to belong to the corrected fish (e.g. fish
+1's head detected as fish 2's head): the other fish's node is rebuilt without it from its other cameras,
+else interpolated in time. Red x on that detection, a red band in that fish's lane. `3`: back to the
+tracked 3D for the chosen fish. `4`: discard the chosen fish (rows stay, flagged). `1`: ID-pass or
+appearance names for the whole event (appearance and discarded events only); appearance right only in
+part: `S` splits the event at the current frame, then `1` in the right half only.
+
+Saved to `decisions.csv` (start / end: the event's own frames, where names apply; column `plan`: the
+JSON of `event_queue.format_plan`, per fish its dropped runs and cameras; older `bridge` / `from2d` rows
+and plans with `intervals` open as the equivalent dropped frames) and `manual_points.csv` (every point
+with its triangulated node, reprojection error and `origin`: `click` placed or moved by the reviewer,
+`detection` left as it was; human-made: back them up). The export marks plan rows `position_source` 3
+`bridged` (interpolated), 8 `from_2d`, 7 `manual`, 9 `partner_fixed`. It finds the appearance run
+inside the package when the event list's absolute path is on another drive (same SHA-256 required).
+
+Display (nothing saved): `O` turns every line off (video only) and on, `H` draws only the chosen fish,
+`F` makes the cameras follow the chosen fish frame by frame, `+` / `-` change the line width. The wheel
+zooms a camera about the pointer (with `F`: tighter / looser around the fish), a right or middle drag
+pans, `Z` first undoes the wheel zoom and then turns the clip zoom off / on. `.` / `,` and the on-screen
+buttons move to the next / previous item like PgDn / PgUp.
 
 With appearance evidence, a `discarded` event can also take the appearance names: the tracked
 positions are kept and named, per 0.25-s bin, by the appearance votes (a bin without votes keeps the
@@ -513,9 +566,7 @@ column `names_source` says which frames were named by appearance.
 
 An event right in one part and wrong in another is split at the current frame with `S`
 (`event_review/splits.csv`; `X` becomes `X.1` and `X.2`, decided separately; `Shift+S` joins them
-again and drops their decisions). Keys `7` / `8` / `9` choose the fish (ID_1 / ID_2 / ID_3) a bridge
-or discard applies to; the others keep their tracked positions (`decisions.csv` column `tracks`).
-`3` changes nothing.
+again and drops their decisions).
 
 Given a folder of recordings instead of a package, `event_gui` opens a chooser listing every
 package with an event list and its progress (`G:\20261110\review_packages`); closing a recording
@@ -527,14 +578,16 @@ Events (after max(60 s, the reviewer's S)): `appearance` (appearance disagrees w
 ID-pass kept), `discarded` (a range the ID-pass left unusable or unwatched), and, after spikes of up
 to 12 frames are repaired automatically per track, `jump` (body position > 6 mm in one frame),
 `body_length` (outside 0.65-1.25 x the track median for >= 3 frames) and `pose_marked` (B ranges).
-Decisions: `appearance`, `bridge` (positions replaced by linear interpolation over the range),
-`keep`, `discard` (rows stay, filled so nothing is missing, flagged `identity_ok` / `position_ok`
-False). Proposals: appearance for appearance events, bridge for geometry events and for discarded
-ranges up to 1.5 s, discard for longer ones. `[` / `]` move the range before deciding.
+Decisions: `keep`, `edit` (the per-fish plan above), `discard` (rows stay, filled so nothing is
+missing, flagged `identity_ok` / `position_ok` False), each with the appearance names if chosen
+(`appearance`, `appearance+edit`); older rows may hold `bridge` / `from2d` (still exported). The queue's
+proposals (appearance for appearance events, bridge for geometry events and discarded ranges up to
+1.5 s, discard for longer ones) are shown but no longer applied: the GUI opens on the tracked 3D
+(reviewer decision 2026-12-01).
 
 The export (`exports/event_review/complete_3d.csv.gz`) has every analysed frame with F, M1 and M2
 once and no missing position; `position_source` says observed / package_interpolated / auto_spike /
-bridged / filled / held / discarded_filled. Analyses take `identity_ok & position_ok`.
+bridged / filled / held / discarded_filled / manual / from_2d / partner_fixed. Analyses take `identity_ok & position_ok`.
 
 Queue sizes of the fifteen first-trial recordings: 27-171 events (median event 0.1 s), about 1,300
 in all. P_1_2 (113 events), every proposal accepted in a simulation that wrote nothing: complete,

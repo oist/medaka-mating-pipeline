@@ -73,13 +73,14 @@ MERGE_S = 0.3               # geometry runs of one track closer than this are on
 PAD_FRAMES = 5              # each geometry event is shown and bridged this much wider
 EVENT_COLUMNS_OUT = ["event_id", "kind", "group", "start", "end", "track", "proposal", "options", "detail",
                      "swap_in", "swap_out"]   # appearance events: track pairs swapped at start and at end + 1
-DECISIONS = ("appearance", "bridge", "keep", "discard")
-POSITIONS = ("keep", "bridge", "discard")
+DECISIONS = ("appearance", "bridge", "keep", "discard", "from2d")
+POSITIONS = ("keep", "bridge", "discard", "from2d", "edit")
+VIEW_NAMES = ("top_cam", "side1_cam", "side2_cam")
 
 
 def parse_decision(decision: str) -> tuple[bool, str]:
-    """``(names from appearance, position action)`` of a decision: ``keep`` / ``bridge`` / ``discard``
-    (ID-pass names), ``appearance`` (appearance names, tracked positions) or ``appearance+bridge``."""
+    """``(names from appearance, position action)`` of a decision: ``keep`` / ``bridge`` / ``discard`` /
+    ``from2d`` (ID-pass names), ``appearance`` (appearance names, tracked positions) or ``appearance+<position>``."""
     parts = str(decision).split("+")
     names_app = parts[0] == "appearance"
     pos = parts[1] if names_app and len(parts) > 1 else ("keep" if names_app else parts[0])
@@ -90,16 +91,20 @@ def parse_decision(decision: str) -> tuple[bool, str]:
 
 MANUAL_FILE = "manual_points.csv"
 MANUAL_COLUMNS = ["event_id", "frame", "track", "node", "view", "u", "v", "x", "y", "z", "reproj_px", "reviewer",
-                  "saved_at"]
-# one row per click (u, v: source-video pixels); x, y, z: the node triangulated from all its clicks in that
-# frame (the same on each of its rows); reproj_px: that click's reprojection error
+                  "saved_at", "origin"]
+# one row per point (u, v: source-video pixels); x, y, z: the node triangulated from all its points in that
+# frame (the same on each of its rows); reproj_px: that point's reprojection error; origin: "click" (placed or
+# moved by the reviewer) or "detection" (the 2D detection, left as it was)
 
 
 def read_manual(folder: Path) -> pd.DataFrame:
     path = folder / MANUAL_FILE
     if not path.is_file():
         return pd.DataFrame(columns=MANUAL_COLUMNS)
-    return pd.read_csv(path, dtype={"event_id": str, "node": str, "view": str})
+    d = pd.read_csv(path, dtype={"event_id": str, "node": str, "view": str, "origin": str})
+    if "origin" not in d:
+        d["origin"] = "click"
+    return d.fillna({"origin": "click"})
 
 
 def manual_nodes(manual: pd.DataFrame, node_names: list[str]) -> dict[tuple[int, int], np.ndarray]:
@@ -217,13 +222,68 @@ def read_splits(folder: Path) -> pd.DataFrame:
     return pd.read_csv(path, dtype={"event_id": str})
 
 
-def load_events(folder: Path) -> pd.DataFrame:
-    """The frozen ``events.csv`` with the reviewer's splits applied, in file order: a split of event ``X``
-    at frame ``f`` replaces it by ``X.1`` (start..f-1) and ``X.2`` (f..end), each decided on its own."""
-    events = pd.read_csv(folder / "events.csv", dtype={"event_id": str, "track": str, "swap_in": str,
-                                                       "swap_out": str})
-    events["root_start"], events["root_end"] = events.start, events.end     # the unsplit event's range
-    for s in read_splits(folder).itertuples():
+def has_kind(event, kind: str) -> bool:
+    """``kind`` is one of the event's kinds (merged events and ``body_length+jump`` join kinds with +)."""
+    return kind in str(event.kind).split("+")
+
+
+def merge_same_stretch(events: pd.DataFrame) -> pd.DataFrame:
+    """Events whose frames overlap become one event, shown and decided together whatever fish they concern
+    (reviewer decision 2026-12-01: one stretch of video, one event). Appearance events stay alone: they
+    concern names over long stretches and swap them at their own frames. A merged event: id = the members'
+    ids joined by '+', kinds joined, every member's fish, the union of frames, ``members`` its events, and
+    ``names_start`` / ``names_end`` the frames of its identity members (where names may change)."""
+    events = events.copy()
+    events["members"] = events.event_id
+    events["names_start"] = np.where(events.group == "identity", events.start, np.nan)
+    events["names_end"] = np.where(events.group == "identity", events.end, np.nan)
+    cand = events[~events.kind.map(lambda k: "appearance" in str(k).split("+"))]
+    cand = cand.sort_values(["start", "end"], kind="stable")
+    groups, cur, end = [], [], None
+    for idx, r in cand.iterrows():
+        if cur and int(r.start) <= end:
+            cur.append(idx)
+            end = max(end, int(r.end))
+        else:
+            if len(cur) > 1:
+                groups.append(cur)
+            cur, end = [idx], int(r.end)
+    if len(cur) > 1:
+        groups.append(cur)
+    if not groups:
+        return events
+    merged, gone = {}, set()
+    for g in groups:
+        rows = events.loc[sorted(g)]
+        ident = rows[rows.group == "identity"]
+        kinds, opts = [], []
+        for k in rows.kind:
+            kinds += [x for x in str(k).split("+") if x not in kinds]
+        for o in rows.options:
+            opts += [x for x in str(o).split("|") if x not in opts]
+        tracks = sorted({t for r in rows.itertuples() for t in event_tracks(r)})
+        m = rows.iloc[0].copy()
+        m["event_id"] = "+".join(rows.event_id)
+        m["kind"] = "+".join(kinds)
+        m["group"] = "identity" if len(ident) else "geometry"
+        m["start"], m["end"] = int(rows.start.min()), int(rows.end.max())
+        m["track"] = "-1" if len(ident) else ";".join(map(str, tracks))
+        m["proposal"] = ident.iloc[0].proposal if len(ident) else rows.iloc[0].proposal
+        m["options"] = "|".join(opts)
+        m["detail"] = " | ".join(f"{r.event_id} {r.kind}: {r.detail}" for r in rows.itertuples())
+        m["swap_in"] = m["swap_out"] = ""
+        m["root_start"], m["root_end"] = m["start"], m["end"]
+        m["members"] = ";".join(rows.event_id)
+        m["names_start"] = float(ident.start.min()) if len(ident) else np.nan
+        m["names_end"] = float(ident.end.max()) if len(ident) else np.nan
+        merged[min(g)] = m
+        gone |= set(g)
+    out = [merged[i] if i in merged else events.loc[i] for i in events.index if i in merged or i not in gone]
+    return pd.DataFrame(out).reset_index(drop=True)
+
+
+def _apply_splits(events: pd.DataFrame, splits: pd.DataFrame) -> pd.DataFrame:
+    for s in splits.itertuples():
         hit = np.flatnonzero(events.event_id.to_numpy() == s.event_id)
         if not len(hit):
             continue
@@ -238,6 +298,74 @@ def load_events(folder: Path) -> pd.DataFrame:
     return events
 
 
+def load_events(folder: Path, merge: bool = True) -> pd.DataFrame:
+    """The frozen ``events.csv`` with the reviewer's splits applied, in file order: a split of event ``X``
+    at frame ``f`` replaces it by ``X.1`` (start..f-1) and ``X.2`` (f..end), each decided on its own.
+    ``merge``: events of one stretch merged (``merge_same_stretch``); a split may name a merged event."""
+    events = pd.read_csv(folder / "events.csv", dtype={"event_id": str, "track": str, "swap_in": str,
+                                                       "swap_out": str})
+    events["root_start"], events["root_end"] = events.start, events.end     # the unsplit event's range
+    splits = read_splits(folder)
+    events = _apply_splits(events, splits)
+    if merge:
+        events = _apply_splits(merge_same_stretch(events), splits)
+    return events
+
+
+def merged_decision(event, raw: pd.DataFrame, decisions: dict) -> dict | None:
+    """The decision a merged event inherits from its members' own decisions (made before the merge), or
+    None if no member was decided. ``complete``: every member was decided. Hand-placed points stay filed
+    under the members' ids (``manual_for``)."""
+    members = [m for m in str(getattr(event, "members", event.event_id)).split(";") if m]
+    if len(members) < 2:
+        return None
+    got = [(m, decisions[m]) for m in members if m in decisions]
+    if not got:
+        return None
+    by_id = raw.set_index("event_id")
+    plan, names_app, discard = empty_plan(), False, set()
+    for m, d in got:
+        app, pos = parse_decision(d["decision"])
+        names_app |= app
+        ev = by_id.loc[m] if m in by_id.index else event
+        ev = ev if hasattr(ev, "group") else event
+        tracks = decision_tracks(pd.Series({**ev.to_dict(), "event_id": m}) if hasattr(ev, "to_dict") else ev,
+                                 d.get("tracks", ""))
+        if pos == "discard":
+            discard |= set(tracks)
+        elif pos in ("bridge", "from2d"):
+            for k in tracks:
+                fp = fish_plan(plan, k)
+                drop_frames(fp, int(d["start"]), int(d["end"]), "interp" if pos == "bridge" else "from2d")
+                for f in parse_anchors(d.get("anchors", "")):
+                    keep_frames(fp, f, f)
+                if pos == "from2d":
+                    fp["views"] = parse_views(d.get("views", ""))
+        elif pos == "edit":
+            sub = parse_plan(d.get("plan", ""))
+            plan["top_anchor"], plan["partner"] = sub["top_anchor"], sub["partner"]
+            for k, fp in sub["fish"].items():
+                tgt = fish_plan(plan, int(k))
+                tgt["drop"] = normalize_drop(tgt["drop"] + fp["drop"])
+                tgt["views"] = fp["views"]
+    has_plan = any(fp["drop"] for fp in plan["fish"].values())
+    pos = "discard" if discard else ("edit" if has_plan else "keep")
+    last = max(got, key=lambda md: str(md[1].get("saved_at", "")))[1]
+    return {"decision": compose_decision(names_app, pos), "start": int(event.start), "end": int(event.end),
+            "reviewer": last.get("reviewer", ""), "saved_at": last.get("saved_at", ""), "seconds_on_item": 0,
+            "note": "from " + ", ".join(m for m, _ in got), "tracks": ";".join(map(str, sorted(discard))),
+            "anchors": "", "views": "", "top_anchor": "", "plan": format_plan(plan) if pos == "edit" else "",
+            "complete": len(got) == len(members), "members": members}
+
+
+def manual_for(manual: pd.DataFrame, event) -> pd.DataFrame:
+    """Hand-placed points of an event, a merged one's members' included (filed under its id)."""
+    ids = {event.event_id, *str(getattr(event, "members", event.event_id)).split(";")}
+    rows = manual[manual.event_id.isin(ids)].copy()
+    rows["event_id"] = event.event_id
+    return rows
+
+
 def decision_tracks(event, tracks_field) -> list[int]:
     """Tracks a decision's bridge / discard applies to: the reviewer's choice, else the event's tracks."""
     if isinstance(tracks_field, str) and tracks_field.strip():
@@ -246,11 +374,473 @@ def decision_tracks(event, tracks_field) -> list[int]:
 
 
 def event_options(event, has_appearance: bool) -> list[str]:
-    """Decisions allowed for an event; discarded ranges may take the appearance names when evidence exists."""
+    """Decisions allowed for an event; discarded ranges may take the appearance names when evidence exists;
+    wherever a bridge is allowed, so is ``from2d`` (positions rebuilt from the 2D detections)."""
     opts = str(event.options).split("|")
-    if has_appearance and event.kind == "discarded" and "appearance" not in opts:
+    if has_appearance and has_kind(event, "discarded") and "appearance" not in opts:
         opts = ["appearance", *opts]
+    if "bridge" in opts and "from2d" not in opts:
+        opts = [*opts, "from2d"]
+    if "edit" not in opts:                                         # a per-fish plan is always allowed
+        opts = [*opts, "edit"]
     return opts
+
+
+def parse_views(field) -> list[int]:
+    """Views a ``from2d`` decision uses (``"top_cam;side2_cam"``); empty: all three."""
+    if isinstance(field, str) and field.strip():
+        return sorted(VIEW_NAMES.index(v) for v in field.split(";") if v in VIEW_NAMES)
+    return [0, 1, 2]
+
+
+def format_views(views) -> str:
+    return "" if sorted(views) == [0, 1, 2] else ";".join(VIEW_NAMES[v] for v in sorted(views))
+
+
+# ---- per-fish plans (decision "edit"): what event_gui shows and export_events writes ------------------
+PLAN_SOURCES = ("tracked", "interp", "from_2d", "manual", "partner")
+CLAIM_PX = 10.0      # source pixels (about a third of a mouth-pectoral distance): a detection this close to
+                     # another fish's corrected node in the same view and frame belongs to that fish
+
+
+def empty_plan() -> dict:
+    return {"fish": {}, "top_anchor": True, "partner": True}
+
+
+def fish_plan(plan: dict, k: int) -> dict:
+    """The plan of package track ``k`` (created empty): ``drop`` ``[[first, last, "sleap" | "interp" | "from2d"]]``,
+    frames left out (wrong) and filled, and the cameras used to rebuild from 2D."""
+    return plan["fish"].setdefault(str(int(k)), {"drop": [], "views": [0, 1, 2]})
+
+
+def normalize_drop(runs) -> list:
+    """Dropped runs sorted, one method per frame (a later run wins), neighbours with one method merged."""
+    frames: dict[int, str] = {}
+    for a, b, m in runs:
+        for f in range(int(a), int(b) + 1):
+            frames[f] = str(m)
+    out: list = []
+    for f in sorted(frames):
+        if out and out[-1][1] == f - 1 and out[-1][2] == frames[f]:
+            out[-1][1] = f
+        else:
+            out.append([f, f, frames[f]])
+    return out
+
+
+def drop_frames(fp: dict, a: int, b: int, method: str | None = None):
+    """Leave frames ``a..b`` out (filled by ``method``; None: the method of a run it touches, else from every
+    SLEAP detection - interpolation only fills what SLEAP cannot)."""
+    a, b = sorted((int(a), int(b)))
+    if method is None:
+        near = [m for x, y, m in fp["drop"] if x <= b + 1 and y >= a - 1]
+        method = near[0] if near else "sleap"
+    fp["drop"] = normalize_drop(fp["drop"] + [[a, b, method]])
+
+
+def keep_frames(fp: dict, a: int, b: int):
+    """Frames ``a..b`` are used as tracked again."""
+    a, b = sorted((int(a), int(b)))
+    runs = []
+    for x, y, m in fp["drop"]:
+        if x < a:
+            runs.append([x, min(y, a - 1), m])
+        if y > b:
+            runs.append([max(x, b + 1), y, m])
+    fp["drop"] = normalize_drop(runs)
+
+
+def drop_run_at(fp: dict | None, f: int) -> list | None:
+    for run in (fp or {}).get("drop", []):
+        if run[0] <= f <= run[1]:
+            return run
+    return None
+
+
+def parse_plan(field) -> dict:
+    """A plan from its JSON. Plans saved earlier on 2026-12-01 held ``intervals`` (two right frames, the
+    frames between replaced) and ``anchors``: read as the dropped frames they mean."""
+    plan = empty_plan()
+    if isinstance(field, str) and field.strip():
+        got = json.loads(field)
+        plan.update({k: v for k, v in got.items() if k != "fish"})
+        for k, fp in got.get("fish", {}).items():
+            new = fish_plan(plan, int(k))
+            new["views"] = [int(v) for v in fp.get("views", [0, 1, 2])]
+            runs = [[int(a), int(b), str(m)] for a, b, m in fp.get("drop", [])]
+            anchors = {int(f) for f in fp.get("anchors", [])}
+            for s_, e_, m_ in fp.get("intervals", []):
+                run = [f for f in range(int(s_) + 1, int(e_)) if f not in anchors]
+                runs += [[f, f, str(m_)] for f in run]
+            new["drop"] = normalize_drop(runs)
+    return plan
+
+
+def format_plan(plan: dict) -> str:
+    fish = {k: {"drop": normalize_drop(fp.get("drop", [])), "views": sorted(int(v) for v in fp.get("views", [0, 1, 2]))}
+            for k, fp in sorted(plan.get("fish", {}).items())
+            if fp.get("drop") or sorted(fp.get("views", [0, 1, 2])) != [0, 1, 2]}
+    return json.dumps({"fish": fish, "top_anchor": bool(plan.get("top_anchor", True)),
+                       "partner": bool(plan.get("partner", True))}, separators=(",", ":"))
+
+
+def plan_frames(plan: dict, manual: dict) -> tuple[int, int] | None:
+    """First and last frame a plan (with its hand-placed frames ``{(frame, track): nodes}``) touches: the
+    dropped frames and the kept frame on each side of them."""
+    fr = [x for fp in plan.get("fish", {}).values() for a, b, _m in fp.get("drop", []) for x in (int(a) - 1, int(b) + 1)]
+    fr += [int(f) for f, _k in manual]
+    return (min(fr), max(fr)) if fr else None
+
+
+def _fill_linear(values: np.ndarray, keys: list[int], at: np.ndarray) -> np.ndarray:
+    """``values`` ``(len(keys), N, 3)`` at index ``keys``, linearly interpolated at ``at`` per node and
+    coordinate (a node missing at a key is interpolated from its other keys; NaN if it has none)."""
+    out = np.full((len(at),) + values.shape[1:], np.nan)
+    keys = np.asarray(keys, float)
+    for j in range(values.shape[1]):
+        ok = np.isfinite(values[:, j]).all(axis=1)
+        if ok.any():
+            for c in range(3):
+                out[:, j, c] = np.interp(at, keys[ok], values[ok, j, c])
+    return out
+
+
+def manual_clicks(manual: pd.DataFrame) -> dict:
+    """``{(frame, track): {view index: {node name: (u, v)}}}`` of the points the reviewer placed or moved
+    (``origin`` click; the detections left as they were are not evidence of their own)."""
+    out: dict = {}
+    if manual is None or not len(manual):
+        return out
+    rows = manual[manual.get("origin", pd.Series("click", index=manual.index)).fillna("click") == "click"]
+    for (f, k, view), g in rows.groupby(["frame", "track", "view"]):
+        if view not in VIEW_NAMES:
+            continue
+        pts = out.setdefault((int(f), int(k)), {}).setdefault(VIEW_NAMES.index(view), {})
+        for r in g.itertuples():
+            pts[str(r.node)] = (float(r.u), float(r.v))
+    return out
+
+
+def apply_plan(nodes: np.ndarray, kp: np.ndarray, cams: list, plan: dict, manual: dict, first: int, lo: int,
+               hi: int, clicks: dict | None = None, det: np.ndarray | None = None,
+               slots: np.ndarray | None = None, pect: int = 1) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Positions of every fish on frames ``lo..hi`` (absolute) after a plan.
+
+    ``nodes`` ``(n, K, N, 3)`` tracked (despiked) nodes, ``kp`` ``(n, K, V, N, 2)`` 2D detections,
+    ``manual`` ``{(frame, track): (N, 3)}`` hand-placed nodes. Per fish, the dropped frames are filled; the
+    kept frame on each side of a block of dropped frames and the hand-placed frames inside it are key
+    frames. ``interp``: interpolated between the key frames, node by node. ``sleap``: rebuilt from every
+    SLEAP detection (``det`` / ``slots`` of ``load_detections``): per view the one nearest where the key
+    frames put the fish (``rematch_2d``), triangulated; ``from2d``: rebuilt from the detection the 3D step
+    gave the fish (``kp``). Both triangulate in the fish's cameras with the top anchor (on the top camera's
+    ray, depth from the sides, else from the interpolation; a mouth or tail whose distance to the pectoral is
+    off the fish's usual one by more than ``LENGTH_TOL`` is moved along its top ray to that distance,
+    ``keep_length``); only what cannot be rebuilt is interpolated. Frames not dropped stay as tracked; a
+    hand-placed frame replaces its frame wherever it is.
+
+    ``partner``: where a fish was corrected, a detection of another fish lying within ``CLAIM_PX`` of one of
+    its corrected nodes (projected into the same camera, same frame) or of a point the reviewer placed for it
+    there (``clicks`` ``{(frame, track): {view: {node name: (u, v)}}}``) is taken to belong to the corrected
+    fish: the other fish's node is rebuilt without it from its other cameras, else interpolated in time.
+    Fish corrected themselves on that frame are left alone.
+
+    Returns ``(seg (m, K, N, 3), source (m, K) index into PLAN_SOURCES, claimed (m, K, V, N))``."""
+    from scripts.review import dlt
+    a0, m = lo - first, hi - lo + 1
+    seg = nodes[a0:a0 + m].astype(float).copy()
+    K, N, V = seg.shape[1], seg.shape[2], kp.shape[2]
+    src = np.zeros((m, K), np.int8)
+    edited = np.zeros((m, K), bool)
+    top = bool(plan.get("top_anchor", True))
+    with np.errstate(all="ignore"):                                # each fish's usual node-to-pectoral lengths
+        usual = np.nanmedian(np.linalg.norm(nodes[::7] - nodes[::7, :, pect:pect + 1], axis=3), axis=0)   # (K, N)
+    fish = {int(key): fp for key, fp in plan.get("fish", {}).items()}
+    for _f, kk in manual:                                          # a hand-placed frame needs no interval
+        fish.setdefault(int(kk), {})
+    for k, fp in sorted(fish.items()):
+        views = [v for v in fp.get("views", [0, 1, 2]) if v < V]
+        hand = {f - lo: v for (f, kk), v in manual.items() if kk == k and lo <= f <= hi}
+        dropped = {}
+        for a_, b_, method in normalize_drop(fp.get("drop", [])):
+            for f in range(max(int(a_), lo), min(int(b_), hi) + 1):
+                dropped[f - lo] = method
+        idx = np.array(sorted(dropped), int)
+        for block in (np.split(idx, np.flatnonzero(np.diff(idx) > 1) + 1) if len(idx) else []):
+            i0, i1 = int(block[0]), int(block[-1])
+            inner = np.arange(i0, i1 + 1)
+            keys = sorted({x for x in (i0 - 1, i1 + 1) if 0 <= a0 + x < len(nodes)} | {i for i in hand if i0 <= i <= i1})
+            if not keys:
+                continue
+            kv = np.stack([seg[x, k] if 0 <= x < m else nodes[a0 + x, k].astype(float) for x in keys])
+            for j_, x in enumerate(keys):
+                if x in hand:
+                    have = np.isfinite(hand[x]).all(axis=1)
+                    kv[j_, have] = hand[x][have]
+            lin = _fill_linear(kv, keys, inner.astype(float))
+            out, how = lin.copy(), np.ones(len(inner), np.int8)
+            rebuild = np.array([dropped[i] in ("from2d", "sleap") for i in inner])
+            if rebuild.any():
+                rows_ = a0 + inner[rebuild]
+                if det is not None and slots is not None:
+                    obs = kp[rows_, k].astype(float).copy()
+                    sel = inner[rebuild]
+                    is_sleap = np.array([dropped[i] == "sleap" for i in sel])
+                    # follow the detections between consecutive key frames (the kept frames around the block
+                    # and the hand-placed frames inside it)
+                    key_val = {x: kv[j_] for j_, x in enumerate(keys)}
+                    cuts = sorted(set(keys))
+                    for lo_k, hi_k in zip([None] + cuts, cuts + [None]):
+                        part = np.flatnonzero(is_sleap & (sel > (lo_k if lo_k is not None else -10 ** 9))
+                                              & (sel < (hi_k if hi_k is not None else 10 ** 9)))
+                        if not len(part):
+                            continue
+                        obs[part] = track_2d(det[rows_[part]], slots[rows_[part], k], lin[rebuild][part],
+                                             key_val.get(lo_k), key_val.get(hi_k), cams, views, top)
+                else:
+                    obs = kp[rows_, k]
+                rb = from_2d_nodes(obs, cams, views, top, fallback=lin[rebuild])
+                if top and 0 in views:
+                    rb = keep_length(rb, obs[:, 0], cams[0], usual[k], pect)
+                ok = np.isfinite(rb).all(axis=2)
+                part = out[rebuild]
+                part[ok] = rb[ok]
+                out[rebuild] = part
+                how[rebuild] = np.where(ok.any(axis=1), 2, 1)
+            for j_, x in enumerate(keys):                          # hand-placed frames inside stay as placed
+                if i0 <= x <= i1:
+                    out[x - i0], how[x - i0] = kv[j_], 3
+            missing = ~np.isfinite(out).all(axis=2)
+            out[missing] = seg[inner, k][missing]
+            seg[inner, k] = out
+            src[inner, k] = np.maximum(src[inner, k], how)
+            edited[inner, k] = True
+        for i, v in hand.items():
+            have = np.isfinite(v).all(axis=1)
+            seg[i, k, have] = v[have]
+            src[i, k], edited[i, k] = 3, True
+    claimed = np.zeros((m, K, V, N), bool)
+    if plan.get("partner", True) and edited.any():
+        for i, k in zip(*np.nonzero(edited)):
+            if not np.isfinite(seg[i, k]).all():
+                continue
+            placed = (clicks or {}).get((lo + int(i), int(k)), {})
+            for v in range(V):
+                pk = dlt.project(cams[v], seg[i, k])
+                extra = [q for q in placed.get(v, {}).values() if q is not None]
+                if extra:
+                    pk = np.vstack([pk, np.asarray(extra, float)])
+                for j in range(K):
+                    if j == k or edited[i, j]:
+                        continue
+                    q = kp[a0 + i, j, v]
+                    ok = np.isfinite(q).all(axis=1)
+                    if ok.any():
+                        dist = np.linalg.norm(q[:, None, :] - pk[None, :, :], axis=2).min(axis=1)
+                        claimed[i, j, v] |= ok & (np.nan_to_num(dist, nan=np.inf) < CLAIM_PX)
+        for j in range(K):
+            rows = np.flatnonzero(claimed[:, j].any(axis=(1, 2)))
+            if not len(rows):
+                continue
+            views_j = [v for v in plan.get("fish", {}).get(str(j), {}).get("views", [0, 1, 2]) if v < V]
+            kpj = kp[a0 + rows, j].astype(float).copy()
+            kpj[claimed[rows, j]] = np.nan
+            rb = from_2d_nodes(kpj, cams, views_j, top, fallback=None)
+            node_hit = claimed[rows, j].any(axis=1)                # (r, N)
+            for n_ in range(N):
+                fix = node_hit[:, n_]
+                good = fix & np.isfinite(rb[:, n_]).all(axis=1)
+                seg[rows[good], j, n_] = rb[good, n_]
+                bad = np.zeros(m, bool)
+                bad[rows[fix & ~good]] = True
+                usable = ~bad & np.isfinite(seg[:, j, n_]).all(axis=1)
+                if bad.any() and usable.any():
+                    for c in range(3):
+                        seg[bad, j, n_, c] = np.interp(np.flatnonzero(bad), np.flatnonzero(usable),
+                                                       seg[usable, j, n_, c])
+            src[rows, j] = np.where(src[rows, j] == 0, 4, src[rows, j])
+    return seg, src, claimed
+
+
+GATE_PX = 30.0          # source px: a SLEAP detection further than this from where the fish should be is not it
+ASSIGNED_BONUS = 0.8    # the detection the 3D step gave the fish counts as this much closer
+
+
+def load_detections(package: Path) -> tuple[np.ndarray, np.ndarray] | tuple[None, None]:
+    """Every SLEAP detection ``(n, V, D, N, 2)`` (source px, NaN = none) and, per frame, fish and view, the
+    index of the one the 3D step gave the fish ``(n, K, V)`` (-1 = none); ``(None, None)`` without the file."""
+    path = Path(package) / "detections.npz"
+    if not path.is_file():
+        return None, None
+    with np.load(path) as z:
+        det = z["det"]
+        out = np.where(det == int(z["none"]), np.nan, det.astype(np.float32) / float(z["scale"]))
+        return out, np.asarray(z["slots"])
+
+
+def rematch_2d(det: np.ndarray, slot: np.ndarray, guide: np.ndarray, cams: list, views) -> np.ndarray:
+    """Per frame and view the SLEAP detection that is this fish, from all of them: ``det`` ``(r, V, D, N, 2)``,
+    ``slot`` ``(r, V)`` the one it was given, ``guide`` ``(r, N, 3)`` where it should be (from the key frames).
+    The detection whose nodes lie nearest the guide's projection (head and tail either way round, the given
+    one counted ``ASSIGNED_BONUS`` closer) within ``GATE_PX``. Returns ``(r, V, N, 2)`` in the guide's node
+    order, NaN where no detection is close enough."""
+    from scripts.review import dlt
+    r, V, D, N, _ = det.shape
+    out = np.full((r, V, N, 2), np.nan)
+    flip = list(range(N))[::-1]
+    for v in views:
+        if v >= V:
+            continue
+        g = dlt.project(cams[v], np.nan_to_num(guide.reshape(-1, 3), nan=np.nan)).reshape(r, N, 2)
+        for i in range(r):
+            if not np.isfinite(g[i]).any():
+                continue
+            best, cost_best = None, GATE_PX
+            for dd in range(D):
+                q = det[i, v, dd]
+                if not np.isfinite(q).any():
+                    continue
+                for order in (list(range(N)), flip):
+                    dist = np.linalg.norm(q[order] - g[i], axis=1)
+                    c = float(np.nanmean(dist)) if np.isfinite(dist).any() else np.inf
+                    if int(slot[i, v]) == dd:
+                        c *= ASSIGNED_BONUS
+                    if c < cost_best:
+                        best, cost_best = q[order], c
+            if best is not None:
+                out[i, v] = best
+    return out
+
+
+def _pick(det_iv: np.ndarray, slot_iv: int, guide_uv: np.ndarray) -> tuple[int, bool] | None:
+    """(detection index, reversed) of the detection ``det_iv`` ``(D, N, 2)`` nearest ``guide_uv`` ``(N, 2)``
+    within ``GATE_PX`` (the given one counted ``ASSIGNED_BONUS`` closer), or None."""
+    best, cost_best = None, GATE_PX
+    for dd in range(det_iv.shape[0]):
+        q = det_iv[dd]
+        if not np.isfinite(q).any():
+            continue
+        for rev in (False, True):
+            dist = np.linalg.norm((q[::-1] if rev else q) - guide_uv, axis=1)
+            if not np.isfinite(dist).any():
+                continue
+            c = float(np.nanmean(dist)) * (ASSIGNED_BONUS if int(slot_iv) == dd else 1.0)
+            if c < cost_best:
+                best, cost_best = (dd, rev), c
+    return best
+
+
+def track_2d(det: np.ndarray, slot: np.ndarray, guide: np.ndarray, left, right, cams: list, views,
+             top_anchor: bool = True) -> np.ndarray:
+    """The fish's SLEAP detections over a stretch of dropped frames between two key frames, followed frame
+    by frame: forward from ``left`` and backward from ``right`` (``(N, 3)`` or None), each frame taking per
+    view the detection nearest the fish's position on the frame before (``_pick``). A view's detection is
+    used where both directions take the same one; where they differ, the one the 3D step gave the fish if
+    either direction took it; else none (the frame is interpolated there). ``guide`` ``(r, N, 3)``: the
+    interpolation between the key frames, used where the track has nothing yet.
+    Returns ``(r, V, N, 2)`` in node order, NaN where no detection is used."""
+    from scripts.review import dlt
+    r, V, D, N, _ = det.shape
+    views = [v for v in views if v < V]
+
+    def run(order, start):
+        picks = np.full((r, V), -1, int)
+        rev = np.zeros((r, V), bool)
+        prev = start
+        for i in order:
+            ref = prev if prev is not None and np.isfinite(prev).all() else guide[i]
+            obs = np.full((1, V, N, 2), np.nan)
+            for v in views:
+                hit = _pick(det[i, v], slot[i, v], dlt.project(cams[v], ref))
+                if hit:
+                    picks[i, v], rev[i, v] = hit
+                    q = det[i, v, hit[0]]
+                    obs[0, v] = q[::-1] if hit[1] else q
+            x = from_2d_nodes(obs, cams, views, top_anchor, fallback=guide[i:i + 1])[0]
+            prev = np.where(np.isfinite(x), x, guide[i])
+        return picks, rev
+
+    fw = run(range(r), left)
+    bw = run(range(r - 1, -1, -1), right)
+    out = np.full((r, V, N, 2), np.nan)
+    for i in range(r):
+        for v in views:
+            (pf, rf), (pb, rb) = (fw[0][i, v], fw[1][i, v]), (bw[0][i, v], bw[1][i, v])
+            if pf >= 0 and pf == pb:
+                use, rev = pf, rf
+            elif int(slot[i, v]) >= 0 and int(slot[i, v]) in (pf, pb):
+                use = int(slot[i, v])
+                rev = rf if pf == use else rb
+            else:
+                continue
+            q = det[i, v, use]
+            out[i, v] = q[::-1] if rev else q
+    return out
+
+
+LENGTH_TOL = 0.2        # a rebuilt node this far (relative) from its usual distance to the pectoral is moved
+
+
+def keep_length(x: np.ndarray, top_uv: np.ndarray, cam_top: np.ndarray, med: np.ndarray, pect: int = 1) -> np.ndarray:
+    """Rebuilt nodes ``x`` ``(r, N, 3)`` with every non-pectoral node whose distance to the pectoral is off its
+    usual length ``med`` ``(N,)`` by more than ``LENGTH_TOL`` moved along the top camera's ray through its top
+    detection ``top_uv`` ``(r, N, 2)`` to that length (the crossing nearer where it was; the ray's nearest
+    point if it never comes that close). The top view's bend is kept; only the depth changes."""
+    from scripts.review import dlt
+    out = x.copy()
+    for i in range(len(x)):
+        P = x[i, pect]
+        if not np.isfinite(P).all():
+            continue
+        for j in range(x.shape[1]):
+            if j == pect or not np.isfinite(med[j]) or not np.isfinite(top_uv[i, j]).all():
+                continue
+            d = np.linalg.norm(x[i, j] - P) if np.isfinite(x[i, j]).all() else np.nan
+            if np.isfinite(d) and abs(d / med[j] - 1.0) <= LENGTH_TOL:
+                continue
+            null = np.linalg.svd(np.asarray([top_uv[i, j][0] * cam_top[2] - cam_top[0],
+                                             top_uv[i, j][1] * cam_top[2] - cam_top[1]]))[2][2:]
+            pts = [h[:3] / h[3] for h in (null[0] + null[1], null[0] - null[1]) if abs(h[3]) > 1e-12]
+            if len(pts) < 2:
+                continue
+            p0, dvec = pts[0], (pts[1] - pts[0]) / np.linalg.norm(pts[1] - pts[0])
+            t0 = float(np.dot(P - p0, dvec))
+            gap2 = float(np.sum((p0 + t0 * dvec - P) ** 2))
+            ref = x[i, j] if np.isfinite(x[i, j]).all() else p0 + t0 * dvec
+            if gap2 >= med[j] ** 2:
+                out[i, j] = p0 + t0 * dvec
+                continue
+            h = np.sqrt(med[j] ** 2 - gap2)
+            cands = [p0 + (t0 - h) * dvec, p0 + (t0 + h) * dvec]
+            out[i, j] = min(cands, key=lambda c: np.linalg.norm(c - ref))
+    return out
+
+
+def from_2d_nodes(kp: np.ndarray, cams: list, views, top_anchor: bool = True,
+                  fallback: np.ndarray | None = None) -> np.ndarray:
+    """``(n, N, 3)`` nodes of one fish rebuilt from its 2D detections ``kp`` ``(n, V, N, 2)`` (source pixels)
+    in the cameras ``views`` only; NaN where a node cannot be rebuilt.
+
+    ``top_anchor`` (with the top camera among ``views`` and seeing the node): the node lies on the top
+    camera's ray, so it projects exactly onto the top detection and the top view's bend is kept; the side
+    cameras give only its depth (without one, the depth of ``fallback`` ``(n, N, 3)``, e.g. the tracked 3D).
+    Otherwise: linear least squares over the chosen cameras that see the node (at least two)."""
+    from scripts.review import dlt
+    n, V, N, _ = kp.shape
+    out = np.full((n, N, 3), np.nan)
+    views = [v for v in views if v < V]
+    for i in range(n):
+        for j in range(N):
+            seen = [v for v in views if np.isfinite(kp[i, v, j]).all()]
+            if top_anchor and 0 in seen:
+                sides = [v for v in seen if v != 0]
+                fb = None if fallback is None else fallback[i, j]
+                X = dlt.triangulate_on_ray(cams[0], kp[i, 0, j], [cams[v] for v in sides],
+                                           [kp[i, v, j] for v in sides], fallback=fb)
+                if X is not None:
+                    out[i, j] = X
+            elif len(seen) >= 2:
+                out[i, j] = dlt.triangulate([cams[v] for v in seen], [kp[i, v, j] for v in seen])[0]
+    return out
 
 
 def appearance_naming(bins: dict, ledger_label: np.ndarray, first: int, a: int, b: int,
