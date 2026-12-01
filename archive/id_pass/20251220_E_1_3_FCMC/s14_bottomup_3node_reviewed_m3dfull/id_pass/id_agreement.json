@@ -1,0 +1,18 @@
+{
+  "from_frame": 8238,
+  "id_changes": 12,
+  "unusable_ranges": 13,
+  "changes_in_danger_strict": 12,
+  "changes_in_danger_lenient": 12,
+  "changes_in_high_strict": 11,
+  "changes_in_high_lenient": 11,
+  "unusable_touching_danger": 13,
+  "unusable_touching_high": 12,
+  "danger_runs": 291,
+  "danger_runs_with_mark": 12,
+  "high_runs": 59,
+  "high_runs_with_mark": 10,
+  "danger_seconds": 339.8,
+  "marked_seconds": 23.2,
+  "marked_seconds_in_danger": 18.5
+}

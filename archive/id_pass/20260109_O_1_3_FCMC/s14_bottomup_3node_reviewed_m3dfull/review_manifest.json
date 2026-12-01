@@ -1,0 +1,134 @@
+{
+  "data_version": 5,
+  "experiment": "20260109_O_1_3_FCMC",
+  "round_tag": "s14_bottomup_3node_reviewed_m3dfull",
+  "created": "2026-11-25 23:58:03",
+  "fps": 166.0,
+  "frame_range": [
+    0,
+    348599
+  ],
+  "fish_ids": [
+    "ID_1",
+    "ID_2",
+    "ID_3"
+  ],
+  "node_names": [
+    "mouth",
+    "pectoral",
+    "tail"
+  ],
+  "sources": {
+    "best_json": {
+      "path": "G:\\20261110\\reconstruction_3d\\20260109_O_1_3_FCMC\\s14_bottomup_3node_reviewed_m3dfull\\s14_bottomup_3node_reviewed_m3dfull_best.json",
+      "size": 287671026,
+      "sha256": "c678853ba9ec33df28a6ece30eb7c8d55e95c2c3c7ca307fc25ac8cc3d20d478"
+    },
+    "csv_3d": {
+      "path": "G:\\20261110\\reconstruction_3d\\20260109_O_1_3_FCMC\\s14_bottomup_3node_reviewed_m3dfull\\s14_bottomup_3node_reviewed_m3dfull_3d.csv",
+      "size": 77132604,
+      "sha256": "4aacb1fac1392df118a1843af38418fafb3baed43fdea17651534d189e566902"
+    },
+    "csv_identified": null,
+    "slp_dir": "G:\\20261110\\sleap_output\\20260109_O_1_3_FCMC\\s14_bottomup_3node_reviewed",
+    "calibration_dir": "D:\\githubdesk\\medaka-mating-pipeline\\calibration_results\\fixed_refractive_192x192x186"
+  },
+  "orientation_params": {
+    "w_vote": 1.0,
+    "w_cont": 0.5,
+    "w_motion": 1.0,
+    "v_ref_mm": 0.3,
+    "max_gap": 30,
+    "velocity_half_window": 5,
+    "short_flip_frames": 8,
+    "end_on_fraction": 0.35
+  },
+  "risk_params": {
+    "close_mm": 15.0,
+    "top_close_px": 60.0,
+    "jump_mm": 8.0,
+    "min_gap_frames": 5,
+    "missing_view_min_frames": 20,
+    "residual_mm2": 4.0,
+    "residual_min_frames": 20,
+    "unbound_min_frames": 50,
+    "orientation_min_frames": 3,
+    "pad_seconds": 0.3
+  },
+  "occlusion_params": {
+    "overlap_px": 20.0,
+    "drop_view": false
+  },
+  "fill_params": {
+    "sigma_px": 3.0,
+    "sigma_mm": 4.0,
+    "sigma_len_mm": 1.5,
+    "iterations": 8,
+    "step_mm": 0.25
+  },
+  "robust_params": {
+    "resid_mm2": 4.0,
+    "improve_mm": 1.0,
+    "median_half": 4,
+    "spike_k": 5.0,
+    "spike_floor_mm": 2.0,
+    "spike_scale_half": 20,
+    "enabled": true
+  },
+  "interval_params": {
+    "close_mm": 12.0,
+    "min_seconds": 0.5,
+    "merge_gap_seconds": 0.2,
+    "move_sigma_mm": 1.5,
+    "max_move_mm": 15.0,
+    "switch_cost": 5.0,
+    "no_view_cost": 4.0,
+    "resid_sigma": 4.0
+  },
+  "summary": {
+    "frames_with_overlap": 88205,
+    "frames_with_view_dropped": 0,
+    "orientation_frames": 1033610,
+    "frames_with_any_view_auto_flipped": 3334,
+    "orientation_override_frames": 29,
+    "short_flip_fixed_view_frames": 532,
+    "short_flip_fixed_fish_frames": 8,
+    "head_tail_jumps": 31,
+    "node_frames_from_two_views_after_disagreement": 4747,
+    "node_frames_despiked": 6557,
+    "machine_intervals": 37,
+    "node_source_fraction": {
+      "mouth": {
+        "triangulated": 0.99293,
+        "one_view": 0.001648,
+        "body_model": 0.001812,
+        "missing": 0.001933
+      },
+      "pectoral": {
+        "triangulated": 0.994618,
+        "one_view": 0.00064,
+        "body_model": 0.001789,
+        "missing": 0.001933
+      },
+      "tail": {
+        "triangulated": 0.985713,
+        "one_view": 0.004475,
+        "body_model": 0.004306,
+        "missing": 0.001933
+      }
+    },
+    "risk_windows": 2,
+    "risk_window_frames": 348077,
+    "risk_types": {
+      "close": 2,
+      "fish_count": 2,
+      "gap": 2,
+      "head_tail_jump": 2,
+      "jump": 2,
+      "missing_view": 1,
+      "residual": 1,
+      "unbound": 2
+    },
+    "seconds": 696.8
+  }
+}

@@ -1,0 +1,47 @@
+{
+ "created": "2026-11-28 18:57:22",
+ "tool": "scripts.review.event_queue build",
+ "package": "G:\\20261110\\review_packages\\20260113_P_1_2_FCMC\\s14_bottomup_3node_reviewed_m3dfull",
+ "fps": 166.0,
+ "analysis_start_frame": 9960,
+ "reviewer_start_frame": 8046,
+ "min_start_s": 60.0,
+ "settings": {
+  "bridge_max_s": 1.5,
+  "jump_mm": 6.0,
+  "length_range": [
+   0.65,
+   1.25
+  ],
+  "length_min_frames": 3,
+  "merge_s": 0.3,
+  "pad_frames": 5,
+  "spike_rule": {
+   "acc_mm": 3.0,
+   "floor_mm": 1.5,
+   "return_ratio": 0.5,
+   "max_run": 12,
+   "max_step_mm": 6.0,
+   "passes": 2
+  }
+ },
+ "auto_spike_node_frames": 11635,
+ "counts": {
+  "body_length": 44,
+  "jump": 25,
+  "pose_marked": 23,
+  "discarded": 16,
+  "body_length+jump": 4,
+  "appearance": 1
+ },
+ "inputs": {
+  "review_data": "c6d5e023eb4391daa7aa44a212e851bfc317c9e6e92211b3350177d137cf9045",
+  "human_events.csv": "324607d176b8b8cd112590c87560489a6285933a9d2342c9c47e5db3896c2548",
+  "coverage.csv": "1499ab0f139c3dbba79d919298ea4bfe5dafb21c99f463756de7abaa4e52546a",
+  "appearance": {
+   "folder": "G:\\20261110\\review_packages\\20260113_P_1_2_FCMC\\s14_bottomup_3node_reviewed_m3dfull\\appearance\\appearance_local60_20261127_p12",
+   "evidence_sha256": "b121c4d1660ca3c57337004d860c183c258a4a1be2b32533eb3bcc4f89d74487"
+  }
+ },
+ "events_sha256": "5885a59784c3e3382c776d075283a0c8b265fc49877950b4e5b851274ef448af"
+}

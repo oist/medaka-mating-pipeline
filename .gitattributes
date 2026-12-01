@@ -1,2 +1,5 @@
 # Patches under analyses/ must keep their bytes for `git apply`.
 analyses/**/*.patch -text
+# Human-made review archives are SHA-256 checked against their MANIFEST: keep exact bytes.
+archive/id_pass/** -text
+archive/event_review/** -text
