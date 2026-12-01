@@ -1,0 +1,104 @@
+# Mate-choice replication: fixed inputs and declared settings.
+#
+# Registered 2026-11-24 before any number of this configuration existed.
+# Machine-specific roots are NOT here: pass --review-root (the folder holding
+# <recording>/<package>/id_pass) and --boris-root on the command line. Every
+# input file is pinned by SHA-256 in inputs.lock.json (same folder); a mismatch
+# stops the run. A recording without a pin is refused; `--pin <recording>`
+# records the current hashes of that recording's inputs and computes nothing.
+
+run_id = "mate_choice_20261127_r4"   # r1: legend hid a point; r2: figure fix; r3: lint-only code changes;
+# r4 (2026-11-27): analysis start 300 s -> 60 s (docs/decisions/2026-11-27-analysis-start-60s.md),
+# window names post300/before300 -> post_start/before_start, O_1 pinned
+fps = 166.0                     # checked against each proxy manifest's source_fps
+analysis_start_s = 60.0         # first 60 s outside coverage (decision 2026-11-27; was 300 s)
+node = "pectoral"               # 3D body reference for distances (as the K-1 poster metric)
+primary_threshold_mm = 30.0     # K-1 poster metric: time the female is < 30 mm from a male
+thresholds_mm = [30.0, 20.0, 12.0, 8.0]   # PRIOR_FINDINGS 1.1 recipe: report the whole sweep
+bin_s = 180.0                   # 11 bins of 3 min over [60 s, 2040 s); was 10 over [300 s, 2100 s)
+min_bin_near_s = 10.0           # a bin with less near-time than this is not read for direction
+bootstrap_block_s = 60.0        # frames are autocorrelated; resample whole minutes
+bootstrap_reps = 2000
+bootstrap_seed = 20261124
+poster_bins = 10                # the original K-1 poster binning: 10 equal bins over [0, 2100 s)
+poster_duration_s = 2100.0
+# BORIS <-> ID-pass naming check: a male->female bout agrees when the male BORIS
+# names is the nearer ID-pass male over the bout's usable frames.
+naming_point_pad_s = 0.25       # POINT events: +-0.25 s window
+naming_min_frames = 10
+naming_agree_min = 0.8          # >= this share of bouts agree -> names consistent
+naming_invert_max = 0.2         # <= this share agree -> names inverted
+
+# Male->female BORIS behaviours counted as courtship for the BORIS asymmetry channel.
+# K/E/G/O ethogram: Courtship, Wrap. P ethogram: quick circle, incomplete qc, wrap.
+courtship_behaviours = ["courtship", "quick circle", "incomplete qc", "wrap"]
+
+[trials]
+K_1 = ["20251225_K_1_1_FCMC", "20251225_K_1_2_FCMC", "20251225_K_1_3_FCMC"]
+P_1 = ["20260112_P_1_1_FCMC", "20260113_P_1_2_FCMC", "20260112_P_1_3_FCMC"]
+E_1 = ["20251220_E_1_1_FCMC", "20251220_E_1_2_FCMC", "20251220_E_1_3_FCMC"]
+O_1 = ["20260109_O_1_1_FCMC", "20260109_O_1_2_FCMC", "20260109_O_1_3_FCMC"]
+# G_1 has a finished ID-pass but its BORIS files hold no behaviour and no spawn;
+# it is described (association only) and never enters a spawn-male comparison.
+G_1 = ["20251223_G_1_1_FCMC", "20251223_G_1_2_FCMC", "20251223_G_1_3_FCMC"]
+
+# One table per recording. package = review package folder; boris = path under --boris-root.
+[recordings."20251225_K_1_1_FCMC"]
+package = "s16_bottomup_3node_uncapped_m3dfull"
+boris = "20251225_K_1_1_FCMC.csv"
+
+[recordings."20251225_K_1_2_FCMC"]
+package = "s16_bottomup_3node_uncapped_m3dfull"
+boris = "20251225_K_1_2_FCMC.csv"
+
+[recordings."20251225_K_1_3_FCMC"]
+package = "s16_bottomup_3node_uncapped_m3dfull"
+boris = "20251225_K_1_3_FCMC.csv"
+
+[recordings."20260112_P_1_1_FCMC"]
+package = "s14_bottomup_3node_reviewed_m3dfull"
+boris = "p2/20260112_P_1_1_FCMC.csv"
+
+[recordings."20260113_P_1_2_FCMC"]
+package = "s14_bottomup_3node_reviewed_m3dfull"
+boris = "p2/20260113_P_1_2_FCMC.csv"
+
+[recordings."20260112_P_1_3_FCMC"]
+package = "s14_bottomup_3node_reviewed_m3dfull"
+boris = "p2/20260112_P_1_3_FCMC.csv"
+
+[recordings."20251220_E_1_1_FCMC"]
+package = "s14_bottomup_3node_reviewed_m3dfull"
+boris = "20251220_E_1_1_FCMC.csv"
+
+[recordings."20251220_E_1_2_FCMC"]
+package = "s14_bottomup_3node_reviewed_m3dfull"
+boris = "20251220_E_1_2_FCMC.csv"
+
+[recordings."20251220_E_1_3_FCMC"]
+package = "s14_bottomup_3node_reviewed_m3dfull"
+boris = "20251220_E_1_3_FCMC.csv"
+
+[recordings."20260109_O_1_1_FCMC"]
+package = "s14_bottomup_3node_reviewed_m3dfull"
+boris = "20260109_O_1_1_FCMC.csv"
+
+[recordings."20260109_O_1_2_FCMC"]
+package = "s14_bottomup_3node_reviewed_m3dfull"
+boris = "20260109_O_1_2_FCMC.csv"
+
+[recordings."20260109_O_1_3_FCMC"]
+package = "s14_bottomup_3node_reviewed_m3dfull"
+boris = "20260109_O_1_3_FCMC.csv"
+
+[recordings."20251223_G_1_1_FCMC"]
+package = "s14_bottomup_3node_reviewed_m3dfull"
+boris = "20251223_G_1_1_FCMC.csv"
+
+[recordings."20251223_G_1_2_FCMC"]
+package = "s14_bottomup_3node_reviewed_m3dfull"
+boris = "20251223_G_1_2_FCMC.csv"
+
+[recordings."20251223_G_1_3_FCMC"]
+package = "s14_bottomup_3node_reviewed_m3dfull"
+boris = "20251223_G_1_3_FCMC.csv"
