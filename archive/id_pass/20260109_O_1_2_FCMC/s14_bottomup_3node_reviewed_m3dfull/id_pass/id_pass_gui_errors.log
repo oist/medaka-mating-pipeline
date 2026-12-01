@@ -1,0 +1,16 @@
+Windows fatal exception: code 0x8001010d
+
+Current thread 0x00001c78 (most recent call first):
+  File "c:\Users\Molec\Documents\GitHub\medaka-mating-pipeline\scripts\review\id_pass_gui.py", line 1058 in run_app
+  File "c:\Users\Molec\Documents\GitHub\medaka-mating-pipeline\scripts\review\id_pass_gui.py", line 1079 in main
+  File "c:\Users\Molec\Documents\GitHub\medaka-mating-pipeline\scripts\review\id_pass_gui.py", line 1083 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 198 in _run_module_as_main
+Windows fatal exception: code 0x8001010d
+
+Current thread 0x00007428 (most recent call first):
+  File "c:\Users\Molec\Documents\GitHub\medaka-mating-pipeline\scripts\review\id_pass_gui.py", line 1058 in run_app
+  File "c:\Users\Molec\Documents\GitHub\medaka-mating-pipeline\scripts\review\id_pass_gui.py", line 1079 in main
+  File "c:\Users\Molec\Documents\GitHub\medaka-mating-pipeline\scripts\review\id_pass_gui.py", line 1083 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 198 in _run_module_as_main

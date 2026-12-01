@@ -1,0 +1,28 @@
+{
+  "analysed_seconds": 2021.6,
+  "watched_pct": 100.0,
+  "usable_pct": 97.16,
+  "usable_safe_pct": 81.11,
+  "usable_danger_pct": 16.05,
+  "unusable_pct": 2.84,
+  "segments": 29,
+  "median_segment_s": 37.0,
+  "longest_segment_s": 478.4,
+  "experiment": "20260109_O_1_1_FCMC",
+  "package": "s14_bottomup_3node_reviewed_m3dfull",
+  "analysis_start": 13008,
+  "identity_changes": 14,
+  "unusable_marks": 31,
+  "pose_marks": 3,
+  "play_seconds": 1820.8,
+  "open_seconds": 97237.1,
+  "fast_speed": 2.0,
+  "slow_speed": 1.0,
+  "params": {
+    "safe_mm": 15.0,
+    "high_risk_mm": 8.0,
+    "min_safe_s": 1.0,
+    "max_step_mm": 6.0,
+    "slow_pad_s": 0.1
+  }
+}
