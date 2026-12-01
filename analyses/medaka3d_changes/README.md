@@ -3,11 +3,12 @@
 All work done in the local `medaka-3d` checkout after it was cloned from
 `oist/medaka-3d` (clone at commit `ad610fd`, 2026-11-24 12:24 +0900) was moved
 into this repository. `medaka-3d` was then restored to `ad610fd`, so it is
-again an unmodified upstream checkout that this repository calls
-(see `scripts/reconstruction_3d/medaka3d_chain.py`).
+again an unmodified upstream checkout that this repository calls.
 
-Every copied file was checked byte for byte (SHA-256) against its source
-before anything in `medaka-3d` was removed.
+Every file was first committed here byte-identical to its source (commit
+"Move local medaka-3d identity analyses into this repository verbatim",
+checked by SHA-256). The following commit made the scripts run from this
+repository; its diff is the complete list of what changed for that.
 
 ## What is where
 
@@ -19,36 +20,54 @@ before anything in `medaka-3d` was removed.
 | `analyses/20261126_ego_identity_scoring/` | untracked analysis folder |
 | `analyses/20261127_appearance_60s/` | untracked analysis folder (incl. run logs) |
 | `analyses/20261127_identity_scoring_60s/` | untracked analysis folder |
+| `analyses/20261108_six_recording_identity/` | copy of the upstream study at `ad610fd`, with the local edits to `build_references.py` and `report_study.py`, and `identity_candidate_export.py` (the local edit of `src/medaka3d/identity_candidate_export.py`) |
+| `scripts/analysis/b01_behavior_windows.py`, `b02_matched_separability.py` | `tools/` at commits `3e81bf1`, `930ad7d`, `c55d7c2` (branch `fix/b01-boris-p12-name`, also on GitHub) |
 | `analyses/medaka3d_changes/docs/decisions/2026-11-27-analysis-start-60s.md` | untracked decision record |
-| `analyses/medaka3d_changes/<path>` for `AGENTS.md`, `docs/decisions/2026-09-30-dataset-delivery.md`, four older `analyses/*/` scripts, `src/medaka3d/identity_candidate_export.py`, `tests/test_identity_candidate_export.py` | uncommitted edits to tracked files (full modified copies) |
-| `analyses/medaka3d_changes/tools/b01_behavior_windows.py`, `tools/b02_matched_separability.py` | commits `3e81bf1`, `930ad7d`, `c55d7c2` (branch `fix/b01-boris-p12-name`, also on GitHub) |
-| `01_committed_b01_b02_vs_ad610fd.patch` | the b01/b02 commits as one diff against `ad610fd` |
-| `02_uncommitted_tracked_changes.patch` | the uncommitted tracked-file edits as one diff |
+| `analyses/medaka3d_changes/AGENTS.md`, `docs/decisions/2026-09-30-dataset-delivery.md` | local edits to upstream documents (records) |
+| `analyses/medaka3d_changes/analyses/20261109_*/run_fifteen.py`, `20261112_*/run_candidates.py` | local edits to two older upstream runs (records; they add `--analysis-start-s 300`) |
+| `analyses/medaka3d_changes/tests/test_identity_candidate_export.py` | local edit to the upstream test (record) |
+| `01_committed_b01_b02_vs_ad610fd.patch`, `02_uncommitted_tracked_changes.patch` | all of the above as diffs against `ad610fd` |
 
-`*.log` files are gitignored in this repository (`.gitignore` line `*.log`);
-the run logs exist on disk here but are not tracked unless that rule is
-changed.
+`*.log` files are gitignored here (`.gitignore`: `*.log`); the run logs exist on
+disk but are not tracked.
 
-## Caveat: the scripts still depend on medaka-3d
+## Running the analyses from this repository
 
-The moved analysis scripts were copied verbatim and not edited, so recorded
-provenance hashes remain valid. They still locate code relative to their own
-position (`REPO = Path(__file__).resolve().parents[2]`, then `REPO / "src"`,
-`REPO / ".venv"`, `REPO / "analyses/20261108_six_recording_identity"`), i.e.
-they expect to sit inside a medaka-3d checkout. Run from this location they
-will not find `medaka3d`.
+They need a medaka-3d checkout with its virtual environment: `$MEDAKA3D_ROOT`,
+or `medaka-3d` next to this repository. `analyses/medaka3d_checkout.py` finds
+it, fails loudly if it is missing, and re-runs a script under medaka-3d's
+interpreter when started with another one. From this repository's root:
 
-They also depend on the edits above. In particular the 60-s runs pass
-`--analysis-start-s` to the S/G export, which only exists in the modified
-`src/medaka3d/identity_candidate_export.py`, and the scoring scripts use the
-modified observed-position gate in `20261108_six_recording_identity/build_references.py`.
-
-To reproduce them, apply the changes to a separate medaka-3d checkout:
-
-```bash
-git -C <medaka-3d checkout> switch -c local-changes ad610fd
-git -C <medaka-3d checkout> apply <this folder>/01_committed_b01_b02_vs_ad610fd.patch
-git -C <medaka-3d checkout> apply <this folder>/02_uncommitted_tracked_changes.patch
-cp docs/decisions/2026-11-27-analysis-start-60s.md <medaka-3d checkout>/docs/decisions/
-cp -r ../2026112* <medaka-3d checkout>/analyses/
+```powershell
+python analyses\20261127_identity_scoring_60s\run_scoring.py references
+python analyses\20261127_appearance_60s\run_60s.py
+python analyses\20261124_mate_choice_replication\mate_choice.py --help
 ```
+
+What changed for that:
+
+- The scripts' `REPO` is now the medaka-3d checkout (from
+  `medaka3d_checkout.py`), not their parent folder. `medaka3d`,
+  `configs/paths.local.toml` and the unmodified
+  `analyses/20261031_p11_identity_evaluation` still come from there, and
+  child processes still run with medaka-3d as working directory.
+- The study (`train_group_encoder.py`, `export_identity_s/g.py`, and through
+  `run_scoring.py` `build_references.py`, `score_candidates.py`,
+  `report_study.py`) comes from this repository's copy, so the local edits
+  are used while medaka-3d stays unmodified. Its `P11_ANALYSIS` points at
+  medaka-3d; `export_identity_s/g.py` import the local
+  `identity_candidate_export.py` (explicit `--analysis-start-s`).
+- `analyses/conftest.py` keeps the root `pytest -q` (this repository's CI)
+  out of `analyses/`, which needs medaka-3d.
+
+Provenance written by `medaka3d.provenance` records medaka-3d's git revision
+(it asks git in the package's own checkout), not this repository's. Recorded
+SHA-256 values of the moved scripts refer to their verbatim versions in the
+first commit.
+
+Checks on 2026-12-01: every entry point resolves medaka-3d, the study and the
+P11 folder; `run_60s.py` / `run_rerun.py` resolve existing runner, trainer and
+S/G export files; `--help` / usage of `mate_choice.py`, `run_scoring.py` and
+the S export work (the first two started with this repository's Python 3.11
+and re-run under medaka-3d's); the upstream export test, pointed at the local
+module, passes (6 tests). No analysis was rerun.

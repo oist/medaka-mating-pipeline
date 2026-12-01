@@ -20,7 +20,12 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import pandas as pd
 
-REPO = Path(__file__).resolve().parents[2]
+# medaka-3d is a separate checkout (see analyses/medaka3d_checkout.py); REPO names it.
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from medaka3d_checkout import MEDAKA3D as REPO  # noqa: E402
+from medaka3d_checkout import require_medaka3d_python  # noqa: E402
+
+require_medaka3d_python()
 sys.path.insert(0, str(REPO / "src"))
 from medaka3d import load_paths  # noqa: E402
 

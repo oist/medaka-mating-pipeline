@@ -1,0 +1,2 @@
+# Patches under analyses/ must keep their bytes for `git apply`.
+analyses/**/*.patch -text

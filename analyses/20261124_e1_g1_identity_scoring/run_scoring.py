@@ -21,7 +21,9 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-STUDY = HERE.parent / "20261108_six_recording_identity"
+sys.path.insert(0, str(HERE.parent))
+# this repository's copy of the study; it uses medaka-3d (analyses/medaka3d_checkout.py)
+from medaka3d_checkout import STUDY, require_medaka3d_python  # noqa: E402
 STEPS = {"references": "build_references", "score": "score_candidates", "report": "report_study"}
 
 
@@ -35,6 +37,7 @@ def load(name: str):
 
 
 def main() -> None:
+    require_medaka3d_python()
     if len(sys.argv) < 2 or sys.argv[1] not in STEPS:
         raise SystemExit(f"usage: run_scoring.py {{{'|'.join(STEPS)}}} [arguments of that script]")
     module = load(STEPS[sys.argv[1]])

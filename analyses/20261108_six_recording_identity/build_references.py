@@ -29,7 +29,8 @@ from medaka3d.eval.review_identity import contiguous_runs, interval_weights, mat
 from medaka3d.provenance import provenance
 
 HERE = Path(__file__).resolve().parent
-P11_ANALYSIS = HERE.parent / "20261031_p11_identity_evaluation"
+sys.path.insert(0, str(HERE.parent))
+from medaka3d_checkout import P11_ANALYSIS  # noqa: E402  (unmodified, in medaka-3d)
 VIEWS = ["top_cam", "side1_cam", "side2_cam"]
 
 

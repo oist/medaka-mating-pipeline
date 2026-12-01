@@ -28,17 +28,21 @@ import time
 import tomllib
 from pathlib import Path
 
-REPO = Path(__file__).resolve().parents[2]
+# medaka-3d is a separate checkout (see analyses/medaka3d_checkout.py); REPO names it.
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from medaka3d_checkout import MEDAKA3D as REPO  # noqa: E402
+from medaka3d_checkout import PY, STUDY, require_medaka3d_python  # noqa: E402
+
+require_medaka3d_python()
 sys.path.insert(0, str(REPO / "src"))
 from medaka3d import load_paths  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
-PY = REPO / ".venv" / "Scripts" / "python.exe"
 RUNNER = REPO / "analyses/20261031_p11_identity_evaluation/run_appearance_clean.py"
-GROUP_TRAIN = REPO / "analyses/20261108_six_recording_identity/train_group_encoder.py"
+GROUP_TRAIN = STUDY / "train_group_encoder.py"  # this repository's copy of the study
 EXPORT = {
-    "S": REPO / "analyses/20261108_six_recording_identity/export_identity_s.py",
-    "G": REPO / "analyses/20261108_six_recording_identity/export_identity_g.py",
+    "S": STUDY / "export_identity_s.py",
+    "G": STUDY / "export_identity_g.py",
 }
 CONFIG = HERE / "config_prepare.toml"
 GROUP_CONFIG = HERE / "config_group.toml"
