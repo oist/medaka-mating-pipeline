@@ -383,7 +383,7 @@ When a name is on the wrong fish, select it and press its true name: the names c
 stay until the next change. The change goes back to the closest approach of the two tracks in the latest
 danger run of the last 5 s, and that run becomes unusable. X ... X marks any other range as unusable.
 
-B ... B marks a wrong pose with the right identity (selected fish, else all): written as `pose_bad` in `human_events.csv` and shown on the `pose` row of the timelines, the frames stay usable for identity. X ... X is for frames where identity cannot be trusted; it shows on the `unusable` row of the timelines from the first press. On the status row a bright yellow line is an identity change. A range still open on closing ends at the current frame.
+B ... B marks a wrong pose with the right identity (selected fish, else all): written as `pose_bad` in `human_events.csv` and shown on the `pose` row of the timelines, the frames stay usable for identity. X ... X is for frames where nothing can be used: position, identity and pose of all fish (the analyses drop these frames whole); it shows on the `unusable` row of the timelines from the first press. On the status row a bright yellow line is an identity change. A range still open on closing ends at the current frame.
 Every fish has its whole skeleton in every view: solid where the view detected it, thin dashes and squares where a node is projected from 3D.
 Layout as in the review GUI: one large camera (double-click another to swap), two stacked beside it, the 3D view on the right, the widest panel (drag rotates, wheel zooms, click selects a fish, double-click resets).
 
@@ -401,3 +401,142 @@ It opens by itself on closing once 99% of the recording has been watched, and at
 one was watched, else from the package's own review, else the machine's danger runs alone; `--wait`
 first waits until the package has been built.
 
+
+## 9. Correction pass: appearance check, resolve the unusable frames, export complete 3D
+
+The ID-pass ends with usable segments; the frames it left unusable (danger runs holding a name
+change, X ranges) are dropped by every analysis, and its names were never compared with the
+appearance model. The correction pass fixes both on a **copy** of the ID-pass ledger
+(`<package>/id_verified/`; `id_pass/` is never written again) and ends with every analysed frame
+named and no missing position.
+
+```powershell
+$PKG = "G:\20261110\review_packages\20260113_P_1_2_FCMC\s14_bottomup_3node_reviewed_m3dfull"
+$RUN = "D:\appearance_staging\20260113_P_1_2_FCMC\appearance_local60_20261127_p12"
+# 1. what the appearance model sees, per frame and package track (~15 s; once per recording)
+.venv\Scripts\python.exe -m scripts.review.appearance_evidence $PKG --run $RUN
+# 2. a figure of appearance against the human ID-pass over a window
+.venv\Scripts\python.exe -m scripts.review.appearance_figure $PKG --appearance $PKG\appearance\appearance_local60_20261127_p12 --start-s 1395 --end-s 1535
+# 3. copy the ID-pass ledger, then correct in the GUI
+.venv\Scripts\python.exe -m scripts.review.id_correct init $PKG
+.venv-review\Scripts\python.exe -m scripts.review.id_pass_gui $PKG --ledger-dir $PKG\id_verified --appearance $PKG\appearance\appearance_local60_20261127_p12
+# 4. export (refuses while anything is unresolved)
+.venv\Scripts\python.exe -m scripts.review.export_verified $PKG
+```
+
+`appearance_evidence` (``<package>/appearance/<run>/evidence.npz``): every clean crop of the run
+(lower-risk and warning intervals, all views) gets a posterior over F/M1/M2 from the run's own
+embeddings, the mean embedding of each identity's clean crops and the run's calibrated temperature;
+summed over the views per frame and mapped from chain slots to the package tracks by 3D position.
+The diagnostic centroids reproduce the run's own nearest-centroid agreement (P_1_2: 0.9961 / 0.9922
+/ 0.9918, as in its `summary.json`). Code identities are named F/M1/M2 with the permutation
+`appearance_pass` found on the ID-pass's first usable segment, the only thing read from the review.
+
+GUI additions (only with `--appearance`, and the correction keys only on a ledger other than `id_pass`):
+
+* `appear.` row: per 0.25 s, the majority vote of each track's crops against the names shown -
+  green agree (no track with votes deviates, at least two have votes); disagree (at least two
+  tracks deviate: a naming error moves two names) in **bright magenta where the ID-pass kept the
+  frames** (or they were resolved) - names the reviewer accepted are questioned, an issue to check -
+  and in **dim purple inside ranges the ID-pass discarded**, where the names were unreliable by
+  the reviewer's own judgement: only a hint for rescuing them, not an issue of its own (the
+  discarded range already is one); dark nothing to say (no or too few crops, or one track
+  deviating alone). On the fifteen first-trial recordings the kept-frame disagreements are P_1_2
+  1417-1512 s, E_1_2 2074-2083 s and three of about 1 s (E_1_1, K_1_2, K_1_3); the others lie in
+  discarded ranges.
+* Appearance panel under the 3D view: each track's crops the model used now (top, side 1, side 2),
+  its mean posterior over F/M1/M2 (+-0.5 s), the candidate S name, the bin's votes, and the model's
+  reference crops of every fish. A track whose appearance name differs from the name shown is
+  framed magenta.
+* Issues: every unusable range, unwatched stretch and appearance disagreement (>= 0.5 s) after
+  the 60-s start; N / Shift+N jump to the next / previous one, the status bar says what it is.
+* V ... V: names checked frame by frame, positions kept. I ... I: names right on both sides,
+  positions inside not trusted - the export bridges every fish across the range. A (inside a
+  magenta stretch): take the appearance names there - a swap at the closest approach where the
+  evidence flips into the disagreement and the inverse where it flips back (names outside do not
+  change), confirmed in a dialog; the two contacts then show as unusable until V or I. Every
+  resolution is a `resolved` event (value `checked` / `interp` / `appearance`) and shows on the
+  `resolved` row and in cyan on the status row; Delete removes the one under the frame (with its
+  swaps), Ctrl+Z undoes this session's last.
+
+`export_verified` writes `<package>/exports/id_verified/verified_3d.csv.gz` only when every frame
+from max(60 s, the reviewer's S) to the end is usable or resolved and carries F, M1 and M2 once
+each; otherwise it lists the blocking ranges (`--allow-incomplete` writes
+`verified_3d_INCOMPLETE.csv.gz` for inspection). Positions are completed by one declared method,
+linear interpolation in time per fish and coordinate, with `position_source` in every row
+(observed / package_interpolated / bridged / filled / held). P_1_2, simulated end to end on a
+scratch copy (A over 1417-1512 s, I over every other issue): 340,554 frames x 3 fish, no NaN,
+1.6% of fish-frames bridged.
+
+The correction ledger is human-made data: copy `id_verified/` to the shared asset storage (and
+`archive/id_pass/`-style snapshot) after each session.
+
+## 10. Event review (version 2): a short queue instead of a second pass
+
+Same goal as section 9 - one complete, correct 3D file per recording - without watching the
+recording again. The ID-pass has been watched once; what still needs a human becomes a queue of
+events, each decided on a looping clip with one key. Section 9's tools are unchanged; this version
+does not write the ID-pass ledger either.
+
+```powershell
+$PKG = "G:\20261110\review_packages\20260113_P_1_2_FCMC\s14_bottomup_3node_reviewed_m3dfull"
+$APP = "$PKG\appearance\appearance_local60_20261127_p12"          # from appearance_evidence
+.venv\Scripts\python.exe -m scripts.review.event_queue build $PKG --appearance $APP    # once; frozen
+.venv-review\Scripts\python.exe -m scripts.review.event_gui $PKG --appearance $APP
+.venv\Scripts\python.exe -m scripts.review.export_events $PKG     # when every event is decided
+```
+
+Every key previews and nothing is saved until Enter: `1` switches the names shown between the
+ID-pass and appearance (skeletons recoloured), `2` / `4` turn bridging / discarding on and off, `3`
+keeps the tracked positions, `A` marks an anchor (a right frame the bridge passes through). The
+bridged skeleton is drawn at once in the cameras (projected with a 3x4 camera matrix fitted to the
+package's own centroids and projections, about 1 px median error) and in 3D. Enter saves names,
+positions, fish and anchors (`appearance`, `appearance+bridge`, column `anchors` in
+`decisions.csv`). Items open paused on their worst frame (largest jump or body-length error, or the
+first change of names).
+
+`E` places the nodes of the chosen fish on the current frame by hand: click mouth, pectoral, tail in
+one camera, then in a second (right-click takes a click back). Each node clicked in two or more
+cameras is triangulated with the fitted camera matrices (`scripts/review/dlt.py`) and drawn at once
+in all three cameras and in 3D; `E` or Enter ends, `Esc` drops, `X` removes a finished frame. A
+hand-placed frame is kept and bridges pass through it. Enter saves the clicks, the triangulated
+nodes and their reprojection errors to `event_review/manual_points.csv` (human-made: back it up);
+the export marks those rows `position_source` 7 `manual`. `.` / `,`
+and the on-screen buttons move to the next / previous item like PgDn / PgUp.
+
+With appearance evidence, a `discarded` event can also take the appearance names: the tracked
+positions are kept and named, per 0.25-s bin, by the appearance votes (a bin without votes keeps the
+names of the bin before it), each change moved to the frame where the two tracks jump or come
+closest (`event_queue.appearance_naming`, `snap_switches`). Wherever appearance names a fish
+differently from the ID-pass, the video label reads `ID-pass>appearance` in magenta; the export
+column `names_source` says which frames were named by appearance.
+
+An event right in one part and wrong in another is split at the current frame with `S`
+(`event_review/splits.csv`; `X` becomes `X.1` and `X.2`, decided separately; `Shift+S` joins them
+again and drops their decisions). Keys `7` / `8` / `9` choose the fish (ID_1 / ID_2 / ID_3) a bridge
+or discard applies to; the others keep their tracked positions (`decisions.csv` column `tracks`).
+`3` changes nothing.
+
+Given a folder of recordings instead of a package, `event_gui` opens a chooser listing every
+package with an event list and its progress (`G:\20261110\review_packages`); closing a recording
+returns to the chooser. The appearance run is found automatically when the package holds exactly
+one `appearance/<run>/evidence.npz`. Event lists exist only where the ID-pass is finished: the
+queue starts from the reviewer's names and discarded ranges.
+
+Events (after max(60 s, the reviewer's S)): `appearance` (appearance disagrees with names the
+ID-pass kept), `discarded` (a range the ID-pass left unusable or unwatched), and, after spikes of up
+to 12 frames are repaired automatically per track, `jump` (body position > 6 mm in one frame),
+`body_length` (outside 0.65-1.25 x the track median for >= 3 frames) and `pose_marked` (B ranges).
+Decisions: `appearance`, `bridge` (positions replaced by linear interpolation over the range),
+`keep`, `discard` (rows stay, filled so nothing is missing, flagged `identity_ok` / `position_ok`
+False). Proposals: appearance for appearance events, bridge for geometry events and for discarded
+ranges up to 1.5 s, discard for longer ones. `[` / `]` move the range before deciding.
+
+The export (`exports/event_review/complete_3d.csv.gz`) has every analysed frame with F, M1 and M2
+once and no missing position; `position_source` says observed / package_interpolated / auto_spike /
+bridged / filled / held / discarded_filled. Analyses take `identity_ok & position_ok`.
+
+Queue sizes of the fifteen first-trial recordings: 27-171 events (median event 0.1 s), about 1,300
+in all. P_1_2 (113 events), every proposal accepted in a simulation that wrote nothing: complete,
+98.46% of fish-frames usable, 1.54% kept out (13 discarded ranges, the longest 14.5 s at
+1970-1984 s), 1.1% bridged, 1.3% repaired spikes.

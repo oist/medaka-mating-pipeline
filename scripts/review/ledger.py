@@ -78,12 +78,13 @@ TRACK_KINDS = ("flip",) + FLAG_KINDS
 VIEW_KINDS = ("view_flip", "view_drop", "view_swap")
 INTERVAL_KINDS = ("interval", "interval_del", "confirm")
 CORRECTION_KINDS = ("swap",) + TRACK_KINDS + VIEW_KINDS
-KINDS = ("label", "swap") + TRACK_KINDS + VIEW_KINDS + INTERVAL_KINDS + ("analysis_start", "danger", "pose_bad")
+KINDS = ("label", "swap") + TRACK_KINDS + VIEW_KINDS + INTERVAL_KINDS + ("analysis_start", "danger", "pose_bad",
+                                                                         "resolved")
 ALL_FISH = "*"
 PAIR_SEP = "|"
 DEFAULTS = {"label": "", "swap": "", "flip": "0", "uncertain": "0", "bad3d": "0", "nodes_bad": "0",
             "analysis_start": "", "view_flip": "", "view_drop": "", "view_swap": "", "interval": "",
-            "interval_del": "", "confirm": "", "danger": "", "pose_bad": ""}
+            "interval_del": "", "confirm": "", "danger": "", "pose_bad": "", "resolved": ""}
 LEDGER_FILES = ("human_events.csv", "coverage.csv", "session_log.csv")
 REMOVED_FILE = "human_events_removed.csv"
 WATCHED_MAX_SPEED: float | None = None   # None: every shown frame counts, whatever the speed
@@ -328,10 +329,11 @@ class Ledger:
 
     # -- events --------------------------------------------------------------
     def add(self, kind: str, changes: dict[str, str], frame: int, frame_marked: int, risk_id: str = "",
-            note: str = "", frame_end: int | None = None) -> str:
+            note: str = "", frame_end: int | None = None, group: str | None = None) -> str:
+        """Append one event group; pass ``group`` to add rows to an existing group (undone together)."""
         if kind not in KINDS:
             raise ValueError(f"unknown event kind {kind!r}")
-        group = uuid.uuid4().hex[:8]
+        group = group or uuid.uuid4().hex[:8]
         rows = [{"event_id": uuid.uuid4().hex[:10], "group": group, "kind": kind, "fish": fish,
                  "frame": str(int(frame)), "frame_end": "" if frame_end is None else str(int(frame_end)),
                  "frame_marked": str(int(frame_marked)), "value": str(value),

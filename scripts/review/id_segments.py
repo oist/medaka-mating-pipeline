@@ -8,7 +8,10 @@ decide which frames can be used:
 * ``WATCHED_SAFE`` - shown, not in a danger run;
 * ``WATCHED_DANGER`` - shown, in a danger run in which the reviewer changed nothing;
 * ``UNUSABLE`` - a danger run holding an identity change, or a range marked by hand;
-* ``UNWATCHED`` - not shown yet.
+* ``UNWATCHED`` - not shown yet;
+* ``RESOLVED`` - unusable or unwatched before, then resolved range by range in a correction pass
+  (``id_correct``: names checked frame by frame, or positions bridged by interpolation, or names taken
+  from appearance); usable. Only passed in by callers that read ``resolved`` events.
 
 P_1_1 (2026-10-30, against the full review): 15 mm with safe stretches >= 1 s leaves no swap in a safe
 frame; 10 mm does (frame 183060). 8 mm separates the high-risk runs: 35 of 307, holding 13 of the 14
@@ -24,10 +27,12 @@ import pandas as pd
 
 from scripts.review.ledger import ALL_FISH, snap_frame
 
-NOT_ANALYSED, UNWATCHED, WATCHED_SAFE, WATCHED_DANGER, UNUSABLE = -1, 0, 1, 2, 3
+NOT_ANALYSED, UNWATCHED, WATCHED_SAFE, WATCHED_DANGER, UNUSABLE, RESOLVED = -1, 0, 1, 2, 3, 4
+USABLE_CODES = (WATCHED_SAFE, WATCHED_DANGER, RESOLVED)
 LEDGER_FOLDER = "id_pass"
 CHANGE_MARGIN_S = 0.5     # an identity change outside every danger run makes this much around it unusable
-SEGMENT_COLUMNS = ["start", "end", "seconds", "danger_frames", "names"]
+SEGMENT_COLUMNS = ["start", "end", "seconds", "danger_frames", "names", "resolved_frames"]
+RESOLVE_METHODS = ("checked", "interp", "appearance")
 
 
 @dataclass(frozen=True)
@@ -107,10 +112,19 @@ def pose_ranges(events: pd.DataFrame) -> list[tuple[int, int, list[str]]]:
             for _group, g in e.groupby("group", sort=False)]
 
 
+def resolved_ranges(events: pd.DataFrame) -> list[tuple[int, int, str]]:
+    """Inclusive frame ranges resolved in a correction pass, with their method."""
+    e = events[events["kind"] == "resolved"]
+    return [(int(a), int(b), str(v)) for a, b, v in zip(e["frame"], e["frame_end"], e["value"])]
+
+
 def frame_status(first: int, n: int, start: int | None, danger: np.ndarray, runs: np.ndarray,
                  watched: list[tuple[int, int]], changes: list[int], manual: list[tuple[int, int]],
-                 fps: float) -> np.ndarray:
-    """``(n,)`` status of every frame; nothing before the analysis start counts."""
+                 fps: float, resolved: list[tuple[int, int]] = ()) -> np.ndarray:
+    """``(n,)`` status of every frame; nothing before the analysis start counts.
+
+    ``resolved`` ranges (correction pass) override every other state with ``RESOLVED``.
+    """
     status = np.full(n, UNWATCHED, np.int8)
     for a, b in watched:
         lo, hi = max(a - first, 0), min(b - first + 1, n)
@@ -127,6 +141,8 @@ def frame_status(first: int, n: int, start: int | None, danger: np.ndarray, runs
             status[max(0, t - margin):max(0, t + margin + 1)] = UNUSABLE
     for a, b in manual:
         status[max(0, a - first):max(0, b - first + 1)] = UNUSABLE
+    for a, b, *_ in resolved:
+        status[max(0, a - first):max(0, b - first + 1)] = RESOLVED
     if start is not None:
         status[:max(0, start - first)] = NOT_ANALYSED
     return status
@@ -135,9 +151,10 @@ def frame_status(first: int, n: int, start: int | None, danger: np.ndarray, runs
 def usable_segments(status: np.ndarray, first: int, fps: float, names_at) -> pd.DataFrame:
     """Runs of watched, usable frames; ``names_at(t)`` gives the names on the tracks at index ``t``."""
     rows = []
-    for a, b in runs_of(np.isin(status, (WATCHED_SAFE, WATCHED_DANGER))):
+    for a, b in runs_of(np.isin(status, USABLE_CODES)):
         rows.append({"start": first + int(a), "end": first + int(b) - 1, "seconds": round((b - a) / fps, 2),
-                     "danger_frames": int((status[a:b] == WATCHED_DANGER).sum()), "names": names_at(int(a))})
+                     "danger_frames": int((status[a:b] == WATCHED_DANGER).sum()), "names": names_at(int(a)),
+                     "resolved_frames": int((status[a:b] == RESOLVED).sum())})
     return pd.DataFrame(rows, columns=SEGMENT_COLUMNS)
 
 
@@ -147,8 +164,9 @@ def summary(status: np.ndarray, segments: pd.DataFrame, fps: float) -> dict:
     share = lambda *codes: round(100 * float(np.isin(status, codes).sum()) / analysed, 2)  # noqa: E731
     seconds = segments["seconds"] if len(segments) else pd.Series([0.0])
     return {"analysed_seconds": round(analysed / fps, 1),
-            "watched_pct": share(WATCHED_SAFE, WATCHED_DANGER, UNUSABLE),
-            "usable_pct": share(WATCHED_SAFE, WATCHED_DANGER),
+            "watched_pct": share(WATCHED_SAFE, WATCHED_DANGER, UNUSABLE, RESOLVED),
+            "usable_pct": share(*USABLE_CODES),
+            "resolved_pct": share(RESOLVED),
             "usable_safe_pct": share(WATCHED_SAFE),
             "usable_danger_pct": share(WATCHED_DANGER),
             "unusable_pct": share(UNUSABLE),
@@ -163,4 +181,4 @@ def play_seconds(frames_safe: int, frames_slow: int, fps: float, speed: float, s
 
 
 __all__ = ["ALL_FISH", "SegmentParams", "danger_map", "frame_status", "manual_ranges", "place_change",
-           "play_seconds", "pose_ranges", "runs_of", "summary", "usable_segments"]
+           "play_seconds", "pose_ranges", "resolved_ranges", "runs_of", "summary", "usable_segments"]

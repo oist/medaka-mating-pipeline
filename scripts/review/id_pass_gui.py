@@ -28,7 +28,9 @@ import cv2
 import numpy as np
 import pandas as pd
 
-from scripts.review import id_figure, id_segments as S
+from scripts.review import id_correct as C, id_figure, id_segments as S
+from scripts.review.appearance_evidence import npz_memmap
+from scripts.review.id_names import names_from_events
 from scripts.review.behaviors import default_search, empty_bouts, find_boris_csv, load_bouts
 from scripts.review.ledger import (ALL_FISH, EVENT_COLUMNS, PAIR_SEP, REMOVED_FILE, Ledger, ReviewLock, analysis_start,
                                    assign_label, owner_series, read_csv, static_labels, swap_list, watched_intervals)
@@ -49,25 +51,35 @@ TIMELINE_SHARE = 0.36      # of the window height at the first start; the divide
 VIEW3D_SHARE = 0.52        # of the window width at the first start; the divider is draggable
 VIEW3D_START = (20.0, 40.0)   # azimuth, elevation
 TRAIL_S = 0.5
-LANE_NAMES = ("status", "danger", "to F", "M-M", "solo", "unusable", "pose")
+LANE_NAMES = ("status", "danger", "to F", "M-M", "solo", "unusable", "pose", "resolved", "appear.")
 LABEL_WIDTH = 68
 POSE_COLOR = "#c77dff"
+RESOLVED_COLORS = {"checked": "#3cb4d2", "interp": "#5b7cfa", "appearance": "#2ec4a0"}
+# RGB: no evidence, agrees, disagrees inside a discarded range (hint only), disagrees where the ID-pass kept the frames
+APPEAR_COLORS = ((45, 45, 45), (63, 163, 77), (105, 70, 110), (230, 60, 200))
+APPEAR_WINDOW_S = 0.5        # posterior bars: mean over +- this
+APPEAR_RIGHT_SHARE = 0.46    # of the window width for 3D + appearance panel at the first start (draggable)
+CROP_SEARCH_S = 0.3          # nearest crop of the model within +- this
 SETTINGS = ("medaka-mating-pipeline", "id_pass_gui")
 CROP_HALF_S, CROP_SMOOTHING = 1.0, 0.25
 LEDGER_FOLDER = S.LEDGER_FOLDER
 REVIEW_DONE_PCT = 99.0     # watched this much: the figure opens on closing
 STATUS_COLORS = {S.NOT_ANALYSED: (17, 17, 17), S.UNWATCHED: (44, 44, 52), S.WATCHED_SAFE: (63, 163, 77),
-                 S.WATCHED_DANGER: (150, 170, 60), S.UNUSABLE: (200, 60, 60)}     # RGB
+                 S.WATCHED_DANGER: (150, 170, 60), S.UNUSABLE: (200, 60, 60), S.RESOLVED: (60, 180, 210)}  # RGB
 ZONE_COLORS = ((30, 30, 30), (217, 130, 43), (224, 60, 60))                       # RGB: safe, danger, high risk
 TIME_FILE = "id_pass_clock.json"
 HELP = ("Space play/pause | Up/Down fast speed | Shift+Up/Down slow speed | Left/Right one frame, held down 10 frames at a time | , . one frame | Shift+Left/Right -/+2 s | "
         "double-click camera: large | 1 2 3 or click select, again or Esc deselect | 4 5 6 F/M1/M2 (first time names, then changes from here on) | Shift+4 5 6 rename | "
         "X start/end unusable range | B start/end wrong pose, identity fine (selected fish, else all) | "
-        "Delete remove the X/B range under the frame (latest first) | S analysis start | "
+        "Delete remove the X/B/resolved range under the frame (latest first) | S analysis start | "
+        "correction pass (ledger id_verified): N / Shift+N next / previous issue | V start/end names checked | "
+        "I start/end bridge positions by interpolation | A take the appearance names over this disagreement | "
         "Ctrl+Z undo (a half-marked X/B first, then this session's marks and deletions) | W / Shift+W next / previous unwatched stretch | O open another experiment (this one is saved first) | Z zoom | G go to | P save result | F1 help | "
         "wheel on the lower timeline: span | drag the grey dividers: panel sizes | "
         "status row: grey not watched, green safe, olive danger with no ID change, red unusable, "
-        "bright yellow line an ID change (4/5/6)")
+        "bright yellow line an ID change (4/5/6), cyan resolved | appear. row: green appearance agrees with "
+        "the names, bright magenta disagrees where the ID-pass kept the frames (check it), dim purple disagrees "
+        "inside a discarded range (hint only)")
 
 
 def mmss(seconds: float) -> str:
@@ -107,6 +119,17 @@ def status_strip(status: np.ndarray, zone: np.ndarray, a: int, b: int, width: in
     return out
 
 
+def code_strip(codes: np.ndarray, step: int, a: int, b: int, width: int) -> np.ndarray:
+    """``(width,)`` highest bin code over frames ``a..b`` (indices from the first frame) per pixel column."""
+    edges = np.linspace(a, b + 1, width + 1).astype(int)
+    lo = np.clip(edges[:-1] // step, 0, len(codes) - 1)
+    hi = np.clip(np.maximum(edges[1:] - 1, edges[:-1]) // step, 0, len(codes) - 1)
+    out = np.zeros(width, np.int8)
+    for x in range(width):
+        out[x] = codes[lo[x]:hi[x] + 1].max(initial=0)
+    return out
+
+
 def pick_folder(paths_config: Path | None, current: Path | None = None) -> Path | None:
     """Ask which package to open: every ``*_m3dfull`` package whose experiment has proxies.
 
@@ -117,14 +140,27 @@ def pick_folder(paths_config: Path | None, current: Path | None = None) -> Path 
     from scripts.common.local_paths import load_local_paths
     from scripts.sleap.batch_bottomup_track import default_paths_config
 
-    paths = load_local_paths(paths_config or default_paths_config())
-    root = paths.data_root / "review_packages"
-    found = sorted(p.parent for p in root.glob("*/*_m3dfull/review_manifest.json")
-                   if (p.parent.parent / "proxy" / "proxy_manifest.json").is_file())
-    if not found:
-        raise SystemExit(f"no *_m3dfull package with proxies under {root}")
-    names = [f"{p.parent.name}/{p.name}" for p in found]
+    # The open package's own review root first (e.g. an external SSD), then the configured one.
+    roots: list[Path] = []
+    if current is not None:
+        roots.append(Path(current).resolve().parent.parent)
+    try:
+        roots.append(load_local_paths(paths_config or default_paths_config()).data_root / "review_packages")
+    except Exception:                              # no paths config on this PC: the open package's root only
+        pass
+    found: list[Path] = []
+    for root in dict.fromkeys(roots):
+        for p in sorted(root.glob("*/*_m3dfull/review_manifest.json")):
+            if (p.parent.parent / "proxy" / "proxy_manifest.json").is_file() and p.parent not in found:
+                found.append(p.parent)
     app = QtWidgets.QApplication.instance() or QtWidgets.QApplication(sys.argv[:1])
+    if not found:
+        where = ", ".join(str(r) for r in roots) or "(no review root)"
+        if current is not None:                    # inside the GUI: say so and stay on this experiment
+            QtWidgets.QMessageBox.warning(None, "Identity pass", f"No *_m3dfull package with proxies under {where}")
+            return None
+        raise SystemExit(f"no *_m3dfull package with proxies under {where}")
+    names = [f"{p.parent.name}/{p.name}" for p in found]
     here = next((i for i, p in enumerate(found) if current is not None and p.resolve() == Path(current).resolve()), 0)
     choice, ok = QtWidgets.QInputDialog.getItem(None, "Identity pass", "Experiment:", names, here, False)
     del app
@@ -132,7 +168,8 @@ def pick_folder(paths_config: Path | None, current: Path | None = None) -> Path 
 
 
 def run_app(folder: Path, *, ledger_dir: Path | None = None, boris: Path | None = None,
-            params: S.SegmentParams = S.SegmentParams(), scenario=None, paths_config: Path | None = None) -> int:
+            params: S.SegmentParams = S.SegmentParams(), scenario=None, paths_config: Path | None = None,
+            appearance: Path | None = None) -> int:
     from PyQt5 import QtCore, QtGui, QtWidgets
 
     class ViewLabel(QtWidgets.QLabel):
@@ -202,7 +239,7 @@ def run_app(folder: Path, *, ledger_dir: Path | None = None, boris: Path | None 
             font = p.font()
             font.setPixelSize(max(12, min(16, bar_h - 4)))
             p.setFont(font)
-            for lane in range(5):
+            for lane in range(len(LANE_NAMES) - 2):
                 p.fillRect(QtCore.QRectF(0, tops[2 + lane], w, bar_h), QtGui.QColor("#242424"))
             for r in win.bouts.itertuples(index=False):
                 if r.end < a or r.start > b:
@@ -238,6 +275,22 @@ def run_app(folder: Path, *, ledger_dir: Path | None = None, boris: Path | None 
                     p.setPen(QtGui.QColor("#111111"))
                     p.drawText(QtCore.QRectF(left + 3, rect.top(), rect.right() - left - 3, bar_h),
                                QtCore.Qt.AlignVCenter, win.fish_names(fish, lo))
+            resolved = list(win.resolved)
+            if win.open_resolve is not None:
+                resolved.append((*sorted((win.open_resolve[0], win.frame)), win.open_resolve[1]))
+            for lo, hi, method in resolved:
+                if hi >= a and lo <= b:
+                    xa = self.x_of(lo, a, b)
+                    rect = QtCore.QRectF(xa, tops[7], max(self.x_of(hi + 1, a, b) - xa, 3), bar_h)
+                    p.fillRect(rect, QtGui.QColor(RESOLVED_COLORS.get(method, "#3cb4d2")))
+                    if self.zoom and rect.width() > 60:
+                        p.setPen(QtGui.QColor("#111111"))
+                        p.drawText(rect.adjusted(LABEL_WIDTH + 3 if rect.left() < LABEL_WIDTH else 3, 0, 0, 0),
+                                   QtCore.Qt.AlignVCenter, method)
+            if win.app is not None:
+                codes = code_strip(win.app_display, win.app_bins["step"], a - first, b - first, w)
+                rgb = np.ascontiguousarray(np.repeat(np.array(APPEAR_COLORS, np.uint8)[codes][None], bar_h, axis=0))
+                p.drawImage(0, tops[8], QtGui.QImage(rgb.data, w, bar_h, 3 * w, QtGui.QImage.Format_RGB888))
             p.setPen(QtGui.QPen(QtGui.QColor("#f2d13d"), 3))
             for f, _a, _b in win.swaps:
                 if a <= f <= b:
@@ -344,6 +397,9 @@ def run_app(folder: Path, *, ledger_dir: Path | None = None, boris: Path | None 
             def proj(q):
                 return self.proj(q, centre, scale, w, h)
 
+            m = float(np.clip(min(w, h) / 450.0, 0.7, 3.0))     # marks and text grow with the view
+            lw = max(1, int(round(3 * m)))
+
             for x in np.arange(np.ceil(lo[0] / 20) * 20, hi[0], 20):
                 q = proj(np.array([[x, lo[1], lo[2]], [x, hi[1], lo[2]]]))
                 cv2.line(img, pt(q[0]), pt(q[1]), (42, 42, 42), 1, cv2.LINE_AA)
@@ -377,18 +433,145 @@ def run_app(folder: Path, *, ledger_dir: Path | None = None, boris: Path | None 
                     qn = proj(nodes)
                     for a, b in pkg.edges:
                         if ok[a] and ok[b]:
-                            cv2.line(img, pt(qn[a]), pt(qn[b]), color, 3, cv2.LINE_AA)
+                            cv2.line(img, pt(qn[a]), pt(qn[b]), color, lw, cv2.LINE_AA)
                     for n in np.flatnonzero(ok):
-                        cv2.circle(img, pt(qn[n]), 7 if n == pkg.head else 4, color, -1, cv2.LINE_AA)
+                        cv2.circle(img, pt(qn[n]), int(round((7 if n == pkg.head else 4) * m)), color, -1, cv2.LINE_AA)
                     anchor = qn[pkg.head] if ok[pkg.head] else qn[ok][0]
                     self.points.append((k, qn[ok].mean(axis=0)))
                     if win.selected == k:
-                        cv2.circle(img, pt(qn[ok].mean(axis=0)), 34, (255, 255, 255), 2, cv2.LINE_AA)
-                    org = (int(anchor[0]) + 10, int(anchor[1]) - 10)
-                    cv2.putText(img, name, org, cv2.FONT_HERSHEY_SIMPLEX, 0.9, (0, 0, 0), 4, cv2.LINE_AA)
-                    cv2.putText(img, name, org, cv2.FONT_HERSHEY_SIMPLEX, 0.9, color, 2, cv2.LINE_AA)
-            cv2.putText(img, "drag rotate | wheel zoom | click select | double-click reset", (8, h - 10),
-                        cv2.FONT_HERSHEY_SIMPLEX, 0.45, (130, 130, 130), 1, cv2.LINE_AA)
+                        cv2.circle(img, pt(qn[ok].mean(axis=0)), int(34 * m), (255, 255, 255), max(2, lw - 1),
+                                   cv2.LINE_AA)
+                    org = (int(anchor[0] + 10 * m), int(anchor[1] - 10 * m))
+                    cv2.putText(img, name, org, cv2.FONT_HERSHEY_SIMPLEX, 0.9 * m, (0, 0, 0), lw + 2, cv2.LINE_AA)
+                    cv2.putText(img, name, org, cv2.FONT_HERSHEY_SIMPLEX, 0.9 * m, color, lw, cv2.LINE_AA)
+            cv2.putText(img, "drag rotate | wheel zoom | click select | double-click reset", (8, int(h - 10 * m)),
+                        cv2.FONT_HERSHEY_SIMPLEX, 0.45 * m, (130, 130, 130), max(1, lw // 3), cv2.LINE_AA)
+            rgb = np.ascontiguousarray(img[:, :, ::-1])
+            p = QtGui.QPainter(self)
+            p.drawImage(0, 0, QtGui.QImage(rgb.data, w, h, 3 * w, QtGui.QImage.Format_RGB888))
+            p.end()
+
+    class AppearancePanel(QtWidgets.QWidget):
+        """What the appearance model sees now: each track's crops (top, side 1, side 2, nearest within
+        +-0.3 s), its posterior over F/M1/M2 (mean over +-0.5 s, n = crop-frames), the candidate's name
+        (S), the votes of this 0.25 s bin, and the model's reference crops of every fish. A track whose
+        most likely appearance name differs from the name shown is framed magenta."""
+
+        def __init__(self, win):
+            super().__init__()
+            self.win = win
+            self.setMinimumSize(300, 200)
+            self.crops = {}
+            for key, path in win.app.record.get("crop_files", {}).items():
+                try:
+                    self.crops[key] = npz_memmap(Path(path), "crops")
+                except (OSError, KeyError, ValueError):
+                    pass        # crops not on this PC: posteriors and gallery still show
+
+        def crop(self, v: int, t: int, k: int) -> np.ndarray | None:
+            app, win = self.win.app, self.win
+            r = int(CROP_SEARCH_S * win.pkg.fps)
+            rows = app.crop_row[v, max(0, t - r):t + r + 1, k]
+            hit = np.flatnonzero(rows >= 0)
+            if not len(hit):
+                return None
+            i = hit[np.argmin(np.abs(hit - min(t, r)))]
+            part = app.crop_part[v, max(0, t - r) + i, k]
+            arr = self.crops.get(f"{'clean' if part == 0 else 'clean_warning'}/{VIEWS[v]}.npz")
+            return None if arr is None else np.asarray(arr[int(rows[i])])
+
+        def paintEvent(self, _event):
+            win, app = self.win, self.win.app
+            w, h = max(1, self.width()), max(1, self.height())
+            img = np.full((h, w, 3), 24, np.uint8)
+            t = win.pkg.t(win.frame)
+            font = cv2.FONT_HERSHEY_SIMPLEX
+            # Layout in units u, u chosen to fill the panel so everything grows with it: stacked (tracks over
+            # the gallery, 496 x 500 u) or, in a wide panel, side by side (tracks | gallery, 1000 x 336 u).
+            stacked, wide = min(w / 496.0, h / 500.0), min(w / 1000.0, h / 336.0)
+            side_by_side = wide > stacked
+            u = max(0.55, wide if side_by_side else stacked)
+            th = max(1, int(round(u)))
+            line, name_w, cs, gs = 20 * u, 90 * u, int(80 * u), int(52 * u)
+            x0 = int(max(0.0, (w - (1000 if side_by_side else 496) * u) / 2))   # centred in spare width
+
+            def text(s_, x, y, scale, color, bold=False):
+                cv2.putText(img, s_, (int(x), int(y)), font, scale * u, color, th + (1 if bold else 0), cv2.LINE_AA)
+
+            def paste(tile, x, y, size):
+                x, y = int(x), int(y)
+                if x < 0 or y < 0 or x + size > w or y + size > h or size < 2:
+                    return
+                img[y:y + size, x:x + size] = cv2.resize(tile, (size, size), interpolation=cv2.INTER_LINEAR)
+
+            y = line * 0.85
+            text(f"appearance {app.run_name} (candidate {app.record['candidate']})", x0 + 6 * u, y, 0.45,
+                 (200, 200, 200))
+            if t is not None:
+                half = int(APPEAR_WINDOW_S * win.pkg.fps)
+                post, n = app.mean_posterior(t - half, t + half + 1)
+                bins = win.app_bins
+                b = min(t // bins["step"], len(bins["major"]) - 1)
+                major = bins["major"][b]
+                code = int(win.app_codes[b])
+                hint = int(win.app_display[b]) == 2
+                verdict = ("no appearance evidence in this 0.25 s" if code == 0 and not (major >= 0).any()
+                           else "votes: " + " ".join(f"{win.pkg.fish_ids[k]}={C.LABELS[m] if m >= 0 else '-'}"
+                                                     for k, m in enumerate(major))
+                           + ("  agree" if code == 1 else "  disagree (discarded range: hint only)" if hint
+                              else "  DISAGREE with kept names" if code == 2 else "  (not enough to say)"))
+                text(verdict, x0 + 6 * u, y + line, 0.45, {1: (120, 220, 120), 2: (230, 120, 230)}.get(code, (170, 170, 170)))
+                y = 2 * line + 4 * u
+                order = sorted(range(3), key=lambda k: (win.name_of(k, t) or "~", k))
+                for k in order:
+                    color, name = win.style(k, t)
+                    cand = int(app.cand_label[t, k])
+                    text(name or "?", x0 + 6 * u, y + 20 * u, 0.7, color, bold=True)
+                    text(win.pkg.fish_ids[k], x0 + 6 * u, y + 38 * u, 0.42, (190, 190, 190))
+                    text(f"S: {C.LABELS[cand] if cand >= 0 else '-'}", x0 + 6 * u, y + 54 * u, 0.42, (190, 190, 190))
+                    text(f"n={int(n[k])}", x0 + 6 * u, y + 70 * u, 0.38, (150, 150, 150))
+                    x = x0 + name_w
+                    for v in range(3):
+                        c = self.crop(v, t, k)
+                        if c is not None:
+                            paste(c, x, y, cs)
+                        else:
+                            cv2.rectangle(img, (int(x), int(y)), (int(x + cs - 1), int(y + cs - 1)), (60, 60, 60), th)
+                        x += cs + 2 * u
+                    bx, bar = x + 6 * u, 64 * u
+                    for j, label in enumerate(C.LABELS):
+                        by = y + 4 * u + j * 24 * u
+                        text(label, bx, by + 14 * u, 0.45, LABEL_COLORS[label])
+                        length = bar * float(post[k, j]) if n[k] else 0
+                        cv2.rectangle(img, (int(bx + 28 * u), int(by + 4 * u)), (int(bx + 28 * u + bar), int(by + 16 * u)),
+                                      (55, 55, 55), th)
+                        if length >= 1:
+                            cv2.rectangle(img, (int(bx + 28 * u), int(by + 4 * u)),
+                                          (int(bx + 28 * u + length), int(by + 16 * u)), LABEL_COLORS[label], -1)
+                        text(f"{100 * post[k, j]:.0f}%" if n[k] else "-", bx + 32 * u + bar, by + 15 * u, 0.42,
+                             (210, 210, 210))
+                    if n[k] and name in C.LABELS and int(np.argmax(post[k])) != C.LABELS.index(name):
+                        cv2.rectangle(img, (int(x0 + 2), int(y - 3 * u)), (int(min(w - 3, x0 + 494 * u)), int(y + cs + 3 * u)),
+                                      (230, 60, 200), th + 1)
+                    y += cs + 10 * u
+            else:
+                y = 2 * line + 3 * (cs + 10 * u)
+            if side_by_side:                     # gallery in a second column, from the top
+                x0, y = x0 + 504 * u, line * 0.15
+            text("model's reference crops of each fish (top x4, side 1 x2, side 2 x2)", x0 + 6 * u, y + 14 * u, 0.42,
+                 (200, 200, 200))
+            y += line
+            for j, label in enumerate(C.LABELS):
+                text(label, x0 + 6 * u, y + gs / 2 + 6 * u, 0.6, LABEL_COLORS[label], bold=True)
+                x = x0 + 40 * u
+                for v, count in ((0, 4), (1, 2), (2, 2)):
+                    for i in range(count):
+                        g = app.gallery[j, v, i]
+                        if g.any():
+                            paste(g, x, y, gs)
+                        x += gs + 2 * u
+                    x += 4 * u
+                y += gs + 4 * u
             rgb = np.ascontiguousarray(img[:, :, ::-1])
             p = QtGui.QPainter(self)
             p.drawImage(0, 0, QtGui.QImage(rgb.data, w, h, 3 * w, QtGui.QImage.Format_RGB888))
@@ -403,13 +586,20 @@ def run_app(folder: Path, *, ledger_dir: Path | None = None, boris: Path | None 
             self.ledger = Ledger(self.ledger_folder)
             self.lock = ReviewLock(self.ledger_folder)
             self.lock.acquire()
-            self.setWindowTitle(f"Identity pass - {pkg.folder.parent.name}/{pkg.folder.name}")
+            self.setWindowTitle(f"Identity pass - {pkg.folder.parent.name}/{pkg.folder.name} - ledger {self.ledger_folder.name}")
             self.map = S.danger_map(pkg.xyz.astype(float), pkg.present, pkg.interp, pkg.fps, params)
             self.zone = self.map["danger"].astype(np.int8) + self.map["high_frames"].astype(np.int8)
             self.frame, self.direction, self.anchor, self.run = pkg.first, 0, None, None
             self.fast, self.slow = FAST_SPEED, SLOW_SPEED
             self.selected, self.open_danger, self.last_nav = None, None, "seek"
             self.open_pose = None        # (first frame, fish) of a wrong-pose range being marked
+            self.open_resolve = None     # (first frame, method) of a resolved range being marked
+            self.issues, self.resolved, self.disagreements = [], [], []
+            self.app = C.Appearance.load(appearance) if appearance else None
+            if self.app is not None:
+                if self.app.logp.shape[0] != len(pkg.frames):
+                    raise SystemExit(f"appearance evidence has {self.app.logp.shape[0]} frames, package {len(pkg.frames)}")
+                self.app_bins = C.appearance_bins(self.app, pkg.first, pkg.fps)
             self.next_folder, self._closed = None, False
             self.history = []            # this session's "add" and ("delete", events before, rows), for Ctrl+Z
             self.last_nudge = 0.0
@@ -434,6 +624,7 @@ def run_app(folder: Path, *, ledger_dir: Path | None = None, boris: Path | None 
             self.info = QtWidgets.QLabel()
             self.info.setTextFormat(QtCore.Qt.RichText)
             self.info.setStyleSheet("background:#1b1b1b;color:#e8e8e8;padding:4px;font-size:15px;")
+            self.info.setWordWrap(True)
             self.views = [ViewLabel(i) for i in range(3)]
             for label in self.views:
                 label.clicked.connect(self.on_click)
@@ -456,13 +647,25 @@ def run_app(folder: Path, *, ledger_dir: Path | None = None, boris: Path | None 
             help_line = QtWidgets.QLabel(HELP)
             help_line.setWordWrap(True)
             help_line.setStyleSheet("color:#9a9993;padding:2px;")
+            self.help_line = help_line
             box = QtWidgets.QVBoxLayout()
             box.setSpacing(2)
             box.setContentsMargins(2, 2, 2, 2)
             box.addWidget(self.info)
             self.view_splitter = QtWidgets.QSplitter(QtCore.Qt.Horizontal)
             self.view_splitter.addWidget(cameras)
-            self.view_splitter.addWidget(self.view3d)
+            if self.app is None:
+                self.view_splitter.addWidget(self.view3d)
+            else:                           # 3D above, the appearance panel below it
+                self.app_panel = AppearancePanel(self)
+                self.right_splitter = right = QtWidgets.QSplitter(QtCore.Qt.Vertical)
+                right.setHandleWidth(8)
+                right.setStyleSheet("QSplitter::handle{background:#555;}")
+                right.addWidget(self.view3d)
+                right.addWidget(self.app_panel)
+                right.setStretchFactor(0, 2)
+                right.setStretchFactor(1, 3)
+                self.view_splitter.addWidget(right)
             self.view_splitter.setStretchFactor(1, 1)
             self.view_splitter.setHandleWidth(8)
             self.view_splitter.setStyleSheet("QSplitter::handle{background:#555;}")
@@ -501,6 +704,9 @@ def run_app(folder: Path, *, ledger_dir: Path | None = None, boris: Path | None 
                     ".": lambda: self.step(+1), "Esc": lambda: self.pick(None),
                     "X": self.toggle_danger, "B": self.toggle_pose, "S": self.mark_start, "Ctrl+Z": self.undo,
                     "Delete": self.delete_range, "Z": self.toggle_crop,
+                    "N": lambda: self.goto_issue(+1), "Shift+N": lambda: self.goto_issue(-1),
+                    "V": lambda: self.toggle_resolve("checked"), "I": lambda: self.toggle_resolve("interp"),
+                    "A": self.accept_appearance,
                     "W": lambda: self.goto_unwatched(+1), "Shift+W": lambda: self.goto_unwatched(-1),
                     "O": self.switch_experiment,
                     "G": self.goto_dialog, "P": self.save_and_show, "F1": self.show_help}
@@ -525,14 +731,25 @@ def run_app(folder: Path, *, ledger_dir: Path | None = None, boris: Path | None 
             self.owner = owner_series(len(pkg.fish_ids), self.swaps, pkg.frames)
             self.start = analysis_start(events)
             self.pose = S.pose_ranges(events)
+            self.names_label = names_from_events(events, pkg.fish_ids, pkg.frames)
+            if self.app is not None:
+                self.app_codes = C.agreement_codes(self.app_bins, self.names_label, pkg.first)
+                self.disagreements = C.disagreement_runs(self.app_bins, self.app_codes, pkg.fps,
+                                                         self.names_label, pkg.first)
             self.update_status()
 
         def update_status(self):
             pkg = self.pkg
             self.status = S.frame_status(pkg.first, len(pkg.frames), self.start, self.map["danger"], self.map["runs"],
                                          watched_intervals(self.ledger.coverage), [f for f, _a, _b in self.swaps],
-                                         S.manual_ranges(self.ledger.events), pkg.fps)
+                                         S.manual_ranges(self.ledger.events), pkg.fps,
+                                         resolved=S.resolved_ranges(self.ledger.events))
             self.unusable = S.manual_ranges(self.ledger.events)
+            self.resolved = S.resolved_ranges(self.ledger.events)
+            if self.app is not None:
+                self.app_display = C.display_codes(self.app_bins, self.app_codes, self.status, pkg.first)
+            self.issues = C.issue_list(self.status, pkg.first, self.disagreements,
+                                       pkg.first + int(round(C.MIN_START_S * pkg.fps)))
             self.segments = S.usable_segments(self.status, pkg.first, pkg.fps, self.names_at)
             self.stats = S.summary(self.status, self.segments, pkg.fps)
 
@@ -790,6 +1007,112 @@ def run_app(folder: Path, *, ledger_dir: Path | None = None, boris: Path | None 
                 self.statusBar().showMessage(f"Pose of {', '.join(fish)} marked wrong on frames {a}-{b}; identity unchanged.")
             self.render()
 
+        # -- correction pass (a copy of the ID-pass ledger, see id_correct) -------
+        def correction_allowed(self) -> bool:
+            if self.ledger_folder.name == LEDGER_FOLDER:
+                self.statusBar().showMessage(
+                    "Corrections go into a copy of the ID-pass: python -m scripts.review.id_correct init <package>, "
+                    "then open with --ledger-dir <package>/id_verified.")
+                return False
+            return True
+
+        def goto_issue(self, sign: int):
+            """N / Shift+N: the start of the next / previous unresolved stretch (wraps around)."""
+            self.pause()
+            if not self.issues:
+                self.statusBar().showMessage("No issue left: every analysed frame is usable and agrees with "
+                                             "appearance (where it has evidence).")
+                return
+            starts = np.array([r["start"] for r in self.issues])
+            if sign > 0:
+                ahead = np.flatnonzero(starts > self.frame)
+                i = int(ahead[0]) if len(ahead) else 0
+            else:
+                ahead = np.flatnonzero(starts < self.frame - int(self.pkg.fps))
+                i = int(ahead[-1]) if len(ahead) else len(starts) - 1
+            r = self.issues[i]
+            self.seek(max(self.pkg.first, r["start"] - int(self.pkg.fps)))
+            self.statusBar().showMessage(f"Issue {i + 1} of {len(self.issues)}: {self.describe_issue(r)}")
+
+        def describe_issue(self, r: dict) -> str:
+            fps = self.pkg.fps
+            text = (f"{r['kind']} {r['start']}-{r['end']} ({r['start'] / fps:.1f}-{r['end'] / fps:.1f} s, "
+                    f"{(r['end'] - r['start'] + 1) / fps:.1f} s)")
+            if r["kind"] == "appearance":
+                names = " ".join(f"{C.LABELS[r['perm'][k]]}={self.pkg.fish_ids[k]}" for k in range(3))
+                text += f": appearance says {names}; A takes it, or V ... V if the names shown are right"
+            elif r["kind"] == "unusable":
+                text += (": discarded in the ID-pass. Rescue it only if sure: V ... V names checked frame by frame "
+                         "(positions kept), I ... I names right on both sides (positions bridged); else leave it")
+                if self.app is not None:
+                    seg = self.app_display[(r["start"] - self.pkg.first) // self.app_bins["step"]:
+                                           (r["end"] - self.pkg.first) // self.app_bins["step"] + 1]
+                    if (seg == 2).any():
+                        text += " - appearance disagrees with the names inside (dim purple, a hint)"
+            else:
+                text += ": not watched yet - play it"
+            return text
+
+        def toggle_resolve(self, method: str):
+            """V ... V (names checked) or I ... I (positions bridged): the range becomes usable."""
+            if not self.correction_allowed():
+                return
+            if self.open_resolve is None:
+                self.open_resolve = (self.frame, method)
+                key = "V" if method == "checked" else "I"
+                self.statusBar().showMessage(f"Resolving ({method}) from {self.frame}; press {key} again at its end.")
+            else:
+                (start, method0), self.open_resolve = self.open_resolve, None
+                if method0 != method:
+                    self.statusBar().showMessage(f"A {method0} range was open; it is cancelled, nothing written.")
+                    self.render()
+                    return
+                a, b = sorted((start, self.frame))
+                self.add_event("resolved", {ALL_FISH: method}, a, self.frame, frame_end=b)
+                self.update_status()
+                self.statusBar().showMessage(f"Frames {a}-{b} resolved ({method}); {len(self.issues)} issues left.")
+            self.render()
+
+        def accept_appearance(self):
+            """A: over the appearance disagreement at this frame, take the appearance names (swap in, swap back)."""
+            if not self.correction_allowed():
+                return
+            if self.app is None:
+                self.statusBar().showMessage("No appearance evidence loaded (--appearance).")
+                return
+            hit = [r for r in self.disagreements if r["start"] <= self.frame <= r["end"]]
+            if not hit:
+                self.statusBar().showMessage("The frame is not inside an appearance disagreement (magenta on the "
+                                             "appear. row); N goes to the next issue.")
+                return
+            pkg = self.pkg
+            plan = C.appearance_plan(hit[0], self.names_label, pkg.xyz, pkg.first, pkg.fps)
+            if not plan["pairs"]:
+                self.statusBar().showMessage("The names already agree with appearance here.")
+                return
+            names = " ".join(f"{C.LABELS[hit[0]['perm'][k]]}={pkg.fish_ids[k]}" for k in range(3))
+            text = (f"Appearance names {names} over {hit[0]['start'] / pkg.fps:.1f}-{hit[0]['end'] / pkg.fps:.1f} s.\n"
+                    f"Swap at frame {plan['start']} ({plan['start'] / pkg.fps:.2f} s, closest approach) and back at "
+                    f"frame {plan['end']} ({plan['end'] / pkg.fps:.2f} s). Names outside stay as they are.\n"
+                    "Check both contacts afterwards (they show as unusable until V or I).")
+            if scenario is None and QtWidgets.QMessageBox.question(self, "Take the appearance names", text) \
+                    != QtWidgets.QMessageBox.Yes:
+                return
+            group = None
+            for a, b in plan["pairs"]:
+                pair = PAIR_SEP.join((pkg.fish_ids[a], pkg.fish_ids[b]))
+                group = self.ledger.add("swap", {pair: "1"}, plan["start"], self.frame, note="appearance", group=group)
+            for a, b in plan["back"]:
+                pair = PAIR_SEP.join((pkg.fish_ids[a], pkg.fish_ids[b]))
+                self.ledger.add("swap", {pair: "1"}, plan["end"], self.frame, note="appearance", group=group)
+            self.ledger.add("resolved", {ALL_FISH: "appearance"}, plan["start"], self.frame, frame_end=plan["end"] - 1,
+                            note=f"appearance {self.app.run_name}", group=group)
+            self.history.append("add")
+            self.rebuild()
+            self.statusBar().showMessage(f"Appearance names taken over {plan['start']}-{plan['end'] - 1} (Ctrl+Z undoes "
+                                         f"it); {len(self.issues)} issues left.")
+            self.render()
+
         def mark_start(self):
             self.add_event("analysis_start", {ALL_FISH: "1"}, self.frame, self.frame)
             self.rebuild()
@@ -803,9 +1126,9 @@ def run_app(folder: Path, *, ledger_dir: Path | None = None, boris: Path | None 
             return group
 
         def range_under_frame(self) -> pd.DataFrame:
-            """Rows of the most recently written X or B range holding the current frame (empty if none)."""
+            """Rows of the most recently written X, B or resolved range holding the current frame (empty if none)."""
             e = self.ledger.events
-            marks = e[e["kind"].isin(("danger", "pose_bad"))]
+            marks = e[e["kind"].isin(("danger", "pose_bad", "resolved"))]
             if marks.empty:
                 return marks
             lo, hi = marks["frame"].astype(int), marks["frame_end"].astype(int)
@@ -822,7 +1145,9 @@ def run_app(folder: Path, *, ledger_dir: Path | None = None, boris: Path | None 
             self.ledger.remove_group(rows.iloc[0]["group"])
             self.history.append(("delete", before, rows))
             self.rebuild()
-            word = "Unusable" if rows.iloc[0]["kind"] == "danger" else f"Wrong-pose ({', '.join(rows['fish'])})"
+            kind = rows.iloc[0]["kind"]
+            word = ("Unusable" if kind == "danger" else f"Resolved ({rows.iloc[0]['value']}, with its swaps)"
+                    if kind == "resolved" else f"Wrong-pose ({', '.join(rows['fish'])})")
             self.statusBar().showMessage(f"{word} range {rows.iloc[0]['frame']}-{rows.iloc[0]['frame_end']} "
                                          "deleted. Ctrl+Z brings it back.")
             self.render()
@@ -837,9 +1162,10 @@ def run_app(folder: Path, *, ledger_dir: Path | None = None, boris: Path | None 
             ledger._save(REMOVED_FILE, log[~log["event_id"].isin(rows["event_id"])])
 
         def undo(self):
-            if self.open_danger is not None or self.open_pose is not None:
-                what = "unusable" if self.open_danger is not None else "wrong-pose"
-                self.open_danger = self.open_pose = None
+            if self.open_danger is not None or self.open_pose is not None or self.open_resolve is not None:
+                what = ("unusable" if self.open_danger is not None else "wrong-pose" if self.open_pose is not None
+                        else "resolved")
+                self.open_danger = self.open_pose = self.open_resolve = None
                 self.statusBar().showMessage(f"Half-marked {what} range cancelled.")
                 self.render()
                 return
@@ -876,7 +1202,11 @@ def run_app(folder: Path, *, ledger_dir: Path | None = None, boris: Path | None 
                    "unusable_marks": len(S.manual_ranges(self.ledger.events)),
                    "pose_marks": int((self.ledger.events["kind"] == "pose_bad").sum()), "play_seconds": round(play, 1),
                    "open_seconds": round(opened, 1), "fast_speed": self.fast, "slow_speed": self.slow,
-                   "params": asdict(params)}
+                   "params": asdict(params),
+                   "resolved_ranges": {m: sum(1 for *_r, v in self.resolved if v == m) for m in S.RESOLVE_METHODS},
+                   "issues_left": {k: sum(1 for r in self.issues if r["kind"] == k)
+                                   for k in ("unusable", "unwatched", "appearance")},
+                   "appearance": None if self.app is None else str(self.app.folder)}
             (self.ledger_folder / "id_pass_summary.json").write_text(json.dumps(out, indent=2), encoding="utf-8")
             title = f"{self.pkg.folder.parent.name}  /  {self.pkg.folder.name}"
             figures = id_figure.write_figures(self.ledger_folder, self.map, self.ledger.events, self.ledger.coverage,
@@ -903,8 +1233,10 @@ def run_app(folder: Path, *, ledger_dir: Path | None = None, boris: Path | None 
             self._crop[v], self._crop_frame[v] = state, self.frame
             return crop_rect(state, width, height, aspect)
 
-        def draw_fish(self, img: np.ndarray, v: int, t: int, tf):
+        def draw_fish(self, img: np.ndarray, v: int, t: int, tf, m: float = 1.0):
+            """Skeletons, crosses and names; ``m`` scales marks and text with the size of the view."""
             pkg = self.pkg
+            lw = max(1, int(round(2 * m)))
             for k in range(len(pkg.fish_ids)):
                 color, name = self.style(k, t)
                 missing = None if pkg.missing_proj is None else pkg.missing_proj[t, k, v].astype(float)
@@ -920,24 +1252,24 @@ def run_app(folder: Path, *, ledger_dir: Path | None = None, boris: Path | None 
                         if not (ok[a] and ok[b]):
                             dashed_line(img, q[a], q[b], color, 1, 4)       # a node this view did not detect
                         elif pkg.overlap[t, k, v]:
-                            dashed_line(img, q[a], q[b], color, 2, 6)
+                            dashed_line(img, q[a], q[b], color, lw, 6 * m)
                         else:
-                            cv2.line(img, pt(q[a]), pt(q[b]), color, 2, cv2.LINE_AA)
+                            cv2.line(img, pt(q[a]), pt(q[b]), color, lw, cv2.LINE_AA)
                     for n in np.flatnonzero(shown & ~ok):
                         c = pt(q[n])
                         cv2.rectangle(img, (c[0] - 4, c[1] - 4), (c[0] + 4, c[1] + 4), color, 1, cv2.LINE_AA)
                     anchor = q[pkg.head] if shown[pkg.head] else q[shown][0]
-                    cv2.circle(img, pt(anchor), 5, color, -1 if ok[pkg.head] else 1, cv2.LINE_AA)
+                    cv2.circle(img, pt(anchor), int(round(5 * m)), color, -1 if ok[pkg.head] else lw, cv2.LINE_AA)
                 elif np.isfinite(proj).all():
                     anchor = to_display(proj, tf)
-                    cv2.drawMarker(img, pt(anchor), color, cv2.MARKER_CROSS, 16, 2, cv2.LINE_AA)
+                    cv2.drawMarker(img, pt(anchor), color, cv2.MARKER_CROSS, int(16 * m), lw, cv2.LINE_AA)
                 if anchor is None:
                     continue
                 if self.selected == k:
-                    cv2.circle(img, pt(anchor), 26, (255, 255, 255), 2, cv2.LINE_AA)
-                org = (int(anchor[0]) + 9, int(anchor[1]) - 9)
-                cv2.putText(img, name, org, cv2.FONT_HERSHEY_SIMPLEX, 0.8, (0, 0, 0), 4, cv2.LINE_AA)
-                cv2.putText(img, name, org, cv2.FONT_HERSHEY_SIMPLEX, 0.8, color, 2, cv2.LINE_AA)
+                    cv2.circle(img, pt(anchor), int(26 * m), (255, 255, 255), lw, cv2.LINE_AA)
+                org = (int(anchor[0] + 9 * m), int(anchor[1] - 9 * m))
+                cv2.putText(img, name, org, cv2.FONT_HERSHEY_SIMPLEX, 0.8 * m, (0, 0, 0), lw + 2, cv2.LINE_AA)
+                cv2.putText(img, name, org, cv2.FONT_HERSHEY_SIMPLEX, 0.8 * m, color, lw, cv2.LINE_AA)
 
         def render(self):
             pkg, f = self.pkg, self.frame
@@ -957,14 +1289,18 @@ def run_app(folder: Path, *, ledger_dir: Path | None = None, boris: Path | None 
                                  interpolation=cv2.INTER_AREA if scale < 1 else cv2.INTER_LINEAR)
                 tf = (pkg.scale[v] * scale, -x0 * scale, -y0 * scale)
                 self.view_tf[slot] = tf
+                m = float(np.clip(min(out.shape[0], out.shape[1]) / 500.0, 0.7, 2.5))
                 if t is not None:
-                    self.draw_fish(out, v, t, tf)
-                cv2.putText(out, VIEW_TITLES[v], (8, 22), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (230, 230, 230), 1, cv2.LINE_AA)
+                    self.draw_fish(out, v, t, tf, m)
+                cv2.putText(out, VIEW_TITLES[v], (8, int(22 * m)), cv2.FONT_HERSHEY_SIMPLEX, 0.6 * m, (230, 230, 230),
+                            max(1, int(round(m))), cv2.LINE_AA)
                 label.show_image(np.ascontiguousarray(out[:, :, ::-1]))
             self.update_info(t)
             self.overview.update()
             self.zoom.update()
             self.view3d.update()
+            if self.app is not None:
+                self.app_panel.update()
 
         def update_info(self, t: int | None):
             zone = int(self.zone[t]) if t is not None else 0
@@ -984,7 +1320,20 @@ def run_app(folder: Path, *, ledger_dir: Path | None = None, boris: Path | None 
                 + ("" if self.open_danger is None else
                    f" &nbsp; <b style='color:#ff7070'>MARKING UNUSABLE from {self.open_danger}: X at its end</b>")
                 + ("" if self.open_pose is None else
-                   f" &nbsp; <b style='color:{POSE_COLOR}'>MARKING POSE from {self.open_pose[0]}: B at its end</b>"))
+                   f" &nbsp; <b style='color:{POSE_COLOR}'>MARKING POSE from {self.open_pose[0]}: B at its end</b>")
+                + ("" if self.ledger_folder.name == LEDGER_FOLDER else
+                   f" &nbsp;|&nbsp; <b>correction: {len(self.issues)} issues left</b> (N), resolved "
+                   f"{s.get('resolved_pct', 0):.1f}%")
+                + ("" if self.open_resolve is None else
+                   f" &nbsp; <b style='color:#3cb4d2'>RESOLVING ({self.open_resolve[1]}) from {self.open_resolve[0]}: "
+                   f"{'V' if self.open_resolve[1] == 'checked' else 'I'} at its end</b>"))
+
+        def resizeEvent(self, event):
+            """Text of the info and help lines grows with the window (the views scale their own marks)."""
+            super().resizeEvent(event)
+            f = float(np.clip(self.height() / 950.0, 0.8, 2.2))
+            self.info.setStyleSheet(f"background:#1b1b1b;color:#e8e8e8;padding:4px;font-size:{round(15 * f)}px;")
+            self.help_line.setStyleSheet(f"color:#9a9993;padding:2px;font-size:{round(12 * f)}px;")
 
         def size_timelines(self):
             """The divider where it was left, else the default share of the height."""
@@ -992,17 +1341,27 @@ def run_app(folder: Path, *, ledger_dir: Path | None = None, boris: Path | None 
             if state is None or not self.splitter.restoreState(state):
                 total = sum(self.splitter.sizes()) or self.height()
                 self.splitter.setSizes([round(total * (1 - TIMELINE_SHARE)), round(total * TIMELINE_SHARE)])
-            state = self.settings.value("views_3d_right")
+            key = "views_3d_right" if self.app is None else "views_3d_right_appearance"
+            share = VIEW3D_SHARE if self.app is None else APPEAR_RIGHT_SHARE
+            state = self.settings.value(key)
             if state is None or not self.view_splitter.restoreState(state):
                 total = sum(self.view_splitter.sizes()) or self.width()
-                self.view_splitter.setSizes([round(total * (1 - VIEW3D_SHARE)), round(total * VIEW3D_SHARE)])
+                self.view_splitter.setSizes([round(total * (1 - share)), round(total * share)])
+            if self.app is not None:
+                state = self.settings.value("right_3d_appearance")
+                if state is None or not self.right_splitter.restoreState(state):
+                    total = sum(self.right_splitter.sizes()) or self.height()
+                    self.right_splitter.setSizes([round(total * 0.38), round(total * 0.62)])
 
         def ask_open_ranges(self) -> str:
             """``keep`` (end the half-marked ranges here), ``discard`` or ``cancel`` (do not close)."""
-            if scenario is not None or (self.open_danger is None and self.open_pose is None):
+            if scenario is not None or (self.open_danger is None and self.open_pose is None
+                                        and self.open_resolve is None):
                 return "keep"
             starts = [f"unusable from {self.open_danger}"] if self.open_danger is not None else []
             starts += [f"wrong pose from {self.open_pose[0]}"] if self.open_pose is not None else []
+            starts += ([f"resolved ({self.open_resolve[1]}) from {self.open_resolve[0]}"]
+                       if self.open_resolve is not None else [])
             box = QtWidgets.QMessageBox(self)
             box.setWindowTitle("Half-marked range")
             box.setText(f"Still open: {', '.join(starts)}.\nEnd it at frame {self.frame}, or discard it?")
@@ -1023,13 +1382,18 @@ def run_app(folder: Path, *, ledger_dir: Path | None = None, boris: Path | None 
                 return
             if scenario is None:                # a scripted run must not move the reviewer's layout
                 self.settings.setValue("splitter", self.splitter.saveState())
-                self.settings.setValue("views_3d_right", self.view_splitter.saveState())
+                self.settings.setValue("views_3d_right" if self.app is None else "views_3d_right_appearance",
+                                       self.view_splitter.saveState())
+                if self.app is not None:
+                    self.settings.setValue("right_3d_appearance", self.right_splitter.saveState())
             if choice == "discard":
-                self.open_danger = self.open_pose = None
+                self.open_danger = self.open_pose = self.open_resolve = None
             if self.open_danger is not None:
                 self.toggle_danger()
             if self.open_pose is not None:
                 self.toggle_pose()
+            if self.open_resolve is not None:
+                self.toggle_resolve(self.open_resolve[1])
             if self.stats["watched_pct"] >= REVIEW_DONE_PCT:
                 self.save_and_show()
             else:
@@ -1058,8 +1422,8 @@ def run_app(folder: Path, *, ledger_dir: Path | None = None, boris: Path | None 
         code = app.exec_()
         if win.next_folder is None:
             return code
-        # The next experiment has its own ledger and its own BORIS file.
-        folder, ledger_dir = win.next_folder, None
+        # The next experiment has its own ledger, BORIS file and appearance evidence.
+        folder, ledger_dir, appearance = win.next_folder, None, None
         boris = None if boris is not None and Path(boris).is_file() else boris
 
 
@@ -1068,6 +1432,12 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("folder", nargs="?", type=Path, help="<review_root>/<exp>/<tag> (asks if omitted)")
     p.add_argument("--paths-config", type=Path, default=None)
     p.add_argument("--boris", type=Path, default=None, help="BORIS CSV or a folder holding <experiment>.csv")
+    p.add_argument("--ledger-dir", type=Path, default=None,
+                   help="ledger folder to review instead of <package>/id_pass, e.g. <package>/appearance_pass_S "
+                        "seeded by scripts.review.appearance_pass")
+    p.add_argument("--appearance", type=Path, default=None,
+                   help="appearance evidence folder <package>/appearance/<run> (scripts.review.appearance_evidence): "
+                        "appear. row, appearance panel, issues and the A key")
     p.add_argument("--safe-mm", type=float, default=S.SegmentParams.safe_mm)
     p.add_argument("--high-risk-mm", type=float, default=S.SegmentParams.high_risk_mm)
     p.add_argument("--min-safe-s", type=float, default=S.SegmentParams.min_safe_s)
@@ -1076,7 +1446,8 @@ def main(argv: list[str] | None = None) -> int:
     if folder is None:
         return 1
     params = S.SegmentParams(safe_mm=args.safe_mm, high_risk_mm=args.high_risk_mm, min_safe_s=args.min_safe_s)
-    return run_app(folder, boris=args.boris, params=params, paths_config=args.paths_config)
+    return run_app(folder, ledger_dir=args.ledger_dir, boris=args.boris, params=params,
+                   paths_config=args.paths_config, appearance=args.appearance)
 
 
 if __name__ == "__main__":
