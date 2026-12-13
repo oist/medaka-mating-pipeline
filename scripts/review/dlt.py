@@ -50,3 +50,29 @@ def triangulate(cams: list[np.ndarray], uv: list[np.ndarray]) -> tuple[np.ndarra
     X = h[:3] / h[3]
     err = np.array([float(np.linalg.norm(project(P, X)[0] - np.asarray(q))) for P, q in zip(cams, uv)])
     return X, err
+
+
+def _rows(P: np.ndarray, q) -> np.ndarray:
+    u, v = float(q[0]), float(q[1])
+    return np.asarray([u * P[2] - P[0], v * P[2] - P[1]])
+
+
+def triangulate_on_ray(P_ray: np.ndarray, uv_ray, others: list[np.ndarray], uv_others: list,
+                       fallback=None) -> np.ndarray | None:
+    """3D point on the ray of ``uv_ray`` in camera ``P_ray`` (so it projects exactly onto ``uv_ray``), its depth
+    along the ray from the other cameras (least squares); without another camera, the point of the ray
+    closest to ``fallback`` (e.g. the tracked 3D node). None if neither is available."""
+    A = _rows(P_ray, uv_ray)
+    null = np.linalg.svd(A)[2][2:]                                 # (2, 4): the ray, homogeneous
+    keep = [i for i, q in enumerate(uv_others) if q is not None and np.isfinite(np.asarray(q, float)).all()]
+    if keep:
+        B = np.vstack([_rows(others[i], uv_others[i]) for i in keep]) @ null.T
+        ab = np.linalg.svd(B)[2][-1]
+        h = ab @ null
+        if abs(h[3]) > 1e-12:
+            return h[:3] / h[3]
+    if fallback is None or not np.isfinite(np.asarray(fallback, float)).all():
+        return None
+    p0, p1 = [h[:3] / h[3] for h in (null[0] + null[1], null[0] - null[1]) if abs(h[3]) > 1e-12][:2]
+    d = (p1 - p0) / np.linalg.norm(p1 - p0)
+    return p0 + d * float(np.dot(np.asarray(fallback, float) - p0, d))
