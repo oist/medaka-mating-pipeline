@@ -1,0 +1,581 @@
+version,recording,p2_fine,coverage,basis
+v1,20251220_E_1_1,attack,coded,in v1 ethogram
+v1,20251220_E_1_1,attempted att,not_coded,not in v1 ethogram
+v1,20251220_E_1_1,follow,coded,in v1 ethogram
+v1,20251220_E_1_1,incomplete qc,coded,in v1 ethogram
+v1,20251220_E_1_1,other,coded,in v1 ethogram
+v1,20251220_E_1_1,parallel circle,coded,in v1 ethogram
+v1,20251220_E_1_1,quick circle,coded,in v1 ethogram
+v1,20251220_E_1_1,sneak,coded,in v1 ethogram
+v1,20251220_E_1_1,spawn,coded,in v1 ethogram
+v1,20251220_E_1_1,wrap,coded,in v1 ethogram
+v1,20251220_E_1_2,attack,coded,in v1 ethogram
+v1,20251220_E_1_2,attempted att,not_coded,not in v1 ethogram
+v1,20251220_E_1_2,follow,coded,in v1 ethogram
+v1,20251220_E_1_2,incomplete qc,coded,in v1 ethogram
+v1,20251220_E_1_2,other,coded,in v1 ethogram
+v1,20251220_E_1_2,parallel circle,coded,in v1 ethogram
+v1,20251220_E_1_2,quick circle,coded,in v1 ethogram
+v1,20251220_E_1_2,sneak,coded,in v1 ethogram
+v1,20251220_E_1_2,spawn,coded,in v1 ethogram
+v1,20251220_E_1_2,wrap,coded,in v1 ethogram
+v1,20251220_E_1_3,attack,coded,in v1 ethogram
+v1,20251220_E_1_3,attempted att,not_coded,not in v1 ethogram
+v1,20251220_E_1_3,follow,coded,in v1 ethogram
+v1,20251220_E_1_3,incomplete qc,coded,in v1 ethogram
+v1,20251220_E_1_3,other,coded,in v1 ethogram
+v1,20251220_E_1_3,parallel circle,coded,in v1 ethogram
+v1,20251220_E_1_3,quick circle,coded,in v1 ethogram
+v1,20251220_E_1_3,sneak,coded,in v1 ethogram
+v1,20251220_E_1_3,spawn,coded,in v1 ethogram
+v1,20251220_E_1_3,wrap,coded,in v1 ethogram
+v1,20251223_G_1_1,attack,coded,in v1 ethogram
+v1,20251223_G_1_1,attempted att,not_coded,not in v1 ethogram
+v1,20251223_G_1_1,follow,coded,in v1 ethogram
+v1,20251223_G_1_1,incomplete qc,coded,in v1 ethogram
+v1,20251223_G_1_1,other,coded,in v1 ethogram
+v1,20251223_G_1_1,parallel circle,coded,in v1 ethogram
+v1,20251223_G_1_1,quick circle,coded,in v1 ethogram
+v1,20251223_G_1_1,sneak,coded,in v1 ethogram
+v1,20251223_G_1_1,spawn,coded,in v1 ethogram
+v1,20251223_G_1_1,wrap,coded,in v1 ethogram
+v1,20251223_G_1_2,attack,coded,in v1 ethogram
+v1,20251223_G_1_2,attempted att,not_coded,not in v1 ethogram
+v1,20251223_G_1_2,follow,coded,in v1 ethogram
+v1,20251223_G_1_2,incomplete qc,coded,in v1 ethogram
+v1,20251223_G_1_2,other,coded,in v1 ethogram
+v1,20251223_G_1_2,parallel circle,coded,in v1 ethogram
+v1,20251223_G_1_2,quick circle,coded,in v1 ethogram
+v1,20251223_G_1_2,sneak,coded,in v1 ethogram
+v1,20251223_G_1_2,spawn,coded,in v1 ethogram
+v1,20251223_G_1_2,wrap,coded,in v1 ethogram
+v1,20251223_G_1_3,attack,coded,in v1 ethogram
+v1,20251223_G_1_3,attempted att,not_coded,not in v1 ethogram
+v1,20251223_G_1_3,follow,coded,in v1 ethogram
+v1,20251223_G_1_3,incomplete qc,coded,in v1 ethogram
+v1,20251223_G_1_3,other,coded,in v1 ethogram
+v1,20251223_G_1_3,parallel circle,coded,in v1 ethogram
+v1,20251223_G_1_3,quick circle,coded,in v1 ethogram
+v1,20251223_G_1_3,sneak,coded,in v1 ethogram
+v1,20251223_G_1_3,spawn,coded,in v1 ethogram
+v1,20251223_G_1_3,wrap,coded,in v1 ethogram
+v1,20251224_I_1_1,attack,coded,in v1 ethogram
+v1,20251224_I_1_1,attempted att,not_coded,not in v1 ethogram
+v1,20251224_I_1_1,follow,coded,in v1 ethogram
+v1,20251224_I_1_1,incomplete qc,coded,in v1 ethogram
+v1,20251224_I_1_1,other,coded,in v1 ethogram
+v1,20251224_I_1_1,parallel circle,coded,in v1 ethogram
+v1,20251224_I_1_1,quick circle,coded,in v1 ethogram
+v1,20251224_I_1_1,sneak,coded,in v1 ethogram
+v1,20251224_I_1_1,spawn,coded,in v1 ethogram
+v1,20251224_I_1_1,wrap,coded,in v1 ethogram
+v1,20251224_I_1_2,attack,coded,in v1 ethogram
+v1,20251224_I_1_2,attempted att,not_coded,not in v1 ethogram
+v1,20251224_I_1_2,follow,coded,in v1 ethogram
+v1,20251224_I_1_2,incomplete qc,coded,in v1 ethogram
+v1,20251224_I_1_2,other,coded,in v1 ethogram
+v1,20251224_I_1_2,parallel circle,coded,in v1 ethogram
+v1,20251224_I_1_2,quick circle,coded,in v1 ethogram
+v1,20251224_I_1_2,sneak,coded,in v1 ethogram
+v1,20251224_I_1_2,spawn,coded,in v1 ethogram
+v1,20251224_I_1_2,wrap,coded,in v1 ethogram
+v1,20251224_I_1_3,attack,coded,in v1 ethogram
+v1,20251224_I_1_3,attempted att,not_coded,not in v1 ethogram
+v1,20251224_I_1_3,follow,coded,in v1 ethogram
+v1,20251224_I_1_3,incomplete qc,coded,in v1 ethogram
+v1,20251224_I_1_3,other,coded,in v1 ethogram
+v1,20251224_I_1_3,parallel circle,coded,in v1 ethogram
+v1,20251224_I_1_3,quick circle,coded,in v1 ethogram
+v1,20251224_I_1_3,sneak,coded,in v1 ethogram
+v1,20251224_I_1_3,spawn,coded,in v1 ethogram
+v1,20251224_I_1_3,wrap,coded,in v1 ethogram
+v1,20251225_K_1_1,attack,coded,in v1 ethogram
+v1,20251225_K_1_1,attempted att,not_coded,not in v1 ethogram
+v1,20251225_K_1_1,follow,coded,in v1 ethogram
+v1,20251225_K_1_1,incomplete qc,coded,in v1 ethogram
+v1,20251225_K_1_1,other,coded,in v1 ethogram
+v1,20251225_K_1_1,parallel circle,coded,in v1 ethogram
+v1,20251225_K_1_1,quick circle,coded,in v1 ethogram
+v1,20251225_K_1_1,sneak,coded,in v1 ethogram
+v1,20251225_K_1_1,spawn,coded,in v1 ethogram
+v1,20251225_K_1_1,wrap,coded,in v1 ethogram
+v1,20251225_K_1_2,attack,coded,in v1 ethogram
+v1,20251225_K_1_2,attempted att,not_coded,not in v1 ethogram
+v1,20251225_K_1_2,follow,coded,in v1 ethogram
+v1,20251225_K_1_2,incomplete qc,coded,in v1 ethogram
+v1,20251225_K_1_2,other,coded,in v1 ethogram
+v1,20251225_K_1_2,parallel circle,coded,in v1 ethogram
+v1,20251225_K_1_2,quick circle,coded,in v1 ethogram
+v1,20251225_K_1_2,sneak,coded,in v1 ethogram
+v1,20251225_K_1_2,spawn,coded,in v1 ethogram
+v1,20251225_K_1_2,wrap,coded,in v1 ethogram
+v1,20251225_K_1_3,attack,coded,in v1 ethogram
+v1,20251225_K_1_3,attempted att,not_coded,not in v1 ethogram
+v1,20251225_K_1_3,follow,coded,in v1 ethogram
+v1,20251225_K_1_3,incomplete qc,coded,in v1 ethogram
+v1,20251225_K_1_3,other,coded,in v1 ethogram
+v1,20251225_K_1_3,parallel circle,coded,in v1 ethogram
+v1,20251225_K_1_3,quick circle,coded,in v1 ethogram
+v1,20251225_K_1_3,sneak,coded,in v1 ethogram
+v1,20251225_K_1_3,spawn,coded,in v1 ethogram
+v1,20251225_K_1_3,wrap,coded,in v1 ethogram
+v1,20251225_L_1_1,attack,coded,in v1 ethogram
+v1,20251225_L_1_1,attempted att,not_coded,not in v1 ethogram
+v1,20251225_L_1_1,follow,coded,in v1 ethogram
+v1,20251225_L_1_1,incomplete qc,coded,in v1 ethogram
+v1,20251225_L_1_1,other,coded,in v1 ethogram
+v1,20251225_L_1_1,parallel circle,coded,in v1 ethogram
+v1,20251225_L_1_1,quick circle,coded,in v1 ethogram
+v1,20251225_L_1_1,sneak,coded,in v1 ethogram
+v1,20251225_L_1_1,spawn,coded,in v1 ethogram
+v1,20251225_L_1_1,wrap,coded,in v1 ethogram
+v1,20251225_L_1_2,attack,coded,in v1 ethogram
+v1,20251225_L_1_2,attempted att,not_coded,not in v1 ethogram
+v1,20251225_L_1_2,follow,coded,in v1 ethogram
+v1,20251225_L_1_2,incomplete qc,coded,in v1 ethogram
+v1,20251225_L_1_2,other,coded,in v1 ethogram
+v1,20251225_L_1_2,parallel circle,coded,in v1 ethogram
+v1,20251225_L_1_2,quick circle,coded,in v1 ethogram
+v1,20251225_L_1_2,sneak,coded,in v1 ethogram
+v1,20251225_L_1_2,spawn,coded,in v1 ethogram
+v1,20251225_L_1_2,wrap,coded,in v1 ethogram
+v1,20251225_L_1_3,attack,coded,in v1 ethogram
+v1,20251225_L_1_3,attempted att,not_coded,not in v1 ethogram
+v1,20251225_L_1_3,follow,coded,in v1 ethogram
+v1,20251225_L_1_3,incomplete qc,coded,in v1 ethogram
+v1,20251225_L_1_3,other,coded,in v1 ethogram
+v1,20251225_L_1_3,parallel circle,coded,in v1 ethogram
+v1,20251225_L_1_3,quick circle,coded,in v1 ethogram
+v1,20251225_L_1_3,sneak,coded,in v1 ethogram
+v1,20251225_L_1_3,spawn,coded,in v1 ethogram
+v1,20251225_L_1_3,wrap,coded,in v1 ethogram
+v1,20260106_H_1_1,attack,coded,in v1 ethogram
+v1,20260106_H_1_1,attempted att,not_coded,not in v1 ethogram
+v1,20260106_H_1_1,follow,coded,in v1 ethogram
+v1,20260106_H_1_1,incomplete qc,coded,in v1 ethogram
+v1,20260106_H_1_1,other,coded,in v1 ethogram
+v1,20260106_H_1_1,parallel circle,coded,in v1 ethogram
+v1,20260106_H_1_1,quick circle,coded,in v1 ethogram
+v1,20260106_H_1_1,sneak,coded,in v1 ethogram
+v1,20260106_H_1_1,spawn,coded,in v1 ethogram
+v1,20260106_H_1_1,wrap,coded,in v1 ethogram
+v1,20260106_H_1_2,attack,coded,in v1 ethogram
+v1,20260106_H_1_2,attempted att,not_coded,not in v1 ethogram
+v1,20260106_H_1_2,follow,coded,in v1 ethogram
+v1,20260106_H_1_2,incomplete qc,coded,in v1 ethogram
+v1,20260106_H_1_2,other,coded,in v1 ethogram
+v1,20260106_H_1_2,parallel circle,coded,in v1 ethogram
+v1,20260106_H_1_2,quick circle,coded,in v1 ethogram
+v1,20260106_H_1_2,sneak,coded,in v1 ethogram
+v1,20260106_H_1_2,spawn,coded,in v1 ethogram
+v1,20260106_H_1_2,wrap,coded,in v1 ethogram
+v1,20260106_H_1_3,attack,coded,in v1 ethogram
+v1,20260106_H_1_3,attempted att,not_coded,not in v1 ethogram
+v1,20260106_H_1_3,follow,coded,in v1 ethogram
+v1,20260106_H_1_3,incomplete qc,coded,in v1 ethogram
+v1,20260106_H_1_3,other,coded,in v1 ethogram
+v1,20260106_H_1_3,parallel circle,coded,in v1 ethogram
+v1,20260106_H_1_3,quick circle,coded,in v1 ethogram
+v1,20260106_H_1_3,sneak,coded,in v1 ethogram
+v1,20260106_H_1_3,spawn,coded,in v1 ethogram
+v1,20260106_H_1_3,wrap,coded,in v1 ethogram
+v1,20260109_O_1_1,attack,coded,in v1 ethogram
+v1,20260109_O_1_1,attempted att,not_coded,not in v1 ethogram
+v1,20260109_O_1_1,follow,coded,in v1 ethogram
+v1,20260109_O_1_1,incomplete qc,coded,in v1 ethogram
+v1,20260109_O_1_1,other,coded,in v1 ethogram
+v1,20260109_O_1_1,parallel circle,coded,in v1 ethogram
+v1,20260109_O_1_1,quick circle,coded,in v1 ethogram
+v1,20260109_O_1_1,sneak,coded,in v1 ethogram
+v1,20260109_O_1_1,spawn,coded,in v1 ethogram
+v1,20260109_O_1_1,wrap,coded,in v1 ethogram
+v1,20260109_O_1_2,attack,coded,in v1 ethogram
+v1,20260109_O_1_2,attempted att,not_coded,not in v1 ethogram
+v1,20260109_O_1_2,follow,coded,in v1 ethogram
+v1,20260109_O_1_2,incomplete qc,coded,in v1 ethogram
+v1,20260109_O_1_2,other,coded,in v1 ethogram
+v1,20260109_O_1_2,parallel circle,coded,in v1 ethogram
+v1,20260109_O_1_2,quick circle,coded,in v1 ethogram
+v1,20260109_O_1_2,sneak,coded,in v1 ethogram
+v1,20260109_O_1_2,spawn,coded,in v1 ethogram
+v1,20260109_O_1_2,wrap,coded,in v1 ethogram
+v1,20260109_O_1_3,attack,coded,in v1 ethogram
+v1,20260109_O_1_3,attempted att,not_coded,not in v1 ethogram
+v1,20260109_O_1_3,follow,coded,in v1 ethogram
+v1,20260109_O_1_3,incomplete qc,coded,in v1 ethogram
+v1,20260109_O_1_3,other,coded,in v1 ethogram
+v1,20260109_O_1_3,parallel circle,coded,in v1 ethogram
+v1,20260109_O_1_3,quick circle,coded,in v1 ethogram
+v1,20260109_O_1_3,sneak,coded,in v1 ethogram
+v1,20260109_O_1_3,spawn,coded,in v1 ethogram
+v1,20260109_O_1_3,wrap,coded,in v1 ethogram
+v1,20260112_I_2_1,attack,coded,in v1 ethogram
+v1,20260112_I_2_1,attempted att,not_coded,not in v1 ethogram
+v1,20260112_I_2_1,follow,coded,in v1 ethogram
+v1,20260112_I_2_1,incomplete qc,coded,in v1 ethogram
+v1,20260112_I_2_1,other,coded,in v1 ethogram
+v1,20260112_I_2_1,parallel circle,coded,in v1 ethogram
+v1,20260112_I_2_1,quick circle,coded,in v1 ethogram
+v1,20260112_I_2_1,sneak,coded,in v1 ethogram
+v1,20260112_I_2_1,spawn,coded,in v1 ethogram
+v1,20260112_I_2_1,wrap,coded,in v1 ethogram
+v1,20260112_I_2_2,attack,coded,in v1 ethogram
+v1,20260112_I_2_2,attempted att,not_coded,not in v1 ethogram
+v1,20260112_I_2_2,follow,coded,in v1 ethogram
+v1,20260112_I_2_2,incomplete qc,coded,in v1 ethogram
+v1,20260112_I_2_2,other,coded,in v1 ethogram
+v1,20260112_I_2_2,parallel circle,coded,in v1 ethogram
+v1,20260112_I_2_2,quick circle,coded,in v1 ethogram
+v1,20260112_I_2_2,sneak,coded,in v1 ethogram
+v1,20260112_I_2_2,spawn,coded,in v1 ethogram
+v1,20260112_I_2_2,wrap,coded,in v1 ethogram
+v1,20260113_I_2_3,attack,coded,in v1 ethogram
+v1,20260113_I_2_3,attempted att,not_coded,not in v1 ethogram
+v1,20260113_I_2_3,follow,coded,in v1 ethogram
+v1,20260113_I_2_3,incomplete qc,coded,in v1 ethogram
+v1,20260113_I_2_3,other,coded,in v1 ethogram
+v1,20260113_I_2_3,parallel circle,coded,in v1 ethogram
+v1,20260113_I_2_3,quick circle,coded,in v1 ethogram
+v1,20260113_I_2_3,sneak,coded,in v1 ethogram
+v1,20260113_I_2_3,spawn,coded,in v1 ethogram
+v1,20260113_I_2_3,wrap,coded,in v1 ethogram
+p2,20251220_D_1_1,attack,coded,in p2 ethogram
+p2,20251220_D_1_1,attempted att,coded,in p2 ethogram
+p2,20251220_D_1_1,follow,coded,in p2 ethogram
+p2,20251220_D_1_1,incomplete qc,coded,in p2 ethogram
+p2,20251220_D_1_1,other,coded,in p2 ethogram
+p2,20251220_D_1_1,parallel circle,coded,in p2 ethogram
+p2,20251220_D_1_1,quick circle,coded,in p2 ethogram
+p2,20251220_D_1_1,sneak,coded,in p2 ethogram
+p2,20251220_D_1_1,spawn,coded,in p2 ethogram
+p2,20251220_D_1_1,wrap,coded,in p2 ethogram
+p2,20251220_D_1_2,attack,coded,in p2 ethogram
+p2,20251220_D_1_2,attempted att,coded,in p2 ethogram
+p2,20251220_D_1_2,follow,coded,in p2 ethogram
+p2,20251220_D_1_2,incomplete qc,coded,in p2 ethogram
+p2,20251220_D_1_2,other,coded,in p2 ethogram
+p2,20251220_D_1_2,parallel circle,coded,in p2 ethogram
+p2,20251220_D_1_2,quick circle,coded,in p2 ethogram
+p2,20251220_D_1_2,sneak,coded,in p2 ethogram
+p2,20251220_D_1_2,spawn,coded,in p2 ethogram
+p2,20251220_D_1_2,wrap,coded,in p2 ethogram
+p2,20251220_D_1_3,attack,coded,in p2 ethogram
+p2,20251220_D_1_3,attempted att,coded,in p2 ethogram
+p2,20251220_D_1_3,follow,coded,in p2 ethogram
+p2,20251220_D_1_3,incomplete qc,coded,in p2 ethogram
+p2,20251220_D_1_3,other,coded,in p2 ethogram
+p2,20251220_D_1_3,parallel circle,coded,in p2 ethogram
+p2,20251220_D_1_3,quick circle,coded,in p2 ethogram
+p2,20251220_D_1_3,sneak,coded,in p2 ethogram
+p2,20251220_D_1_3,spawn,coded,in p2 ethogram
+p2,20251220_D_1_3,wrap,coded,in p2 ethogram
+p2,20251220_F_1_1,attack,coded,in p2 ethogram
+p2,20251220_F_1_1,attempted att,coded,in p2 ethogram
+p2,20251220_F_1_1,follow,coded,in p2 ethogram
+p2,20251220_F_1_1,incomplete qc,coded,in p2 ethogram
+p2,20251220_F_1_1,other,coded,in p2 ethogram
+p2,20251220_F_1_1,parallel circle,coded,in p2 ethogram
+p2,20251220_F_1_1,quick circle,coded,in p2 ethogram
+p2,20251220_F_1_1,sneak,coded,in p2 ethogram
+p2,20251220_F_1_1,spawn,coded,in p2 ethogram
+p2,20251220_F_1_1,wrap,coded,in p2 ethogram
+p2,20251220_F_1_2,attack,coded,in p2 ethogram
+p2,20251220_F_1_2,attempted att,coded,in p2 ethogram
+p2,20251220_F_1_2,follow,coded,in p2 ethogram
+p2,20251220_F_1_2,incomplete qc,coded,in p2 ethogram
+p2,20251220_F_1_2,other,coded,in p2 ethogram
+p2,20251220_F_1_2,parallel circle,coded,in p2 ethogram
+p2,20251220_F_1_2,quick circle,coded,in p2 ethogram
+p2,20251220_F_1_2,sneak,coded,in p2 ethogram
+p2,20251220_F_1_2,spawn,coded,in p2 ethogram
+p2,20251220_F_1_2,wrap,coded,in p2 ethogram
+p2,20251220_F_1_3,attack,coded,in p2 ethogram
+p2,20251220_F_1_3,attempted att,coded,in p2 ethogram
+p2,20251220_F_1_3,follow,coded,in p2 ethogram
+p2,20251220_F_1_3,incomplete qc,coded,in p2 ethogram
+p2,20251220_F_1_3,other,coded,in p2 ethogram
+p2,20251220_F_1_3,parallel circle,coded,in p2 ethogram
+p2,20251220_F_1_3,quick circle,coded,in p2 ethogram
+p2,20251220_F_1_3,sneak,coded,in p2 ethogram
+p2,20251220_F_1_3,spawn,coded,in p2 ethogram
+p2,20251220_F_1_3,wrap,coded,in p2 ethogram
+p2,20260106_E_2_1,attack,coded,in p2 ethogram
+p2,20260106_E_2_1,attempted att,coded,in p2 ethogram
+p2,20260106_E_2_1,follow,coded,in p2 ethogram
+p2,20260106_E_2_1,incomplete qc,coded,in p2 ethogram
+p2,20260106_E_2_1,other,coded,in p2 ethogram
+p2,20260106_E_2_1,parallel circle,coded,in p2 ethogram
+p2,20260106_E_2_1,quick circle,coded,in p2 ethogram
+p2,20260106_E_2_1,sneak,coded,in p2 ethogram
+p2,20260106_E_2_1,spawn,coded,in p2 ethogram
+p2,20260106_E_2_1,wrap,coded,in p2 ethogram
+p2,20260106_E_2_2,attack,coded,in p2 ethogram
+p2,20260106_E_2_2,attempted att,coded,in p2 ethogram
+p2,20260106_E_2_2,follow,coded,in p2 ethogram
+p2,20260106_E_2_2,incomplete qc,coded,in p2 ethogram
+p2,20260106_E_2_2,other,coded,in p2 ethogram
+p2,20260106_E_2_2,parallel circle,coded,in p2 ethogram
+p2,20260106_E_2_2,quick circle,coded,in p2 ethogram
+p2,20260106_E_2_2,sneak,coded,in p2 ethogram
+p2,20260106_E_2_2,spawn,coded,in p2 ethogram
+p2,20260106_E_2_2,wrap,coded,in p2 ethogram
+p2,20260106_E_2_3,attack,coded,in p2 ethogram
+p2,20260106_E_2_3,attempted att,coded,in p2 ethogram
+p2,20260106_E_2_3,follow,coded,in p2 ethogram
+p2,20260106_E_2_3,incomplete qc,coded,in p2 ethogram
+p2,20260106_E_2_3,other,coded,in p2 ethogram
+p2,20260106_E_2_3,parallel circle,coded,in p2 ethogram
+p2,20260106_E_2_3,quick circle,coded,in p2 ethogram
+p2,20260106_E_2_3,sneak,coded,in p2 ethogram
+p2,20260106_E_2_3,spawn,coded,in p2 ethogram
+p2,20260106_E_2_3,wrap,coded,in p2 ethogram
+p2,20260106_N_1_1,attack,coded,in p2 ethogram
+p2,20260106_N_1_1,attempted att,coded,in p2 ethogram
+p2,20260106_N_1_1,follow,coded,in p2 ethogram
+p2,20260106_N_1_1,incomplete qc,coded,in p2 ethogram
+p2,20260106_N_1_1,other,coded,in p2 ethogram
+p2,20260106_N_1_1,parallel circle,coded,in p2 ethogram
+p2,20260106_N_1_1,quick circle,coded,in p2 ethogram
+p2,20260106_N_1_1,sneak,coded,in p2 ethogram
+p2,20260106_N_1_1,spawn,coded,in p2 ethogram
+p2,20260106_N_1_1,wrap,coded,in p2 ethogram
+p2,20260109_G_2_1,attack,coded,in p2 ethogram
+p2,20260109_G_2_1,attempted att,coded,in p2 ethogram
+p2,20260109_G_2_1,follow,coded,in p2 ethogram
+p2,20260109_G_2_1,incomplete qc,coded,in p2 ethogram
+p2,20260109_G_2_1,other,coded,in p2 ethogram
+p2,20260109_G_2_1,parallel circle,coded,in p2 ethogram
+p2,20260109_G_2_1,quick circle,coded,in p2 ethogram
+p2,20260109_G_2_1,sneak,coded,in p2 ethogram
+p2,20260109_G_2_1,spawn,coded,in p2 ethogram
+p2,20260109_G_2_1,wrap,coded,in p2 ethogram
+p2,20260109_G_2_2,attack,coded,in p2 ethogram
+p2,20260109_G_2_2,attempted att,coded,in p2 ethogram
+p2,20260109_G_2_2,follow,coded,in p2 ethogram
+p2,20260109_G_2_2,incomplete qc,coded,in p2 ethogram
+p2,20260109_G_2_2,other,coded,in p2 ethogram
+p2,20260109_G_2_2,parallel circle,coded,in p2 ethogram
+p2,20260109_G_2_2,quick circle,coded,in p2 ethogram
+p2,20260109_G_2_2,sneak,coded,in p2 ethogram
+p2,20260109_G_2_2,spawn,coded,in p2 ethogram
+p2,20260109_G_2_2,wrap,coded,in p2 ethogram
+p2,20260109_G_2_3,attack,coded,in p2 ethogram
+p2,20260109_G_2_3,attempted att,coded,in p2 ethogram
+p2,20260109_G_2_3,follow,coded,in p2 ethogram
+p2,20260109_G_2_3,incomplete qc,coded,in p2 ethogram
+p2,20260109_G_2_3,other,coded,in p2 ethogram
+p2,20260109_G_2_3,parallel circle,coded,in p2 ethogram
+p2,20260109_G_2_3,quick circle,coded,in p2 ethogram
+p2,20260109_G_2_3,sneak,coded,in p2 ethogram
+p2,20260109_G_2_3,spawn,coded,in p2 ethogram
+p2,20260109_G_2_3,wrap,coded,in p2 ethogram
+p2,20260109_K_2_1,attack,coded,in p2 ethogram
+p2,20260109_K_2_1,attempted att,coded,in p2 ethogram
+p2,20260109_K_2_1,follow,coded,in p2 ethogram
+p2,20260109_K_2_1,incomplete qc,coded,in p2 ethogram
+p2,20260109_K_2_1,other,coded,in p2 ethogram
+p2,20260109_K_2_1,parallel circle,coded,in p2 ethogram
+p2,20260109_K_2_1,quick circle,coded,in p2 ethogram
+p2,20260109_K_2_1,sneak,coded,in p2 ethogram
+p2,20260109_K_2_1,spawn,coded,in p2 ethogram
+p2,20260109_K_2_1,wrap,coded,in p2 ethogram
+p2,20260109_K_2_2,attack,coded,in p2 ethogram
+p2,20260109_K_2_2,attempted att,coded,in p2 ethogram
+p2,20260109_K_2_2,follow,coded,in p2 ethogram
+p2,20260109_K_2_2,incomplete qc,coded,in p2 ethogram
+p2,20260109_K_2_2,other,coded,in p2 ethogram
+p2,20260109_K_2_2,parallel circle,coded,in p2 ethogram
+p2,20260109_K_2_2,quick circle,coded,in p2 ethogram
+p2,20260109_K_2_2,sneak,coded,in p2 ethogram
+p2,20260109_K_2_2,spawn,coded,in p2 ethogram
+p2,20260109_K_2_2,wrap,coded,in p2 ethogram
+p2,20260109_K_2_3,attack,coded,in p2 ethogram
+p2,20260109_K_2_3,attempted att,coded,in p2 ethogram
+p2,20260109_K_2_3,follow,coded,in p2 ethogram
+p2,20260109_K_2_3,incomplete qc,coded,in p2 ethogram
+p2,20260109_K_2_3,other,coded,in p2 ethogram
+p2,20260109_K_2_3,parallel circle,coded,in p2 ethogram
+p2,20260109_K_2_3,quick circle,coded,in p2 ethogram
+p2,20260109_K_2_3,sneak,coded,in p2 ethogram
+p2,20260109_K_2_3,spawn,coded,in p2 ethogram
+p2,20260109_K_2_3,wrap,coded,in p2 ethogram
+p2,20260112_M_1_1,attack,not_annotated,empty export; user 2026-12-09: not yet watched
+p2,20260112_M_1_1,attempted att,not_annotated,empty export; user 2026-12-09: not yet watched
+p2,20260112_M_1_1,follow,not_annotated,empty export; user 2026-12-09: not yet watched
+p2,20260112_M_1_1,incomplete qc,not_annotated,empty export; user 2026-12-09: not yet watched
+p2,20260112_M_1_1,other,not_annotated,empty export; user 2026-12-09: not yet watched
+p2,20260112_M_1_1,parallel circle,not_annotated,empty export; user 2026-12-09: not yet watched
+p2,20260112_M_1_1,quick circle,not_annotated,empty export; user 2026-12-09: not yet watched
+p2,20260112_M_1_1,sneak,not_annotated,empty export; user 2026-12-09: not yet watched
+p2,20260112_M_1_1,spawn,not_annotated,empty export; user 2026-12-09: not yet watched
+p2,20260112_M_1_1,wrap,not_annotated,empty export; user 2026-12-09: not yet watched
+p2,20260112_M_1_2,attack,not_annotated,empty export; user 2026-12-09: not yet watched
+p2,20260112_M_1_2,attempted att,not_annotated,empty export; user 2026-12-09: not yet watched
+p2,20260112_M_1_2,follow,not_annotated,empty export; user 2026-12-09: not yet watched
+p2,20260112_M_1_2,incomplete qc,not_annotated,empty export; user 2026-12-09: not yet watched
+p2,20260112_M_1_2,other,not_annotated,empty export; user 2026-12-09: not yet watched
+p2,20260112_M_1_2,parallel circle,not_annotated,empty export; user 2026-12-09: not yet watched
+p2,20260112_M_1_2,quick circle,not_annotated,empty export; user 2026-12-09: not yet watched
+p2,20260112_M_1_2,sneak,not_annotated,empty export; user 2026-12-09: not yet watched
+p2,20260112_M_1_2,spawn,not_annotated,empty export; user 2026-12-09: not yet watched
+p2,20260112_M_1_2,wrap,not_annotated,empty export; user 2026-12-09: not yet watched
+p2,20260112_P_1_1,attack,coded,in p2 ethogram
+p2,20260112_P_1_1,attempted att,coded,in p2 ethogram
+p2,20260112_P_1_1,follow,coded,in p2 ethogram
+p2,20260112_P_1_1,incomplete qc,coded,in p2 ethogram
+p2,20260112_P_1_1,other,coded,in p2 ethogram
+p2,20260112_P_1_1,parallel circle,coded,in p2 ethogram
+p2,20260112_P_1_1,quick circle,coded,in p2 ethogram
+p2,20260112_P_1_1,sneak,coded,in p2 ethogram
+p2,20260112_P_1_1,spawn,coded,in p2 ethogram
+p2,20260112_P_1_1,wrap,coded,in p2 ethogram
+p2,20260112_P_1_3,attack,coded,in p2 ethogram
+p2,20260112_P_1_3,attempted att,coded,in p2 ethogram
+p2,20260112_P_1_3,follow,coded,in p2 ethogram
+p2,20260112_P_1_3,incomplete qc,coded,in p2 ethogram
+p2,20260112_P_1_3,other,coded,in p2 ethogram
+p2,20260112_P_1_3,parallel circle,coded,in p2 ethogram
+p2,20260112_P_1_3,quick circle,coded,in p2 ethogram
+p2,20260112_P_1_3,sneak,coded,in p2 ethogram
+p2,20260112_P_1_3,spawn,coded,in p2 ethogram
+p2,20260112_P_1_3,wrap,coded,in p2 ethogram
+p2,20260113_M_1_3,attack,not_annotated,empty export; user 2026-12-09: not yet watched
+p2,20260113_M_1_3,attempted att,not_annotated,empty export; user 2026-12-09: not yet watched
+p2,20260113_M_1_3,follow,not_annotated,empty export; user 2026-12-09: not yet watched
+p2,20260113_M_1_3,incomplete qc,not_annotated,empty export; user 2026-12-09: not yet watched
+p2,20260113_M_1_3,other,not_annotated,empty export; user 2026-12-09: not yet watched
+p2,20260113_M_1_3,parallel circle,not_annotated,empty export; user 2026-12-09: not yet watched
+p2,20260113_M_1_3,quick circle,not_annotated,empty export; user 2026-12-09: not yet watched
+p2,20260113_M_1_3,sneak,not_annotated,empty export; user 2026-12-09: not yet watched
+p2,20260113_M_1_3,spawn,not_annotated,empty export; user 2026-12-09: not yet watched
+p2,20260113_M_1_3,wrap,not_annotated,empty export; user 2026-12-09: not yet watched
+p2,20260113_P_1_2,attack,coded,in p2 ethogram
+p2,20260113_P_1_2,attempted att,coded,in p2 ethogram
+p2,20260113_P_1_2,follow,coded,in p2 ethogram
+p2,20260113_P_1_2,incomplete qc,coded,in p2 ethogram
+p2,20260113_P_1_2,other,coded,in p2 ethogram
+p2,20260113_P_1_2,parallel circle,coded,in p2 ethogram
+p2,20260113_P_1_2,quick circle,coded,in p2 ethogram
+p2,20260113_P_1_2,sneak,coded,in p2 ethogram
+p2,20260113_P_1_2,spawn,coded,in p2 ethogram
+p2,20260113_P_1_2,wrap,coded,in p2 ethogram
+p2,20260115_H_2_1,attack,coded,in p2 ethogram
+p2,20260115_H_2_1,attempted att,coded,in p2 ethogram
+p2,20260115_H_2_1,follow,coded,in p2 ethogram
+p2,20260115_H_2_1,incomplete qc,coded,in p2 ethogram
+p2,20260115_H_2_1,other,coded,in p2 ethogram
+p2,20260115_H_2_1,parallel circle,coded,in p2 ethogram
+p2,20260115_H_2_1,quick circle,coded,in p2 ethogram
+p2,20260115_H_2_1,sneak,coded,in p2 ethogram
+p2,20260115_H_2_1,spawn,coded,in p2 ethogram
+p2,20260115_H_2_1,wrap,coded,in p2 ethogram
+p2,20260115_H_2_2,attack,coded,in p2 ethogram
+p2,20260115_H_2_2,attempted att,coded,in p2 ethogram
+p2,20260115_H_2_2,follow,coded,in p2 ethogram
+p2,20260115_H_2_2,incomplete qc,coded,in p2 ethogram
+p2,20260115_H_2_2,other,coded,in p2 ethogram
+p2,20260115_H_2_2,parallel circle,coded,in p2 ethogram
+p2,20260115_H_2_2,quick circle,coded,in p2 ethogram
+p2,20260115_H_2_2,sneak,coded,in p2 ethogram
+p2,20260115_H_2_2,spawn,coded,in p2 ethogram
+p2,20260115_H_2_2,wrap,coded,in p2 ethogram
+p2,20260115_H_2_3,attack,not_annotated,empty export; user 2026-12-09: not yet watched
+p2,20260115_H_2_3,attempted att,not_annotated,empty export; user 2026-12-09: not yet watched
+p2,20260115_H_2_3,follow,not_annotated,empty export; user 2026-12-09: not yet watched
+p2,20260115_H_2_3,incomplete qc,not_annotated,empty export; user 2026-12-09: not yet watched
+p2,20260115_H_2_3,other,not_annotated,empty export; user 2026-12-09: not yet watched
+p2,20260115_H_2_3,parallel circle,not_annotated,empty export; user 2026-12-09: not yet watched
+p2,20260115_H_2_3,quick circle,not_annotated,empty export; user 2026-12-09: not yet watched
+p2,20260115_H_2_3,sneak,not_annotated,empty export; user 2026-12-09: not yet watched
+p2,20260115_H_2_3,spawn,not_annotated,empty export; user 2026-12-09: not yet watched
+p2,20260115_H_2_3,wrap,not_annotated,empty export; user 2026-12-09: not yet watched
+p2,20260115_L_2_1,attack,coded,in p2 ethogram
+p2,20260115_L_2_1,attempted att,coded,in p2 ethogram
+p2,20260115_L_2_1,follow,coded,in p2 ethogram
+p2,20260115_L_2_1,incomplete qc,coded,in p2 ethogram
+p2,20260115_L_2_1,other,coded,in p2 ethogram
+p2,20260115_L_2_1,parallel circle,coded,in p2 ethogram
+p2,20260115_L_2_1,quick circle,coded,in p2 ethogram
+p2,20260115_L_2_1,sneak,coded,in p2 ethogram
+p2,20260115_L_2_1,spawn,coded,in p2 ethogram
+p2,20260115_L_2_1,wrap,coded,in p2 ethogram
+p2,20260115_L_2_2,attack,not_annotated,empty export; user 2026-12-09: not yet watched
+p2,20260115_L_2_2,attempted att,not_annotated,empty export; user 2026-12-09: not yet watched
+p2,20260115_L_2_2,follow,not_annotated,empty export; user 2026-12-09: not yet watched
+p2,20260115_L_2_2,incomplete qc,not_annotated,empty export; user 2026-12-09: not yet watched
+p2,20260115_L_2_2,other,not_annotated,empty export; user 2026-12-09: not yet watched
+p2,20260115_L_2_2,parallel circle,not_annotated,empty export; user 2026-12-09: not yet watched
+p2,20260115_L_2_2,quick circle,not_annotated,empty export; user 2026-12-09: not yet watched
+p2,20260115_L_2_2,sneak,not_annotated,empty export; user 2026-12-09: not yet watched
+p2,20260115_L_2_2,spawn,not_annotated,empty export; user 2026-12-09: not yet watched
+p2,20260115_L_2_2,wrap,not_annotated,empty export; user 2026-12-09: not yet watched
+p2,20260115_L_2_3,attack,not_annotated,empty export; user 2026-12-09: not yet watched
+p2,20260115_L_2_3,attempted att,not_annotated,empty export; user 2026-12-09: not yet watched
+p2,20260115_L_2_3,follow,not_annotated,empty export; user 2026-12-09: not yet watched
+p2,20260115_L_2_3,incomplete qc,not_annotated,empty export; user 2026-12-09: not yet watched
+p2,20260115_L_2_3,other,not_annotated,empty export; user 2026-12-09: not yet watched
+p2,20260115_L_2_3,parallel circle,not_annotated,empty export; user 2026-12-09: not yet watched
+p2,20260115_L_2_3,quick circle,not_annotated,empty export; user 2026-12-09: not yet watched
+p2,20260115_L_2_3,sneak,not_annotated,empty export; user 2026-12-09: not yet watched
+p2,20260115_L_2_3,spawn,not_annotated,empty export; user 2026-12-09: not yet watched
+p2,20260115_L_2_3,wrap,not_annotated,empty export; user 2026-12-09: not yet watched
+p2,20260118_O_2_1,attack,coded,in p2 ethogram
+p2,20260118_O_2_1,attempted att,coded,in p2 ethogram
+p2,20260118_O_2_1,follow,coded,in p2 ethogram
+p2,20260118_O_2_1,incomplete qc,coded,in p2 ethogram
+p2,20260118_O_2_1,other,coded,in p2 ethogram
+p2,20260118_O_2_1,parallel circle,coded,in p2 ethogram
+p2,20260118_O_2_1,quick circle,coded,in p2 ethogram
+p2,20260118_O_2_1,sneak,coded,in p2 ethogram
+p2,20260118_O_2_1,spawn,coded,in p2 ethogram
+p2,20260118_O_2_1,wrap,coded,in p2 ethogram
+p2,20260118_O_2_2,attack,coded,in p2 ethogram
+p2,20260118_O_2_2,attempted att,coded,in p2 ethogram
+p2,20260118_O_2_2,follow,coded,in p2 ethogram
+p2,20260118_O_2_2,incomplete qc,coded,in p2 ethogram
+p2,20260118_O_2_2,other,coded,in p2 ethogram
+p2,20260118_O_2_2,parallel circle,coded,in p2 ethogram
+p2,20260118_O_2_2,quick circle,coded,in p2 ethogram
+p2,20260118_O_2_2,sneak,coded,in p2 ethogram
+p2,20260118_O_2_2,spawn,coded,in p2 ethogram
+p2,20260118_O_2_2,wrap,coded,in p2 ethogram
+p2,20260118_O_2_3,attack,coded,in p2 ethogram
+p2,20260118_O_2_3,attempted att,coded,in p2 ethogram
+p2,20260118_O_2_3,follow,coded,in p2 ethogram
+p2,20260118_O_2_3,incomplete qc,coded,in p2 ethogram
+p2,20260118_O_2_3,other,coded,in p2 ethogram
+p2,20260118_O_2_3,parallel circle,coded,in p2 ethogram
+p2,20260118_O_2_3,quick circle,coded,in p2 ethogram
+p2,20260118_O_2_3,sneak,coded,in p2 ethogram
+p2,20260118_O_2_3,spawn,coded,in p2 ethogram
+p2,20260118_O_2_3,wrap,coded,in p2 ethogram
+p2,20260118_P_2_1,attack,coded,in p2 ethogram
+p2,20260118_P_2_1,attempted att,coded,in p2 ethogram
+p2,20260118_P_2_1,follow,coded,in p2 ethogram
+p2,20260118_P_2_1,incomplete qc,coded,in p2 ethogram
+p2,20260118_P_2_1,other,coded,in p2 ethogram
+p2,20260118_P_2_1,parallel circle,coded,in p2 ethogram
+p2,20260118_P_2_1,quick circle,coded,in p2 ethogram
+p2,20260118_P_2_1,sneak,coded,in p2 ethogram
+p2,20260118_P_2_1,spawn,coded,in p2 ethogram
+p2,20260118_P_2_1,wrap,coded,in p2 ethogram
+p2,20260118_P_2_2,attack,coded,in p2 ethogram
+p2,20260118_P_2_2,attempted att,coded,in p2 ethogram
+p2,20260118_P_2_2,follow,coded,in p2 ethogram
+p2,20260118_P_2_2,incomplete qc,coded,in p2 ethogram
+p2,20260118_P_2_2,other,coded,in p2 ethogram
+p2,20260118_P_2_2,parallel circle,coded,in p2 ethogram
+p2,20260118_P_2_2,quick circle,coded,in p2 ethogram
+p2,20260118_P_2_2,sneak,coded,in p2 ethogram
+p2,20260118_P_2_2,spawn,coded,in p2 ethogram
+p2,20260118_P_2_2,wrap,coded,in p2 ethogram
+p2,20260118_P_2_3,attack,coded,in p2 ethogram
+p2,20260118_P_2_3,attempted att,coded,in p2 ethogram
+p2,20260118_P_2_3,follow,coded,in p2 ethogram
+p2,20260118_P_2_3,incomplete qc,coded,in p2 ethogram
+p2,20260118_P_2_3,other,coded,in p2 ethogram
+p2,20260118_P_2_3,parallel circle,coded,in p2 ethogram
+p2,20260118_P_2_3,quick circle,coded,in p2 ethogram
+p2,20260118_P_2_3,sneak,coded,in p2 ethogram
+p2,20260118_P_2_3,spawn,coded,in p2 ethogram
+p2,20260118_P_2_3,wrap,coded,in p2 ethogram

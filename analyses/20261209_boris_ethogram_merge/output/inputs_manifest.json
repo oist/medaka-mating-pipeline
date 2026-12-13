@@ -1,0 +1,353 @@
+{
+ "map_sha256": "9eba6b3b6fd82434143581cdd6e612f5c657665b8b6b8d99ab0917daf9e05856",
+ "files": [
+  {
+   "version": "v1",
+   "recording": "20251220_E_1_1",
+   "path": "D:\\githubdesk\\medaka-mating-pipeline\\archive\\boris\\20251220_E_1_1_FCMC.csv",
+   "sha256": "add9f746c1693974b1ebff377c367075c0255a3f914aa86bebd433c497bf122e"
+  },
+  {
+   "version": "v1",
+   "recording": "20251220_E_1_2",
+   "path": "D:\\githubdesk\\medaka-mating-pipeline\\archive\\boris\\20251220_E_1_2_FCMC.csv",
+   "sha256": "de3bfee31619ea36301e4224cad5a98cda5ed7ebbb379e8f1a2ec91219c12dbf"
+  },
+  {
+   "version": "v1",
+   "recording": "20251220_E_1_3",
+   "path": "D:\\githubdesk\\medaka-mating-pipeline\\archive\\boris\\20251220_E_1_3_FCMC.csv",
+   "sha256": "8998f44fa280c829f0c1bb321cc66f3e9c7c888ecfe446c70c36f97a688f2414"
+  },
+  {
+   "version": "v1",
+   "recording": "20251223_G_1_1",
+   "path": "D:\\githubdesk\\medaka-mating-pipeline\\archive\\boris\\20251223_G_1_1_FCMC.csv",
+   "sha256": "aa9dadfb5bdfa716c1e695d62001e9b6dc08645af6519ca0425bac5fbbce9224"
+  },
+  {
+   "version": "v1",
+   "recording": "20251223_G_1_2",
+   "path": "D:\\githubdesk\\medaka-mating-pipeline\\archive\\boris\\20251223_G_1_2_FCMC.csv",
+   "sha256": "e86275f33be45989c0fae20c2776e4b6689ab2d1e7deffdbda0697071e147395"
+  },
+  {
+   "version": "v1",
+   "recording": "20251223_G_1_3",
+   "path": "D:\\githubdesk\\medaka-mating-pipeline\\archive\\boris\\20251223_G_1_3_FCMC.csv",
+   "sha256": "0257057ff4cddba267ef29e0b87ea0fbffe01690cba7b32cddf090d45d990bad"
+  },
+  {
+   "version": "v1",
+   "recording": "20251224_I_1_1",
+   "path": "D:\\githubdesk\\medaka-mating-pipeline\\archive\\boris\\20251224_I_1_1_FCMC.csv",
+   "sha256": "120c83046ad043368e9cbaa50405e3bcaca6a36c9f1ed755a7f3b57b42b5c048"
+  },
+  {
+   "version": "v1",
+   "recording": "20251224_I_1_2",
+   "path": "D:\\githubdesk\\medaka-mating-pipeline\\archive\\boris\\20251224_I_1_2_FCMC.csv",
+   "sha256": "c5784c064194797312a3b7e5baf75c924db4e882080cf32adaaf6b0277372d97"
+  },
+  {
+   "version": "v1",
+   "recording": "20251224_I_1_3",
+   "path": "D:\\githubdesk\\medaka-mating-pipeline\\archive\\boris\\20251224_I_1_3_FCMC.csv",
+   "sha256": "1438ae1728ce12b66b50318dcd55dc933b6dd32b2e3614a96d88b3f638c57d45"
+  },
+  {
+   "version": "v1",
+   "recording": "20251225_K_1_1",
+   "path": "D:\\githubdesk\\medaka-mating-pipeline\\archive\\boris\\20251225_K_1_1_FCMC.csv",
+   "sha256": "d591f919a137751135db5b7c9e35ab0c1ef0297ab88d39243419ba050aa7ab61"
+  },
+  {
+   "version": "v1",
+   "recording": "20251225_K_1_2",
+   "path": "D:\\githubdesk\\medaka-mating-pipeline\\archive\\boris\\20251225_K_1_2_FCMC.csv",
+   "sha256": "a054693e0b76496975093a0bb5d3f1d42526fd117fef53be8bbec609ae3187cd"
+  },
+  {
+   "version": "v1",
+   "recording": "20251225_K_1_3",
+   "path": "D:\\githubdesk\\medaka-mating-pipeline\\archive\\boris\\20251225_K_1_3_FCMC.csv",
+   "sha256": "79aec8413f56d71574a49330e59c1288288912db7e81f89011d7e193a7139ff0"
+  },
+  {
+   "version": "v1",
+   "recording": "20251225_L_1_1",
+   "path": "D:\\githubdesk\\medaka-mating-pipeline\\archive\\boris\\20251225_L_1_1_FCMC.csv",
+   "sha256": "d564a368281e191560a7b9084d3a7807c44f0c420fbd9b17ad4c0f2c9911006b"
+  },
+  {
+   "version": "v1",
+   "recording": "20251225_L_1_2",
+   "path": "D:\\githubdesk\\medaka-mating-pipeline\\archive\\boris\\20251225_L_1_2_FCMC.csv",
+   "sha256": "b63b6041c0c08c195a25625cdbfd8a1c2945e9d916a0bb37f685f86101aca985"
+  },
+  {
+   "version": "v1",
+   "recording": "20251225_L_1_3",
+   "path": "D:\\githubdesk\\medaka-mating-pipeline\\archive\\boris\\20251225_L_1_3_FCMC.csv",
+   "sha256": "662674c6bf3c86bfd5c9053cee96635b77aa35cf43fc36e8826aa484cc9d63ea"
+  },
+  {
+   "version": "v1",
+   "recording": "20260106_H_1_1",
+   "path": "D:\\githubdesk\\medaka-mating-pipeline\\archive\\boris\\20260106_H_1_1_FCMC.csv",
+   "sha256": "af2167a3d1a8045d87142c10e0250d9c295b16454ac2644c9713798c16966d3a"
+  },
+  {
+   "version": "v1",
+   "recording": "20260106_H_1_2",
+   "path": "D:\\githubdesk\\medaka-mating-pipeline\\archive\\boris\\20260106_H_1_2_FCMC.csv",
+   "sha256": "46c6b7e391c0a76b6153f17627cce92cf082d3b5ff6703f4d05a553e83b43554"
+  },
+  {
+   "version": "v1",
+   "recording": "20260106_H_1_3",
+   "path": "D:\\githubdesk\\medaka-mating-pipeline\\archive\\boris\\20260106_H_1_3_FCMC.csv",
+   "sha256": "31ff852d62747410a5290d47e391955da70ff36c90368f439899676881f36931"
+  },
+  {
+   "version": "v1",
+   "recording": "20260109_O_1_1",
+   "path": "D:\\githubdesk\\medaka-mating-pipeline\\archive\\boris\\20260109_O_1_1_FCMC.csv",
+   "sha256": "657dec81ce7491c7ba8c5e93774755247a1cc1b415481630ee9a8854a276dd27"
+  },
+  {
+   "version": "v1",
+   "recording": "20260109_O_1_2",
+   "path": "D:\\githubdesk\\medaka-mating-pipeline\\archive\\boris\\20260109_O_1_2_FCMC.csv",
+   "sha256": "8585acf17875a022cf8012c62b34807e5d4c615306865ed01c147722d2f4e66a"
+  },
+  {
+   "version": "v1",
+   "recording": "20260109_O_1_3",
+   "path": "D:\\githubdesk\\medaka-mating-pipeline\\archive\\boris\\20260109_O_1_3_FCMC.csv",
+   "sha256": "5ecc391d89ac29b15fc364898de138dde8621f0791a3d1daea30f06ef47dbf9b"
+  },
+  {
+   "version": "v1",
+   "recording": "20260112_I_2_1",
+   "path": "D:\\githubdesk\\medaka-mating-pipeline\\archive\\boris\\20260112_I_2_1_FCMC.csv",
+   "sha256": "c4f98bd13e2aeeb28cf97cb3430ef758d0137dbf79f808355db329c5fd741c65"
+  },
+  {
+   "version": "v1",
+   "recording": "20260112_I_2_2",
+   "path": "D:\\githubdesk\\medaka-mating-pipeline\\archive\\boris\\20260112_I_2_2_FCMC.csv",
+   "sha256": "6aac9d2ec74662593d83d28d1831acb05ea0f8548b235bc02866d7159b744c64"
+  },
+  {
+   "version": "v1",
+   "recording": "20260113_I_2_3",
+   "path": "D:\\githubdesk\\medaka-mating-pipeline\\archive\\boris\\20260113_I_2_3_FCMC.csv",
+   "sha256": "08dce34cb80fa298eaaf83c539746cb397122448fec1ed118a59ad8e6c73253a"
+  },
+  {
+   "version": "p2",
+   "recording": "20251220_D_1_1",
+   "path": "D:\\githubdesk\\medaka-mating-pipeline\\archive\\boris\\p2\\20251220_D_1_1_FCMC.csv",
+   "sha256": "9f17d744669a80c96bdacf0cdb83fb2f60ec1eb3a064d9b0397bcde3630c3143"
+  },
+  {
+   "version": "p2",
+   "recording": "20251220_D_1_2",
+   "path": "D:\\githubdesk\\medaka-mating-pipeline\\archive\\boris\\p2\\20251220_D_1_2_FCMC.csv",
+   "sha256": "05eaf205683ec988468d45616ae8710b9fd3d7b39f821c403227202c3151b7ef"
+  },
+  {
+   "version": "p2",
+   "recording": "20251220_D_1_3",
+   "path": "D:\\githubdesk\\medaka-mating-pipeline\\archive\\boris\\p2\\20251220_D_1_3_FCMC.csv",
+   "sha256": "77fa22b721b520a90b32ad41eaec3c6eb253768ad1ebc551b77ece7d53dc5d58"
+  },
+  {
+   "version": "p2",
+   "recording": "20251220_F_1_1",
+   "path": "D:\\githubdesk\\medaka-mating-pipeline\\archive\\boris\\p2\\20251220_F_1_1_FCMC.csv",
+   "sha256": "4527a6051889e12fe71d77d5397c8a2026ae1ba85385c51c0d0a634ef10d03c1"
+  },
+  {
+   "version": "p2",
+   "recording": "20251220_F_1_2",
+   "path": "D:\\githubdesk\\medaka-mating-pipeline\\archive\\boris\\p2\\20251220_F_1_2_FCMC.csv",
+   "sha256": "65a7c4d7cc9a95f291e6086b2436a461c2f45f0fe9597e187e5eec0bd400cf56"
+  },
+  {
+   "version": "p2",
+   "recording": "20251220_F_1_3",
+   "path": "D:\\githubdesk\\medaka-mating-pipeline\\archive\\boris\\p2\\20251220_F_1_3_FCMC.csv",
+   "sha256": "a7882d55268c3ced995b7de0413770731cb8fd565a21bac643ea0fb3c9b4937b"
+  },
+  {
+   "version": "p2",
+   "recording": "20260106_E_2_1",
+   "path": "D:\\githubdesk\\medaka-mating-pipeline\\archive\\boris\\p2\\20260106_E_2_1_FCMC.csv",
+   "sha256": "5d93ca1bebc3c430510286bfc492ddee83f45ce2d4ec62ce0681ff6fc7aefe2a"
+  },
+  {
+   "version": "p2",
+   "recording": "20260106_E_2_2",
+   "path": "D:\\githubdesk\\medaka-mating-pipeline\\archive\\boris\\p2\\20260106_E_2_2_FCMC.csv",
+   "sha256": "1ec84f813bea2bd944f68c95ede1c6ddf44a106966d20f5bffd5c69f4227b620"
+  },
+  {
+   "version": "p2",
+   "recording": "20260106_E_2_3",
+   "path": "D:\\githubdesk\\medaka-mating-pipeline\\archive\\boris\\p2\\20260106_E_2_3_FCMC.csv",
+   "sha256": "8871ec703e7adee54c78ba498fc18693f4a550c46a6dbe433f781fdd0c99e572"
+  },
+  {
+   "version": "p2",
+   "recording": "20260106_N_1_1",
+   "path": "D:\\githubdesk\\medaka-mating-pipeline\\archive\\boris\\p2\\20260106_N_1_1_FCMC.csv",
+   "sha256": "e7ce1f0bbb9ecf18a845cb5b2aff3d7de4de7caa421c1243d5dac76139721e80"
+  },
+  {
+   "version": "p2",
+   "recording": "20260109_G_2_1",
+   "path": "D:\\githubdesk\\medaka-mating-pipeline\\archive\\boris\\p2\\20260109_G_2_1_FCMC.csv",
+   "sha256": "8d5a48953a2fee235b6456d67daf4401f5d3e2aa2f15a80aaed7132e5d5b893d"
+  },
+  {
+   "version": "p2",
+   "recording": "20260109_G_2_2",
+   "path": "D:\\githubdesk\\medaka-mating-pipeline\\archive\\boris\\p2\\20260109_G_2_2_FCMC.csv",
+   "sha256": "00030017921483687eaef894e949b1a5284ecf9d46f95f9aa6b1be39e976c8c4"
+  },
+  {
+   "version": "p2",
+   "recording": "20260109_G_2_3",
+   "path": "D:\\githubdesk\\medaka-mating-pipeline\\archive\\boris\\p2\\20260109_G_2_3_FCMC.csv",
+   "sha256": "f1aced70638bcead993ea6134ca08463f36dfa0d039a8402dd4f8591ca14daa3"
+  },
+  {
+   "version": "p2",
+   "recording": "20260109_K_2_1",
+   "path": "D:\\githubdesk\\medaka-mating-pipeline\\archive\\boris\\p2\\20260109_K_2_1_FCMC.csv",
+   "sha256": "e72e6aedf9a33d3b3f7549f33d4aeda60c5131caf19c94c15496da8c65e8eae7"
+  },
+  {
+   "version": "p2",
+   "recording": "20260109_K_2_2",
+   "path": "D:\\githubdesk\\medaka-mating-pipeline\\archive\\boris\\p2\\20260109_K_2_2_FCMC.csv",
+   "sha256": "d76404d6733474441beadecfcd3dbfde75f211772e3f0e78f3e989188f890128"
+  },
+  {
+   "version": "p2",
+   "recording": "20260109_K_2_3",
+   "path": "D:\\githubdesk\\medaka-mating-pipeline\\archive\\boris\\p2\\20260109_K_2_3_FCMC.csv",
+   "sha256": "19b5c0c5089efa31b10ede3db97b79366a98892fd09161264ca54020a8e7b287"
+  },
+  {
+   "version": "p2",
+   "recording": "20260112_M_1_1",
+   "path": "D:\\githubdesk\\medaka-mating-pipeline\\archive\\boris\\p2\\20260112_M_1_1_FCMC.csv",
+   "sha256": "55a62f4867718463b36cde8a31dd9fd3edb32c5e32aaba953039ab0e7f843556"
+  },
+  {
+   "version": "p2",
+   "recording": "20260112_M_1_2",
+   "path": "D:\\githubdesk\\medaka-mating-pipeline\\archive\\boris\\p2\\20260112_M_1_2_FCMC.csv",
+   "sha256": "55a62f4867718463b36cde8a31dd9fd3edb32c5e32aaba953039ab0e7f843556"
+  },
+  {
+   "version": "p2",
+   "recording": "20260112_P_1_1",
+   "path": "D:\\githubdesk\\medaka-mating-pipeline\\archive\\boris\\p2\\20260112_P_1_1_FCMC.csv",
+   "sha256": "6054c8c6c6b2dab517dba89ec612d0e514a2ea8bad4c160e9d84798341d15ce0"
+  },
+  {
+   "version": "p2",
+   "recording": "20260112_P_1_3",
+   "path": "D:\\githubdesk\\medaka-mating-pipeline\\archive\\boris\\p2\\20260112_P_1_3_FCMC.csv",
+   "sha256": "268c83c1dd6f23c83fdb2af93f9316b5fa033bee89e4a2f615697340741b2eee"
+  },
+  {
+   "version": "p2",
+   "recording": "20260113_M_1_3",
+   "path": "D:\\githubdesk\\medaka-mating-pipeline\\archive\\boris\\p2\\20260113_M_1_3_FCMC.csv",
+   "sha256": "55a62f4867718463b36cde8a31dd9fd3edb32c5e32aaba953039ab0e7f843556"
+  },
+  {
+   "version": "p2",
+   "recording": "20260113_P_1_2",
+   "path": "D:\\githubdesk\\medaka-mating-pipeline\\archive\\boris\\p2\\20260113_P_1_2_FCMC.csv",
+   "sha256": "a15e540b66ec7f476fa6dc0bb7dc07ab91fb9210058c96e7db50efbc2e441d1b"
+  },
+  {
+   "version": "p2",
+   "recording": "20260115_H_2_1",
+   "path": "D:\\githubdesk\\medaka-mating-pipeline\\archive\\boris\\p2\\20260115_H_2_1_FCMC.csv",
+   "sha256": "2551afcac4da99212383dff2189480c448fdd23b291d0537c7692607e6159580"
+  },
+  {
+   "version": "p2",
+   "recording": "20260115_H_2_2",
+   "path": "D:\\githubdesk\\medaka-mating-pipeline\\archive\\boris\\p2\\20260115_H_2_2_FCMC.csv",
+   "sha256": "0d34963476a1564f02722c4300b13ccf62894ba05657c5ed3d98eba42e13836b"
+  },
+  {
+   "version": "p2",
+   "recording": "20260115_H_2_3",
+   "path": "D:\\githubdesk\\medaka-mating-pipeline\\archive\\boris\\p2\\20260115_H_2_3_FCMC.csv",
+   "sha256": "55a62f4867718463b36cde8a31dd9fd3edb32c5e32aaba953039ab0e7f843556"
+  },
+  {
+   "version": "p2",
+   "recording": "20260115_L_2_1",
+   "path": "D:\\githubdesk\\medaka-mating-pipeline\\archive\\boris\\p2\\20260115_L_2_1_FCMC.csv",
+   "sha256": "eac61a60f15f7a3851f8763d6f65694101efdd6b042fa8f141f695a8fc976ef7"
+  },
+  {
+   "version": "p2",
+   "recording": "20260115_L_2_2",
+   "path": "D:\\githubdesk\\medaka-mating-pipeline\\archive\\boris\\p2\\20260115_L_2_2_FCMC.csv",
+   "sha256": "55a62f4867718463b36cde8a31dd9fd3edb32c5e32aaba953039ab0e7f843556"
+  },
+  {
+   "version": "p2",
+   "recording": "20260115_L_2_3",
+   "path": "D:\\githubdesk\\medaka-mating-pipeline\\archive\\boris\\p2\\20260115_L_2_3_FCMC.csv",
+   "sha256": "55a62f4867718463b36cde8a31dd9fd3edb32c5e32aaba953039ab0e7f843556"
+  },
+  {
+   "version": "p2",
+   "recording": "20260118_O_2_1",
+   "path": "D:\\githubdesk\\medaka-mating-pipeline\\archive\\boris\\p2\\20260118_O_2_1_FCMC.csv",
+   "sha256": "2b1bcbf6a2e10c4f1ce868a52c2dc0b4ea9530d9840c6317aad3e10696caf7d8"
+  },
+  {
+   "version": "p2",
+   "recording": "20260118_O_2_2",
+   "path": "D:\\githubdesk\\medaka-mating-pipeline\\archive\\boris\\p2\\20260118_O_2_2_FCMC.csv",
+   "sha256": "925906a7b6fbe7db2c92ea0bf30e850b88073baf344acdc6b1a5dfbb54af944d"
+  },
+  {
+   "version": "p2",
+   "recording": "20260118_O_2_3",
+   "path": "D:\\githubdesk\\medaka-mating-pipeline\\archive\\boris\\p2\\20260118_O_2_3_FCMC.csv",
+   "sha256": "47e80c635b8027388ec372dce426a33c1b625ac5e51a15c350cf68e5f003b8b3"
+  },
+  {
+   "version": "p2",
+   "recording": "20260118_P_2_1",
+   "path": "D:\\githubdesk\\medaka-mating-pipeline\\archive\\boris\\p2\\20260118_P_2_1_FCMC.csv",
+   "sha256": "325919396d6095c17108fe7843b088041b6d4a344e6acf08369d2a66cb84b6ed"
+  },
+  {
+   "version": "p2",
+   "recording": "20260118_P_2_2",
+   "path": "D:\\githubdesk\\medaka-mating-pipeline\\archive\\boris\\p2\\20260118_P_2_2_FCMC.csv",
+   "sha256": "170b5b2fdcdafb77ee6005837a549dbc27a6cc8f5fe5cbc21cd7a21e6316cfa4"
+  },
+  {
+   "version": "p2",
+   "recording": "20260118_P_2_3",
+   "path": "D:\\githubdesk\\medaka-mating-pipeline\\archive\\boris\\p2\\20260118_P_2_3_FCMC.csv",
+   "sha256": "55e170cbc3f749aa81cd99ba381ee344fca0822b33d1e2d75fec90efb876899f"
+  }
+ ]
+}

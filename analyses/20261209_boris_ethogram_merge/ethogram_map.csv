@@ -1,0 +1,27 @@
+version,behavior_raw,p2_fine,p2_coarse,status,note
+v1,Courtship,quick circle,circle_any,decided,"2026-12-09 user: Courtship -> qc, regardless of target sex"
+v1,Display,incomplete qc,circle_any,provisional,"2026-12-09 user: Display -> incomplete qc, regardless of target sex; provisional"
+v1,Dash,attack,attack_any,decided,2026-12-09 user: all Dash -> attack
+v1,Approach,follow,follow,decided,2026-12-13 user: approach and chase -> follow; both removed from the ethogram
+v1,Wrap,wrap,wrap,renamed,
+v1,Spawn,spawn,spawn,renamed,
+v1,Sneak,sneak,sneak,renamed,"2026-12-13 user: subject is one individual (m1tf -> m1, m2tf -> m2)"
+v1,Parallel Circling,parallel circle,parallel circle,renamed,
+v1,Chase,follow,follow,decided,2026-12-13 user: approach and chase -> follow; both removed from the ethogram
+v1,Touch,other,other,decided,2026-12-09 user: v1-only behaviour -> other
+v1,Jerk,other,other,decided,2026-12-09 user: v1-only behaviour -> other
+v1,Threat,other,other,decided,2026-12-09 user: v1-only behaviour -> other
+v1,Ready,ready,ready,marker,"Whole scene stable: water surface and image stable in all three views, hand and net gone"
+p2,quick circle,quick circle,circle_any,native,
+p2,incomplete qc,incomplete qc,circle_any,native,
+p2,attack,attack,attack_any,native,
+p2,attempted att,attempted att,attack_any,native,
+p2,approach,follow,follow,decided,2026-12-13 user: approach and chase -> follow; both removed from the ethogram
+p2,chase,follow,follow,decided,2026-12-13 user: approach and chase -> follow; both removed from the ethogram
+p2,follow,follow,follow,native,
+p2,other,other,other,native,
+p2,parallel circle,parallel circle,parallel circle,native,
+p2,sneak,sneak,sneak,native,"2026-12-13 user: subject is one individual (m1tf -> m1, m2tf -> m2)"
+p2,spawn,spawn,spawn,native,
+p2,wrap,wrap,wrap,native,
+p2,Ready,ready,ready,marker,To be added to p2 with the same definition as v1

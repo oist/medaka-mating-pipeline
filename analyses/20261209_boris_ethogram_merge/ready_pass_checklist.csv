@@ -1,0 +1,11 @@
+observation,start_s,stop_s,subject_now,behavior,check,reason,verdict
+20251225_K_1_2_FCMC,292.729,294.331,m2tf,quick circle,Subject: is this m2 (corrected) or m1 (original BORIS project)?,CSV relabel m1tf->m2tf in pipeline commit 4f95aef (2026-11-10); BORIS project never updated,
+20251225_K_1_2_FCMC,305.223,306.705,m2tf,quick circle,Subject: is this m2 (corrected) or m1 (original BORIS project)?,CSV relabel m1tf->m2tf in pipeline commit 4f95aef (2026-11-10); BORIS project never updated,
+20251225_K_1_2_FCMC,310.205,312.699,m2tf,quick circle,Subject: is this m2 (corrected) or m1 (original BORIS project)?,CSV relabel m1tf->m2tf in pipeline commit 4f95aef (2026-11-10); BORIS project never updated,
+20251225_K_1_2_FCMC,355.259,357.301,m2tf,quick circle,Subject: is this m2 (corrected) or m1 (original BORIS project)?,CSV relabel m1tf->m2tf in pipeline commit 4f95aef (2026-11-10); BORIS project never updated,
+20251225_K_1_2_FCMC,377.024,378.5,m2tf,quick circle,Subject: is this m2 (corrected) or m1 (original BORIS project)?,CSV relabel m1tf->m2tf in pipeline commit 4f95aef (2026-11-10); BORIS project never updated,
+20251225_K_1_2_FCMC,386.988,389.349,m2tf,quick circle,Subject: is this m2 (corrected) or m1 (original BORIS project)?,CSV relabel m1tf->m2tf in pipeline commit 4f95aef (2026-11-10); BORIS project never updated,
+20251225_K_1_2_FCMC,389.663,393.277,m2tf,wrap,Subject: is this m2 (corrected) or m1 (original BORIS project)?,CSV relabel m1tf->m2tf in pipeline commit 4f95aef (2026-11-10); BORIS project never updated,
+20251220_E_1_2_FCMC,2100.0,2100.0,f,spawn,"Spawn marked at the last frame: was spawning seen in the video, or added afterwards?",flagged by merge.py,
+20251225_K_1_3_FCMC,421.0,433.06,m2,wrap,Subject has no direction (m2): should it be m2tf?,flagged by merge.py,
+20251224_I_1_3_FCMC,1974.572,1974.783,f,attack,Female as the attacker: correct?,flagged by merge.py,
