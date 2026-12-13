@@ -1,0 +1,1913 @@
+{
+ "started": "2026-12-08 17:59:15",
+ "recordings": {
+  "d11": {
+   "chain_wait": {
+    "status": "ok",
+    "until": "21:24:15"
+   },
+   "bundle": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 3,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_d11_bundle.log"
+   },
+   "extract": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 1816,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_d11_extract.log"
+   },
+   "prepare": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 381,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_d11_prepare.log"
+   },
+   "train": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 902,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_d11_train.log"
+   },
+   "evaluate": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 127,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_d11_evaluate.log"
+   },
+   "export_S": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 6,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_d11_export_S.log"
+   },
+   "export_G": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 5,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_d11_export_G.log"
+   }
+  },
+  "d12": {
+   "chain_wait": {
+    "status": "ok",
+    "until": "22:10:18"
+   },
+   "bundle": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 3,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_d12_bundle.log"
+   },
+   "extract": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 1519,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_d12_extract.log"
+   },
+   "prepare": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 311,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_d12_prepare.log"
+   },
+   "train": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 717,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_d12_train.log"
+   },
+   "evaluate": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 108,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_d12_evaluate.log"
+   },
+   "export_S": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 4,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_d12_export_S.log"
+   },
+   "export_G": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 4,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_d12_export_G.log"
+   }
+  },
+  "d13": {
+   "chain_wait": {
+    "status": "ok",
+    "until": "23:28:52"
+   },
+   "bundle": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 2,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_d13_bundle.log"
+   },
+   "extract": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 1395,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_d13_extract.log"
+   },
+   "prepare": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 401,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_d13_prepare.log"
+   },
+   "train": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 760,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_d13_train.log"
+   },
+   "evaluate": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 150,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_d13_evaluate.log"
+   },
+   "export_S": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 9,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_d13_export_S.log"
+   },
+   "export_G": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 13,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_d13_export_G.log"
+   }
+  },
+  "f12": {
+   "chain_wait": {
+    "status": "ok",
+    "until": "23:58:51"
+   },
+   "bundle": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 4,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_f12_bundle.log"
+   },
+   "extract": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 1905,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_f12_extract.log"
+   },
+   "prepare": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 523,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_f12_prepare.log"
+   },
+   "train": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 788,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_f12_train.log"
+   },
+   "evaluate": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 103,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_f12_evaluate.log"
+   },
+   "export_S": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 2,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_f12_export_S.log"
+   },
+   "export_G": {
+    "status": "absent",
+    "note": "candidate not produced by evaluate"
+   }
+  },
+  "f13": {
+   "chain_wait": {
+    "status": "ok",
+    "until": "00:39:22"
+   },
+   "bundle": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 3,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_f13_bundle.log"
+   },
+   "extract": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 1284,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_f13_extract.log"
+   },
+   "prepare": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 312,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_f13_prepare.log"
+   },
+   "train": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 742,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_f13_train.log"
+   },
+   "evaluate": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 106,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_f13_evaluate.log"
+   },
+   "export_S": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 2,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_f13_export_S.log"
+   },
+   "export_G": {
+    "status": "absent",
+    "note": "candidate not produced by evaluate"
+   }
+  },
+  "i22": {
+   "chain_wait": {
+    "status": "ok",
+    "until": "01:06:01"
+   },
+   "bundle": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 2,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_i22_bundle.log"
+   },
+   "extract": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 1248,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_i22_extract.log"
+   },
+   "prepare": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 302,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_i22_prepare.log"
+   },
+   "train": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 509,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_i22_train.log"
+   },
+   "evaluate": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 31,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_i22_evaluate.log"
+   },
+   "export_S": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 1,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_i22_export_S.log"
+   },
+   "export_G": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 1,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_i22_export_G.log"
+   }
+  },
+  "i21": {
+   "chain_wait": {
+    "status": "ok",
+    "until": "01:51:53"
+   },
+   "bundle": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 3,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_i21_bundle.log"
+   },
+   "extract": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 1539,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_i21_extract.log"
+   },
+   "prepare": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 510,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_i21_prepare.log"
+   },
+   "train": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 501,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_i21_train.log"
+   },
+   "evaluate": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 36,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_i21_evaluate.log"
+   },
+   "export_S": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 1,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_i21_export_S.log"
+   },
+   "export_G": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 1,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_i21_export_G.log"
+   }
+  },
+  "f11": {
+   "chain_wait": {
+    "status": "ok",
+    "until": "02:51:04"
+   },
+   "bundle": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 2,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_f11_bundle.log"
+   },
+   "extract": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 1283,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_f11_extract.log"
+   },
+   "prepare": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 320,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_f11_prepare.log"
+   },
+   "train": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 822,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_f11_train.log"
+   },
+   "evaluate": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 109,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_f11_evaluate.log"
+   },
+   "export_S": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 1,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_f11_export_S.log"
+   },
+   "export_G": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 1,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_f11_export_G.log"
+   }
+  },
+  "i23": {
+   "chain_wait": {
+    "status": "ok",
+    "until": "03:17:49"
+   },
+   "bundle": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 2,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_i23_bundle.log"
+   },
+   "extract": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 1315,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_i23_extract.log"
+   },
+   "prepare": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 295,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_i23_prepare.log"
+   },
+   "train": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 524,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_i23_train.log"
+   },
+   "evaluate": {
+    "status": "failed",
+    "returncode": 1,
+    "seconds": 2,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_i23_evaluate.log"
+   }
+  },
+  "b11": {
+   "chain_wait": {
+    "status": "ok",
+    "until": "04:54:41"
+   },
+   "bundle": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 2,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_b11_bundle.log"
+   },
+   "extract": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 1273,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_b11_extract.log"
+   },
+   "prepare": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 309,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_b11_prepare.log"
+   },
+   "train": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 538,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_b11_train.log"
+   },
+   "evaluate": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 110,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_b11_evaluate.log"
+   },
+   "export_S": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 4,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_b11_export_S.log"
+   },
+   "export_G": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 4,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_b11_export_G.log"
+   }
+  },
+  "c11": {
+   "chain_wait": {
+    "status": "ok",
+    "until": "05:21:05"
+   },
+   "bundle": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 2,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_c11_bundle.log"
+   },
+   "extract": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 1382,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_c11_extract.log"
+   },
+   "prepare": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 302,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_c11_prepare.log"
+   },
+   "train": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 746,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_c11_train.log"
+   },
+   "evaluate": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 31,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_c11_evaluate.log"
+   },
+   "export_S": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 1,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_c11_export_S.log"
+   },
+   "export_G": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 1,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_c11_export_G.log"
+   }
+  },
+  "c12": {
+   "chain_wait": {
+    "status": "ok",
+    "until": "06:49:11"
+   },
+   "bundle": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 2,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_c12_bundle.log"
+   },
+   "extract": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 1263,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_c12_extract.log"
+   },
+   "prepare": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 306,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_c12_prepare.log"
+   },
+   "train": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 654,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_c12_train.log"
+   },
+   "evaluate": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 37,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_c12_evaluate.log"
+   },
+   "export_S": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 1,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_c12_export_S.log"
+   },
+   "export_G": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 1,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_c12_export_G.log"
+   }
+  },
+  "i11": {
+   "chain_wait": {
+    "status": "ok",
+    "until": "08:15:22"
+   },
+   "bundle": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 3,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_i11_bundle.log"
+   },
+   "extract": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 1587,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_i11_extract.log"
+   },
+   "prepare": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 401,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_i11_prepare.log"
+   },
+   "train": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 500,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_i11_train.log"
+   },
+   "evaluate": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 32,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_i11_evaluate.log"
+   },
+   "export_S": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 1,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_i11_export_S.log"
+   },
+   "export_G": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 1,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_i11_export_G.log"
+   }
+  },
+  "i12": {
+   "chain_wait": {
+    "status": "ok",
+    "until": "09:03:33"
+   },
+   "bundle": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 2,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_i12_bundle.log"
+   },
+   "extract": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 1271,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_i12_extract.log"
+   },
+   "prepare": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 357,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_i12_prepare.log"
+   },
+   "train": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 462,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_i12_train.log"
+   },
+   "evaluate": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 40,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_i12_evaluate.log"
+   },
+   "export_S": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 1,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_i12_export_S.log"
+   },
+   "export_G": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 1,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_i12_export_G.log"
+   }
+  },
+  "i13": {
+   "chain_wait": {
+    "status": "ok",
+    "until": "10:10:42"
+   },
+   "bundle": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 3,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_i13_bundle.log"
+   },
+   "extract": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 1546,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_i13_extract.log"
+   },
+   "prepare": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 380,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_i13_prepare.log"
+   },
+   "train": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 381,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_i13_train.log"
+   },
+   "evaluate": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 29,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_i13_evaluate.log"
+   },
+   "export_S": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 1,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_i13_export_S.log"
+   },
+   "export_G": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 1,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_i13_export_G.log"
+   }
+  },
+  "l11": {
+   "chain_wait": {
+    "status": "ok",
+    "until": "10:57:50"
+   },
+   "bundle": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 2,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_l11_bundle.log"
+   },
+   "extract": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 1309,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_l11_extract.log"
+   },
+   "prepare": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 344,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_l11_prepare.log"
+   },
+   "train": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 682,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_l11_train.log"
+   },
+   "evaluate": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 42,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_l11_evaluate.log"
+   },
+   "export_S": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 1,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_l11_export_S.log"
+   },
+   "export_G": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 1,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_l11_export_G.log"
+   }
+  },
+  "l12": {
+   "chain_wait": {
+    "status": "ok",
+    "until": "12:00:25"
+   },
+   "bundle": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 2,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_l12_bundle.log"
+   },
+   "extract": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 1495,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_l12_extract.log"
+   },
+   "prepare": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 411,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_l12_prepare.log"
+   },
+   "train": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 909,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_l12_train.log"
+   },
+   "evaluate": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 33,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_l12_evaluate.log"
+   },
+   "export_S": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 1,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_l12_export_S.log"
+   },
+   "export_G": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 1,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_l12_export_G.log"
+   }
+  },
+  "l13": {
+   "chain_wait": {
+    "status": "ok",
+    "until": "12:57:12"
+   },
+   "bundle": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 2,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_l13_bundle.log"
+   },
+   "extract": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 1346,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_l13_extract.log"
+   },
+   "prepare": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 427,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_l13_prepare.log"
+   },
+   "train": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 676,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_l13_train.log"
+   },
+   "evaluate": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 43,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_l13_evaluate.log"
+   },
+   "export_S": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 1,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_l13_export_S.log"
+   },
+   "export_G": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 1,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_l13_export_G.log"
+   }
+  },
+  "e21": {
+   "chain_wait": {
+    "status": "ok",
+    "until": "14:16:48"
+   },
+   "bundle": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 3,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_e21_bundle.log"
+   },
+   "extract": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 1557,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_e21_extract.log"
+   },
+   "prepare": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 291,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_e21_prepare.log"
+   },
+   "train": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 723,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_e21_train.log"
+   },
+   "evaluate": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 29,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_e21_evaluate.log"
+   },
+   "export_S": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 1,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_e21_export_S.log"
+   },
+   "export_G": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 1,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_e21_export_G.log"
+   }
+  },
+  "e22": {
+   "chain_wait": {
+    "status": "ok",
+    "until": "15:02:39"
+   },
+   "bundle": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 2,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_e22_bundle.log"
+   },
+   "extract": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 1332,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_e22_extract.log"
+   },
+   "prepare": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 302,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_e22_prepare.log"
+   },
+   "train": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 834,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_e22_train.log"
+   },
+   "evaluate": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 40,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_e22_evaluate.log"
+   },
+   "export_S": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 1,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_e22_export_S.log"
+   },
+   "export_G": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 1,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_e22_export_G.log"
+   }
+  },
+  "e23": {
+   "chain_wait": {
+    "status": "ok",
+    "until": "16:19:55"
+   },
+   "bundle": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 2,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_e23_bundle.log"
+   },
+   "extract": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 1768,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_e23_extract.log"
+   },
+   "prepare": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 403,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_e23_prepare.log"
+   },
+   "train": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 576,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_e23_train.log"
+   },
+   "evaluate": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 49,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_e23_evaluate.log"
+   },
+   "export_S": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 1,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_e23_export_S.log"
+   },
+   "export_G": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 1,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_e23_export_G.log"
+   }
+  },
+  "g21": {
+   "chain_wait": {
+    "status": "ok",
+    "until": "17:06:08"
+   },
+   "bundle": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 2,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_g21_bundle.log"
+   },
+   "extract": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 1510,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_g21_extract.log"
+   },
+   "prepare": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 330,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_g21_prepare.log"
+   },
+   "train": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 388,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_g21_train.log"
+   },
+   "evaluate": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 37,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_g21_evaluate.log"
+   },
+   "export_S": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 1,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_g21_export_S.log"
+   },
+   "export_G": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 1,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_g21_export_G.log"
+   }
+  },
+  "g22": {
+   "chain_wait": {
+    "status": "ok",
+    "until": "18:31:49"
+   },
+   "bundle": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 3,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_g22_bundle.log"
+   },
+   "extract": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 1821,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_g22_extract.log"
+   },
+   "prepare": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 458,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_g22_prepare.log"
+   },
+   "train": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 434,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_g22_train.log"
+   },
+   "evaluate": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 45,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_g22_evaluate.log"
+   },
+   "export_S": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 1,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_g22_export_S.log"
+   },
+   "export_G": {
+    "status": "absent",
+    "note": "candidate not produced by evaluate"
+   }
+  },
+  "g23": {
+   "chain_wait": {
+    "status": "ok",
+    "until": "19:24:50"
+   },
+   "bundle": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 2,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_g23_bundle.log"
+   },
+   "extract": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 1475,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_g23_extract.log"
+   },
+   "prepare": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 336,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_g23_prepare.log"
+   },
+   "train": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 561,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_g23_train.log"
+   },
+   "evaluate": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 43,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_g23_evaluate.log"
+   },
+   "export_S": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 1,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_g23_export_S.log"
+   },
+   "export_G": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 1,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_g23_export_G.log"
+   }
+  },
+  "k21": {
+   "chain_wait": {
+    "status": "ok",
+    "until": "21:05:04"
+   },
+   "bundle": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 2,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_k21_bundle.log"
+   },
+   "extract": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 1325,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_k21_extract.log"
+   },
+   "prepare": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 291,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_k21_prepare.log"
+   },
+   "train": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 780,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_k21_train.log"
+   },
+   "evaluate": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 92,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_k21_evaluate.log"
+   },
+   "export_S": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 3,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_k21_export_S.log"
+   },
+   "export_G": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 4,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_k21_export_G.log"
+   }
+  },
+  "k22": {
+   "chain_wait": {
+    "status": "ok",
+    "until": "21:32:02"
+   },
+   "bundle": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 3,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_k22_bundle.log"
+   },
+   "extract": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 1421,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_k22_extract.log"
+   },
+   "prepare": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 301,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_k22_prepare.log"
+   },
+   "train": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 647,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_k22_train.log"
+   },
+   "evaluate": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 31,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_k22_evaluate.log"
+   },
+   "export_S": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 1,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_k22_export_S.log"
+   },
+   "export_G": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 1,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_k22_export_G.log"
+   }
+  },
+  "k23": {
+   "chain_wait": {
+    "status": "ok",
+    "until": "23:05:46"
+   },
+   "bundle": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 2,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_k23_bundle.log"
+   },
+   "extract": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 1296,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_k23_extract.log"
+   },
+   "prepare": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 424,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_k23_prepare.log"
+   },
+   "train": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 571,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_k23_train.log"
+   },
+   "evaluate": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 42,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_k23_evaluate.log"
+   },
+   "export_S": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 1,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_k23_export_S.log"
+   },
+   "export_G": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 1,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_k23_export_G.log"
+   }
+  },
+  "m11": {
+   "chain_wait": {
+    "status": "ok",
+    "until": "00:09:29"
+   },
+   "bundle": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 2,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_m11_bundle.log"
+   },
+   "extract": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 1582,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_m11_extract.log"
+   },
+   "prepare": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 419,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_m11_prepare.log"
+   },
+   "train": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 683,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_m11_train.log"
+   },
+   "evaluate": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 33,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_m11_evaluate.log"
+   },
+   "export_S": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 1,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_m11_export_S.log"
+   },
+   "export_G": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 1,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_m11_export_G.log"
+   }
+  },
+  "m12": {
+   "chain_wait": {
+    "status": "ok",
+    "until": "01:02:52"
+   },
+   "bundle": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 2,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_m12_bundle.log"
+   },
+   "extract": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 1326,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_m12_extract.log"
+   },
+   "prepare": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 411,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_m12_prepare.log"
+   },
+   "train": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 672,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_m12_train.log"
+   },
+   "evaluate": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 45,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_m12_evaluate.log"
+   },
+   "export_S": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 1,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_m12_export_S.log"
+   },
+   "export_G": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 1,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_m12_export_G.log"
+   }
+  },
+  "m13": {
+   "chain_wait": {
+    "status": "ok",
+    "until": "02:06:51"
+   },
+   "bundle": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 2,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_m13_bundle.log"
+   },
+   "extract": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 1169,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_m13_extract.log"
+   },
+   "prepare": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 303,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_m13_prepare.log"
+   },
+   "train": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 754,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_m13_train.log"
+   },
+   "evaluate": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 33,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_m13_evaluate.log"
+   },
+   "export_S": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 1,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_m13_export_S.log"
+   },
+   "export_G": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 1,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_m13_export_G.log"
+   }
+  },
+  "l22": {
+   "chain_wait": {
+    "status": "ok",
+    "until": "04:32:10"
+   },
+   "bundle": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 5,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_l22_bundle.log"
+   },
+   "extract": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 1298,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_l22_extract.log"
+   },
+   "prepare": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 304,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_l22_prepare.log"
+   },
+   "train": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 950,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_l22_train.log"
+   },
+   "evaluate": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 35,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_l22_evaluate.log"
+   },
+   "export_S": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 1,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_l22_export_S.log"
+   },
+   "export_G": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 1,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_l22_export_G.log"
+   }
+  },
+  "l23": {
+   "chain_wait": {
+    "status": "ok",
+    "until": "06:08:57"
+   },
+   "bundle": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 2,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_l23_bundle.log"
+   },
+   "extract": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 1261,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_l23_extract.log"
+   },
+   "prepare": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 287,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_l23_prepare.log"
+   },
+   "train": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 864,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_l23_train.log"
+   },
+   "evaluate": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 31,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_l23_evaluate.log"
+   },
+   "export_S": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 1,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_l23_export_S.log"
+   },
+   "export_G": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 1,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_l23_export_G.log"
+   }
+  },
+  "m21": {
+   "chain_wait": {
+    "status": "ok",
+    "until": "07:44:47"
+   },
+   "bundle": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 2,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_m21_bundle.log"
+   },
+   "extract": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 1267,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_m21_extract.log"
+   },
+   "prepare": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 310,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_m21_prepare.log"
+   },
+   "train": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 375,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_m21_train.log"
+   },
+   "evaluate": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 32,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_m21_evaluate.log"
+   },
+   "export_S": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 1,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_m21_export_S.log"
+   },
+   "export_G": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 1,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_m21_export_G.log"
+   }
+  },
+  "m22": {
+   "chain_wait": {
+    "status": "ok",
+    "until": "09:51:06"
+   },
+   "bundle": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 2,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_m22_bundle.log"
+   },
+   "extract": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 1271,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_m22_extract.log"
+   },
+   "prepare": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 308,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_m22_prepare.log"
+   },
+   "train": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 600,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_m22_train.log"
+   },
+   "evaluate": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 33,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_m22_evaluate.log"
+   },
+   "export_S": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 1,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_m22_export_S.log"
+   },
+   "export_G": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 1,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_m22_export_G.log"
+   }
+  },
+  "m23": {
+   "chain_wait": {
+    "status": "ok",
+    "until": "11:22:27"
+   },
+   "bundle": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 2,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_m23_bundle.log"
+   },
+   "extract": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 1252,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_m23_extract.log"
+   },
+   "prepare": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 302,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_m23_prepare.log"
+   },
+   "train": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 682,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_m23_train.log"
+   },
+   "evaluate": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 33,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_m23_evaluate.log"
+   },
+   "export_S": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 1,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_m23_export_S.log"
+   },
+   "export_G": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 1,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_m23_export_G.log"
+   }
+  },
+  "o21": {
+   "chain_wait": {
+    "status": "ok",
+    "until": "13:13:23"
+   },
+   "bundle": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 2,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_o21_bundle.log"
+   },
+   "extract": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 1269,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_o21_extract.log"
+   },
+   "prepare": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 294,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_o21_prepare.log"
+   },
+   "train": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 714,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_o21_train.log"
+   },
+   "evaluate": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 32,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_o21_evaluate.log"
+   },
+   "export_S": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 1,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_o21_export_S.log"
+   },
+   "export_G": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 1,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_o21_export_G.log"
+   }
+  },
+  "l21": {
+   "chain_wait": {
+    "status": "ok",
+    "until": "16:16:10"
+   },
+   "bundle": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 4,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_l21_bundle.log"
+   },
+   "extract": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 1270,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_l21_extract.log"
+   },
+   "prepare": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 300,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_l21_prepare.log"
+   },
+   "train": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 1299,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_l21_train.log"
+   },
+   "evaluate": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 31,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_l21_evaluate.log"
+   },
+   "export_S": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 1,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_l21_export_S.log"
+   },
+   "export_G": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 1,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_l21_export_G.log"
+   }
+  },
+  "o22": {
+   "chain_wait": {
+    "status": "ok",
+    "until": "01:04:28"
+   },
+   "bundle": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 5,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_o22_bundle.log"
+   },
+   "extract": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 1534,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_o22_extract.log"
+   },
+   "prepare": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 415,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_o22_prepare.log"
+   },
+   "train": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 644,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_o22_train.log"
+   },
+   "evaluate": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 49,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_o22_evaluate.log"
+   },
+   "export_S": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 1,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_o22_export_S.log"
+   },
+   "export_G": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 1,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_o22_export_G.log"
+   }
+  },
+  "o23": {
+   "chain_wait": {
+    "status": "ok",
+    "until": "02:37:02"
+   },
+   "bundle": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 2,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_o23_bundle.log"
+   },
+   "extract": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 1573,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_o23_extract.log"
+   },
+   "prepare": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 360,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_o23_prepare.log"
+   },
+   "train": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 456,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_o23_train.log"
+   },
+   "evaluate": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 32,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_o23_evaluate.log"
+   },
+   "export_S": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 1,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_o23_export_S.log"
+   },
+   "export_G": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 1,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_o23_export_G.log"
+   }
+  },
+  "p21": {
+   "chain_wait": {
+    "status": "ok",
+    "until": "03:19:18"
+   },
+   "bundle": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 2,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_p21_bundle.log"
+   },
+   "extract": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 1203,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_p21_extract.log"
+   },
+   "prepare": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 296,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_p21_prepare.log"
+   },
+   "train": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 529,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_p21_train.log"
+   },
+   "evaluate": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 31,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_p21_evaluate.log"
+   },
+   "export_S": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 1,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_p21_export_S.log"
+   },
+   "export_G": {
+    "status": "ok",
+    "returncode": 0,
+    "seconds": 1,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261208_appearance_rest\\run_p21_export_G.log"
+   }
+  }
+ },
+ "resumed": [
+  "2026-12-08 22:21:39",
+  "2026-12-11 03:54:07",
+  "2026-12-11 16:16:10"
+ ],
+ "finished": "2026-12-11 17:04:35"
+}

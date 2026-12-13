@@ -1,0 +1,35 @@
+{
+ "started": "2026-12-03 20:19:05",
+ "recordings": {
+  "h11": {
+   "chain_wait": {
+    "status": "ok",
+    "until": "22:19:05"
+   },
+   "bundle": {
+    "status": "failed",
+    "returncode": 1,
+    "seconds": 3,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261203_appearance_hn\\run_h11_bundle.log"
+   }
+  },
+  "n11": {
+   "chain_wait": {
+    "status": "ok",
+    "until": "22:59:09"
+   },
+   "bundle": {
+    "status": "failed",
+    "returncode": 1,
+    "seconds": 1,
+    "log": "D:\\githubdesk\\medaka-mating-pipeline\\analyses\\20261203_appearance_hn\\run_n11_bundle.log"
+   }
+  },
+  "h21": {
+   "chain_wait": {
+    "status": "waiting",
+    "since": "22:59:10"
+   }
+  }
+ }
+}

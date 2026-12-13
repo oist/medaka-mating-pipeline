@@ -1,0 +1,354 @@
+lab = "labs/20261106_contrastive_appearance_link"
+lambda_mm = 0.767
+note = "H_1, H_2, N_1, N_2 per-recording runs (analyses/20261203_appearance_hn): the 60-s configuration analyses/20261127_appearance_60s/config_prepare.toml with only the recordings, run ids and input paths changed. Chains built on the Molec PC from the bucket s14_bottomup_3node_reviewed SLEAP output; data parent G:/ so inputs carry the prefix 20261110/."
+
+[run_ids]
+h11 = "appearance_local60_20261203_h11"
+h12 = "appearance_local60_20261203_h12"
+h13 = "appearance_local60_20261203_h13"
+n11 = "appearance_local60_20261203_n11"
+n12 = "appearance_local60_20261203_n12"
+n13 = "appearance_local60_20261203_n13"
+h21 = "appearance_local60_20261203_h21"
+h22 = "appearance_local60_20261203_h22"
+h23 = "appearance_local60_20261203_h23"
+n21 = "appearance_local60_20261203_n21"
+n22 = "appearance_local60_20261203_n22"
+
+[h11]
+experiment = "20260106_H_1_1_FCMC"
+output_root = "appearance_staging_dir"
+output = "20260106_H_1_1_FCMC"
+crop_source = "video"
+chain_dir = "20261110/work/c34_microflip/20260106_H_1_1_FCMC__chain-c28-c33-c30v4-c34"
+cache_dir = "20261110/work/c01_s16_predictions/bottomup"
+
+
+[h11.warning]
+rules = ["missing_position", "large_step", "nonidentity_nearest"]
+proximity_mm = 10.0
+padding_s = 0.05
+step_mm = 10.0
+residual_mm = 3.0
+margin_mm = 1.5
+preparation_seconds = 60.0
+
+[h12]
+experiment = "20260106_H_1_2_FCMC"
+output_root = "appearance_staging_dir"
+output = "20260106_H_1_2_FCMC"
+crop_source = "video"
+chain_dir = "20261110/work/c34_microflip/20260106_H_1_2_FCMC__chain-c28-c33-c30v4-c34"
+cache_dir = "20261110/work/c01_s16_predictions/bottomup"
+
+
+[h12.warning]
+rules = ["missing_position", "large_step", "nonidentity_nearest"]
+proximity_mm = 10.0
+padding_s = 0.05
+step_mm = 10.0
+residual_mm = 3.0
+margin_mm = 1.5
+preparation_seconds = 60.0
+
+[h13]
+experiment = "20260106_H_1_3_FCMC"
+output_root = "appearance_staging_dir"
+output = "20260106_H_1_3_FCMC"
+crop_source = "video"
+chain_dir = "20261110/work/c34_microflip/20260106_H_1_3_FCMC__chain-c28-c33-c30v4-c34"
+cache_dir = "20261110/work/c01_s16_predictions/bottomup"
+
+
+[h13.warning]
+rules = ["missing_position", "large_step", "nonidentity_nearest"]
+proximity_mm = 10.0
+padding_s = 0.05
+step_mm = 10.0
+residual_mm = 3.0
+margin_mm = 1.5
+preparation_seconds = 60.0
+
+[n11]
+experiment = "20260106_N_1_1_FCMC"
+output_root = "appearance_staging_dir"
+output = "20260106_N_1_1_FCMC"
+crop_source = "video"
+chain_dir = "20261110/work/c34_microflip/20260106_N_1_1_FCMC__chain-c28-c33-c30v4-c34"
+cache_dir = "20261110/work/c01_s16_predictions/bottomup"
+
+
+[n11.warning]
+rules = ["missing_position", "large_step", "nonidentity_nearest"]
+proximity_mm = 10.0
+padding_s = 0.05
+step_mm = 10.0
+residual_mm = 3.0
+margin_mm = 1.5
+preparation_seconds = 60.0
+
+[n12]
+experiment = "20260106_N_1_2_FCMC"
+output_root = "appearance_staging_dir"
+output = "20260106_N_1_2_FCMC"
+crop_source = "video"
+chain_dir = "20261110/work/c34_microflip/20260106_N_1_2_FCMC__chain-c28-c33-c30v4-c34"
+cache_dir = "20261110/work/c01_s16_predictions/bottomup"
+
+
+[n12.warning]
+rules = ["missing_position", "large_step", "nonidentity_nearest"]
+proximity_mm = 10.0
+padding_s = 0.05
+step_mm = 10.0
+residual_mm = 3.0
+margin_mm = 1.5
+preparation_seconds = 60.0
+
+[n13]
+experiment = "20260106_N_1_3_FCMC"
+output_root = "appearance_staging_dir"
+output = "20260106_N_1_3_FCMC"
+crop_source = "video"
+chain_dir = "20261110/work/c34_microflip/20260106_N_1_3_FCMC__chain-c28-c33-c30v4-c34"
+cache_dir = "20261110/work/c01_s16_predictions/bottomup"
+
+
+[n13.warning]
+rules = ["missing_position", "large_step", "nonidentity_nearest"]
+proximity_mm = 10.0
+padding_s = 0.05
+step_mm = 10.0
+residual_mm = 3.0
+margin_mm = 1.5
+preparation_seconds = 60.0
+
+[h21]
+experiment = "20260115_H_2_1_FCMC"
+output_root = "appearance_staging_dir"
+output = "20260115_H_2_1_FCMC"
+crop_source = "video"
+chain_dir = "20261110/work/c34_microflip/20260115_H_2_1_FCMC__chain-c28-c33-c30v4-c34"
+cache_dir = "20261110/work/c01_s16_predictions/bottomup"
+
+
+[h21.warning]
+rules = ["missing_position", "large_step", "nonidentity_nearest"]
+proximity_mm = 10.0
+padding_s = 0.05
+step_mm = 10.0
+residual_mm = 3.0
+margin_mm = 1.5
+preparation_seconds = 60.0
+
+[h22]
+experiment = "20260115_H_2_2_FCMC"
+output_root = "appearance_staging_dir"
+output = "20260115_H_2_2_FCMC"
+crop_source = "video"
+chain_dir = "20261110/work/c34_microflip/20260115_H_2_2_FCMC__chain-c28-c33-c30v4-c34"
+cache_dir = "20261110/work/c01_s16_predictions/bottomup"
+
+
+[h22.warning]
+rules = ["missing_position", "large_step", "nonidentity_nearest"]
+proximity_mm = 10.0
+padding_s = 0.05
+step_mm = 10.0
+residual_mm = 3.0
+margin_mm = 1.5
+preparation_seconds = 60.0
+
+[h23]
+experiment = "20260115_H_2_3_FCMC"
+output_root = "appearance_staging_dir"
+output = "20260115_H_2_3_FCMC"
+crop_source = "video"
+chain_dir = "20261110/work/c34_microflip/20260115_H_2_3_FCMC__chain-c28-c33-c30v4-c34"
+cache_dir = "20261110/work/c01_s16_predictions/bottomup"
+
+
+[h23.warning]
+rules = ["missing_position", "large_step", "nonidentity_nearest"]
+proximity_mm = 10.0
+padding_s = 0.05
+step_mm = 10.0
+residual_mm = 3.0
+margin_mm = 1.5
+preparation_seconds = 60.0
+
+[n21]
+experiment = "20260115_N_2_1_FCMC"
+output_root = "appearance_staging_dir"
+output = "20260115_N_2_1_FCMC"
+crop_source = "video"
+chain_dir = "20261110/work/c34_microflip/20260115_N_2_1_FCMC__chain-c28-c33-c30v4-c34"
+cache_dir = "20261110/work/c01_s16_predictions/bottomup"
+
+
+[n21.warning]
+rules = ["missing_position", "large_step", "nonidentity_nearest"]
+proximity_mm = 10.0
+padding_s = 0.05
+step_mm = 10.0
+residual_mm = 3.0
+margin_mm = 1.5
+preparation_seconds = 60.0
+
+[n22]
+experiment = "20260115_N_2_2_FCMC"
+output_root = "appearance_staging_dir"
+output = "20260115_N_2_2_FCMC"
+crop_source = "video"
+chain_dir = "20261110/work/c34_microflip/20260115_N_2_2_FCMC__chain-c28-c33-c30v4-c34"
+cache_dir = "20261110/work/c01_s16_predictions/bottomup"
+
+
+[n22.warning]
+rules = ["missing_position", "large_step", "nonidentity_nearest"]
+proximity_mm = 10.0
+padding_s = 0.05
+step_mm = 10.0
+residual_mm = 3.0
+margin_mm = 1.5
+preparation_seconds = 60.0
+
+[crops]
+frame_step = 8
+out_px = 64
+
+[train]
+encoder = "cnn4"
+pairs = 128
+seed = 20261106
+threads_per_model = 12
+max_steps = 6000
+eval_every = 100
+validation_crops = 3000
+patience = 30
+target = 0.91
+target_patience = 2
+cross_pairs = 3000
+
+[train.models]
+top = ["top_cam"]
+side = ["side1_cam", "side2_cam"]
+
+[gap]
+alpha = 0.25
+posterior = 0.99
+
+[evaluate]
+end_window_s = 3.0
+min_reference_coverage = 0.5
+max_wrong_fraction_of_named = 0.01
+min_named_fraction = 0.9
+figure_evaluations = [0, 1, 3, 10]
+
+[k11]
+experiment = "20251225_K_1_1_FCMC"
+output_root = "appearance_staging_dir"
+output = "20251225_K_1_1_FCMC"
+crop_source = "video"
+chain_dir = "20261110/work/c34_microflip/20251225_K_1_1_FCMC__chain-c28-c33-c30v4-c34"
+cache_dir = "20261110/work/c01_s16_predictions/bottomup"
+
+[k11.warning]
+rules = ["missing_position", "large_step", "nonidentity_nearest"]
+proximity_mm = 10.0
+padding_s = 0.05
+step_mm = 10.0
+residual_mm = 3.0
+margin_mm = 1.5
+preparation_seconds = 60.0
+
+
+[k12]
+experiment = "20251225_K_1_2_FCMC"
+output_root = "appearance_staging_dir"
+output = "20251225_K_1_2_FCMC"
+crop_source = "video"
+chain_dir = "20261110/work/c34_microflip/20251225_K_1_2_FCMC__chain-c28-c33-c30v4-c34"
+cache_dir = "20261110/work/c01_s16_predictions/bottomup"
+
+[k12.warning]
+rules = ["missing_position", "large_step", "nonidentity_nearest"]
+proximity_mm = 10.0
+padding_s = 0.05
+step_mm = 10.0
+residual_mm = 3.0
+margin_mm = 1.5
+preparation_seconds = 60.0
+
+
+[k13]
+experiment = "20251225_K_1_3_FCMC"
+output_root = "appearance_staging_dir"
+output = "20251225_K_1_3_FCMC"
+crop_source = "video"
+chain_dir = "20261110/work/c34_microflip/20251225_K_1_3_FCMC__chain-c28-c33-c30v4-c34"
+cache_dir = "20261110/work/c01_s16_predictions/bottomup"
+
+[k13.warning]
+rules = ["missing_position", "large_step", "nonidentity_nearest"]
+proximity_mm = 10.0
+padding_s = 0.05
+step_mm = 10.0
+residual_mm = 3.0
+margin_mm = 1.5
+preparation_seconds = 60.0
+
+
+[p11v]
+experiment = "20260112_P_1_1_FCMC"
+output_root = "appearance_staging_dir"
+output = "20260112_P_1_1_FCMC"
+crop_source = "video"
+chain_dir = "20261110/work/c34_microflip/20260112_P_1_1_FCMC__chain-c28-c33-c30v4-c34"
+cache_dir = "20261110/work/c01_s16_predictions/bottomup"
+
+[p11v.warning]
+rules = ["missing_position", "large_step", "nonidentity_nearest"]
+proximity_mm = 10.0
+padding_s = 0.05
+step_mm = 10.0
+residual_mm = 3.0
+margin_mm = 1.5
+preparation_seconds = 60.0
+
+
+[p12]
+experiment = "20260113_P_1_2_FCMC"
+output_root = "appearance_staging_dir"
+output = "20260113_P_1_2_FCMC"
+crop_source = "video"
+chain_dir = "20261110/work/c34_microflip/20260113_P_1_2_FCMC__chain-c28-c33-c30v4-c34"
+cache_dir = "20261110/work/c01_s16_predictions/bottomup"
+
+[p12.warning]
+rules = ["missing_position", "large_step", "nonidentity_nearest"]
+proximity_mm = 10.0
+padding_s = 0.05
+step_mm = 10.0
+residual_mm = 3.0
+margin_mm = 1.5
+preparation_seconds = 60.0
+
+
+[p13]
+experiment = "20260112_P_1_3_FCMC"
+output_root = "appearance_staging_dir"
+output = "20260112_P_1_3_FCMC"
+crop_source = "video"
+chain_dir = "20261110/work/c34_microflip/20260112_P_1_3_FCMC__chain-c28-c33-c30v4-c34"
+cache_dir = "20261110/work/c01_s16_predictions/bottomup"
+
+[p13.warning]
+rules = ["missing_position", "large_step", "nonidentity_nearest"]
+proximity_mm = 10.0
+padding_s = 0.05
+step_mm = 10.0
+residual_mm = 3.0
+margin_mm = 1.5
+preparation_seconds = 60.0
+
