@@ -551,6 +551,44 @@ with its triangulated node, reprojection error and `origin`: `click` placed or m
 `bridged` (interpolated), 8 `from_2d`, 7 `manual`, 9 `partner_fixed`. It finds the appearance run
 inside the package when the event list's absolute path is on another drive (same SHA-256 required).
 
+**Guide (`G`) - when a stretch is too tangled to repair node by node** (body parts of different fish mixed,
+any interpolation or rebuild changes everything; e.g. P_1_2 item 27, E0030-E0033, 1.9 s). Goal: the right
+identity and the rough 3D course in well under a minute of the reviewer's time, not every node.
+
+1. `G`: the event's stretch is guided for all its fish *by name*; the top camera gets twice the width, cropped
+   to the fish. Playback starts 0.3 s before the stretch (names still right there) at 0.25x-1x (the stretch
+   plays in at most 15 s) - follow the fish with your eyes.
+2. It stops by itself at each key frame (`event_queue.guide_key_frames`: about every 0.5 s, at most 5 per
+   name; P_1_2 item 27: three). A name not yet clicked there is not drawn (its course would only be a guess).
+   In the top camera click F's body (the middle, at the pectoral fins), then M1's, then M2's - press on the
+   body and release toward the head to give the heading, or just click. Fish hard to tell apart on that
+   frame: `Left` / `Right` to a clearer one first (a key within a quarter of the key spacing counts). After
+   the last name playback goes on by itself.
+3. It stops on the first frame after the stretch: are the names right there? A red **CHECK** line appears
+   when the first / last clicks fit the names at the start / end clearly better exchanged
+   (`event_queue.guide_swap_hint`). `Space` plays the clip again; `Enter` saves.
+
+Each name is moved as one rigid body (`event_queue.apply_guide`, applied last in `apply_plan`): its pectoral
+from the tracked pose on the frame before the stretch, through the clicks (on the top camera's ray), to the
+tracked pose of the fish of that name on the frame after it, linearly in time; heading interpolated between
+the ends and the drags; body shape from the entry pose to the exit pose (an end node more than 25% off the
+fish's usual length is not used). The depth of a key (along the top camera's axis): a click in a side camera
+right after the top click; else from SLEAP when both side cameras show a body (pectoral) on that ray at one
+depth (`event_queue.side_depth`, within 25 px and 6 mm; P_1_2 item 27: 7 of 9 keys); else interpolated. The
+info line counts them; a side view whose skeleton is clearly off the fish: click the fish there. No SLEAP body
+part is used inside, so parts cannot be mixed again; positions go to whichever track carries the name on each
+frame (the ID-pass may change names inside), so the names before and after the stretch must be right.
+`7` / `8` / `9` choose F / M1 / M2, right-click in the top camera removes a key, `X` all keys of the frame,
+`[` / `]` move the stretch's first / last frame, `G` again continues the guided playback, `Shift`+`G` drops
+the guide; starting a guide clears the guided fish's earlier drops inside it (`Ctrl`+`Z`). Saved in the plan
+(`guide`: range, names, per name and frame the top click, head, side click). Exported as `position_source` 10
+`guided`, `identity_ok` and `position_ok` True: use for identity and coarse trajectories, and leave it out of
+fine kinematics (`position_source != 10`).
+
+Reviewer time, simulated on P_1_2 (playback as the GUI runs it, 2 s per click, 8 s to open, check and save):
+item 27 (1.9 s, 9 clicks) about 34 s; item 82 (14.5 s, the longest guided kind, 15 clicks) about 52 s. All 90
+items, every one looked at and the 24 identity / longer ones guided: about 30 minutes.
+
 Display (nothing saved): `O` turns every line off (video only) and on, `H` draws only the chosen fish,
 `F` makes the cameras follow the chosen fish frame by frame, `+` / `-` change the line width. The wheel
 zooms a camera about the pointer (with `F`: tighter / looser around the fish), a right or middle drag
@@ -587,7 +625,7 @@ proposals (appearance for appearance events, bridge for geometry events and disc
 
 The export (`exports/event_review/complete_3d.csv.gz`) has every analysed frame with F, M1 and M2
 once and no missing position; `position_source` says observed / package_interpolated / auto_spike /
-bridged / filled / held / discarded_filled / manual / from_2d / partner_fixed. Analyses take `identity_ok & position_ok`.
+bridged / filled / held / discarded_filled / manual / from_2d / partner_fixed / guided. Analyses take `identity_ok & position_ok`.
 
 Queue sizes of the fifteen first-trial recordings: 27-171 events (median event 0.1 s), about 1,300
 in all. P_1_2 (113 events), every proposal accepted in a simulation that wrote nothing: complete,

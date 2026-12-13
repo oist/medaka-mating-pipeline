@@ -29,7 +29,9 @@ nodes placed by hand in ``event_gui``, triangulated from two or more cameras, 8 
 (``sleap``) - with the top camera on its ray, the side cameras giving depth, the fish's usual lengths kept),
 9 partner_fixed: a node of this fish whose detection lay on another fish's corrected node was rebuilt
 without it (decision ``edit`` with ``partner``); inside an ``edit`` plan, interpolated frames are 3 bridged,
-rebuilt ones 8 from_2d, hand-placed ones 7 manual),
+rebuilt ones 8 from_2d, hand-placed ones 7 manual; 10 guided: a stretch fixed per name from the reviewer's
+clicks in the top camera, the whole fish moved as one body - identity checked, the 3D only its rough course,
+``event_queue.apply_guide``),
 ``identity_ok`` (False only inside identity events decided ``discard``), ``position_ok`` (False where
 positions were discarded, or filled inside a discarded range), ``event_id`` / ``decision`` of the
 event covering the row, if any, ``names_source`` (``id_pass`` or ``appearance``). For analyses: ``identity_ok & position_ok``; for a measured-only
@@ -57,9 +59,9 @@ from scripts.review.id_names import LABELS, names_from_events
 from scripts.review.ledger import EVENT_COLUMNS, PAIR_SEP
 
 SOURCE_NAMES = ("observed", "package_interpolated", "auto_spike", "bridged", "filled", "held", "discarded_filled",
-                "manual", "from_2d", "partner_fixed")
-OBSERVED, PACKAGE_INTERP, AUTO_SPIKE, BRIDGED, FILLED, HELD, DISCARDED, MANUAL, FROM_2D, PARTNER = range(10)
-PLAN_CODES = {1: BRIDGED, 2: FROM_2D, 3: MANUAL, 4: PARTNER}     # event_queue.PLAN_SOURCES -> position_source
+                "manual", "from_2d", "partner_fixed", "guided")
+OBSERVED, PACKAGE_INTERP, AUTO_SPIKE, BRIDGED, FILLED, HELD, DISCARDED, MANUAL, FROM_2D, PARTNER, GUIDED = range(11)
+PLAN_CODES = {1: BRIDGED, 2: FROM_2D, 3: MANUAL, 4: PARTNER, 5: GUIDED}   # event_queue.PLAN_SOURCES -> position_source
 DECISION_COLUMNS = ["event_id", "decision", "start", "end", "reviewer", "saved_at", "seconds_on_item", "note",
                     "tracks", "anchors", "views", "top_anchor", "plan"]
 # tracks: ";"-separated package tracks a bridge / discard / from2d applies to (empty: the event's);
@@ -141,9 +143,10 @@ def load_2d(package: Path, pkg: dict) -> tuple[np.ndarray, list]:
 
 
 def apply_plans(package: Path, pkg: dict, events: pd.DataFrame, dec: pd.DataFrame, manual: pd.DataFrame,
-                clean: np.ndarray) -> np.ndarray:
+                clean: np.ndarray, names_arr: np.ndarray | None = None) -> np.ndarray:
     """``edit`` decisions: every plan applied in place to ``clean``; returns ``(n, 3)`` position_source codes
-    (-1 where no plan changed the fish)."""
+    (-1 where no plan changed the fish). ``names_arr`` ``(n, 3)``: the exported name of each track per frame (a
+    plan's guide moves names, not tracks)."""
     n, first = len(pkg["frames"]), int(pkg["frames"][0])
     codes = np.full((n, 3), -1, int)
     todo = [(e, dec.loc[e.event_id]) for e in events.itertuples()
@@ -153,6 +156,7 @@ def apply_plans(package: Path, pkg: dict, events: pd.DataFrame, dec: pd.DataFram
     kp, cams = load_2d(package, pkg)
     det, slots = Q.load_detections(package)
     names = list(pkg["node_names"])
+    names_per_frame = names_arr
     for e, d in todo:
         plan = Q.parse_plan(d["plan"])
         hand = Q.manual_nodes(manual[manual.event_id == e.event_id], names)
@@ -161,7 +165,9 @@ def apply_plans(package: Path, pkg: dict, events: pd.DataFrame, dec: pd.DataFram
             continue
         lo, hi = max(first, span[0]), min(first + n - 1, span[1])
         clicks = Q.manual_clicks(manual[manual.event_id == e.event_id])
-        seg, src, _claimed = Q.apply_plan(clean, kp, cams, plan, hand, first, lo, hi, clicks, det, slots)
+        seg, src, _claimed = Q.apply_plan(clean, kp, cams, plan, hand, first, lo, hi, clicks, det, slots,
+                                          pect=names.index("pectoral"), head=names.index("mouth"),
+                                          names=names_per_frame)
         clean[lo - first:hi - first + 1] = seg
         for code, value in PLAN_CODES.items():
             block = codes[lo - first:hi - first + 1]
@@ -264,7 +270,7 @@ def build(package: Path, allow_incomplete: bool = False) -> tuple[pd.DataFrame, 
             clean[t, k, have] = nodes[have]
             manual_mask[t, k] = True
     # edit decisions: per-fish plans (hand-placed frames are their key frames)
-    plan_codes = apply_plans(package, pkg, events, dec, manual, clean)
+    plan_codes = apply_plans(package, pkg, events, dec, manual, clean, names)
     shift = clean[:, :, pect] - pkg["nodes"][:, :, pect]
     xyz = pkg["xyz"] + np.nan_to_num(shift)                        # the centroid moves with a repaired pectoral
     analysed = np.arange(n) >= state["start"] - first

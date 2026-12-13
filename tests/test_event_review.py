@@ -561,3 +561,170 @@ def test_keep_length_moves_a_node_along_the_top_ray_to_the_usual_length():
     assert np.allclose(fixed[0, 2], true[2], atol=1e-6)                          # back to the usual length
     assert np.allclose(dlt.project(cams[0], fixed[0]), top_uv[0], atol=1e-6)     # the top view is unchanged
     assert np.allclose(fixed[0, :2], bad[0, :2])                                 # within tolerance: untouched
+
+
+# ---- guide: a chaotic stretch fixed per name from clicks in the top camera ---------------------------------
+def _guide_scene():
+    """Three fish (bodies by name) on straight lines; tracks 0 and 1 exchange names on frame 15; the tracked
+    3D inside frames 10-19 is garbage (parts of different fish mixed)."""
+    cams, true, kp = _plan_scene()
+    n = len(true)
+    names = np.tile(np.array([0, 1, 2], np.int8), (n, 1))
+    names[15:] = [1, 0, 2]
+    tracked = np.stack([true[t, names[t]] for t in range(n)])        # track k carries the body named names[t, k]
+    rng = np.random.default_rng(0)
+    tracked[10:20] = tracked[10:20][:, [1, 2, 0]] + rng.normal(0, 8, (10, 3, 3, 3))
+    return cams, true, kp, names, tracked
+
+
+def _key(cams, X, head=None):
+    from scripts.review import dlt
+
+    key = {"top": dlt.project(cams[0], X)[0].tolist(), "head": None, "side": None}
+    if head is not None:
+        key["head"] = dlt.project(cams[0], head)[0].tolist()
+    return key
+
+
+def test_guide_moves_each_name_as_one_body_through_the_clicks():
+    cams, true, kp, names, tracked = _guide_scene()
+    plan = Q.empty_plan()
+    plan["guide"] = {"a": 10, "b": 19, "labels": [0, 1, 2],
+                     "keys": {str(lab): {"15": _key(cams, true[15, lab, 1])} for lab in range(3)}}
+    seg, src, _claimed = Q.apply_plan(tracked, kp, cams, plan, {}, 0, 0, 29, names=names)
+    assert np.allclose(seg[:10], tracked[:10]) and np.allclose(seg[20:], tracked[20:])   # outside: as tracked
+    for t in range(10, 20):
+        for k in range(3):                                           # each track holds the body of its name
+            assert np.allclose(seg[t, k], true[t, names[t, k]], atol=1e-6), (t, k)
+    assert (src[10:20] == Q.PLAN_SOURCES.index("guide")).all() and (src[:10] == 0).all()
+    with pytest.raises(ValueError, match="names"):
+        Q.apply_plan(tracked, kp, cams, plan, {}, 0, 0, 29)
+    back = Q.parse_plan(Q.format_plan(plan))
+    assert back["guide"] == Q.normalize_guide(plan["guide"])
+    assert Q.plan_frames(back, {}) == (9, 20)
+
+
+def test_guide_click_off_the_straight_line_bends_the_course_and_a_drag_turns_the_fish():
+    cams, true, kp, names, tracked = _guide_scene()
+    lab = 2
+    detour = true[15, lab, 1] + [0.0, 12.0, 0.0]                     # the fish swam 12 mm aside at frame 15
+    head = detour + [0.0, 10.0, 0.0]                                 # ... facing +y there
+    plan = Q.empty_plan()
+    plan["guide"] = {"a": 10, "b": 19, "labels": [lab], "keys": {str(lab): {"15": _key(cams, detour, head)}}}
+    seg, src, _claimed = Q.apply_plan(tracked, kp, cams, plan, {}, 0, 0, 29, names=names)
+    k = int(np.flatnonzero(names[15] == lab)[0])
+    assert np.allclose(seg[15, k, 1], detour, atol=1e-6)
+    mouth = seg[15, k, 0] - seg[15, k, 1]
+    assert np.allclose(mouth / np.linalg.norm(mouth), [0, 1, 0], atol=1e-6)
+    assert np.isclose(np.linalg.norm(mouth), 10.0)                   # body lengths kept
+    tail = seg[15, k, 2] - seg[15, k, 1]
+    assert np.allclose(tail / np.linalg.norm(tail), [0, -1, 0], atol=1e-6)
+    assert np.allclose(seg[12, k, 1], true[12, lab, 1] + [0, 12.0 * 3 / 6, 0], atol=1e-6)   # linear in between
+    others = [j for j in range(3) if j != k]
+    assert np.allclose(seg[10:20, others], tracked[10:20, others])   # names not guided stay as they were
+    assert (src[10:20, others] == 0).all()
+
+
+def test_guide_depth_from_a_side_click():
+    from scripts.review import dlt
+
+    cams, true, kp, names, tracked = _guide_scene()
+    lab = 0
+    deeper = true[15, lab, 1] + [0.0, 0.0, 20.0]                     # top cannot see this depth; side1 can
+    key = _key(cams, deeper)
+    key["side"] = [1, *dlt.project(cams[1], deeper)[0].tolist()]
+    plan = Q.empty_plan()
+    plan["guide"] = {"a": 10, "b": 19, "labels": [lab], "keys": {str(lab): {"15": key}}}
+    seg, _src, _claimed = Q.apply_plan(tracked, kp, cams, plan, {}, 0, 0, 29, names=names)
+    k = int(np.flatnonzero(names[15] == lab)[0])
+    assert np.allclose(seg[15, k, 1], deeper, atol=1e-5)
+    plan["guide"]["keys"][str(lab)]["15"]["side"] = None             # without it: the depth of the two ends
+    seg2, _src, _claimed = Q.apply_plan(tracked, kp, cams, plan, {}, 0, 0, 29, names=names)
+    assert np.isclose(seg2[15, k, 1, 2], true[15, lab, 1, 2], atol=1e-5)
+
+
+def test_guide_key_frames_are_about_half_a_second_apart():
+    assert Q.guide_key_frames(128340, 128654, 166.0) == [128418, 128497, 128576]
+    assert Q.guide_key_frames(10, 12, 166.0) == [11]
+    assert Q.normalize_guide(None) is None
+
+
+def test_guided_edit_is_exported_as_guided(tmp_path, monkeypatch):
+    from scripts.review import dlt
+    from scripts.review import export_events as X
+
+    monkeypatch.setattr(Q, "MIN_START_S", 0.0)
+    pkg = _package(tmp_path)
+    monkeypatch.setattr(Q, "id_pass_state", lambda package, pkg_, min_start_s=0.0: _state(package, pkg_))
+    cams = _cams()
+    calls = iter(range(3))
+    monkeypatch.setattr(dlt, "fit", lambda xyz, uv, n=None: cams[next(calls)])
+    with np.load(pkg / "review_data.npz") as z:
+        arrays = dict(z)
+    nodes = arrays["nodes3d_filled"].astype(float)
+    n = len(nodes)
+    kp = np.stack([np.stack([dlt.project(P, nodes[:, k].reshape(-1, 3)).reshape(n, 3, 2) for P in cams], axis=1)
+                   for k in range(3)], axis=1)
+    arrays.update(kp2d=kp, proj2d=np.zeros((n, 3, 3, 2)))
+    np.savez(pkg / "review_data.npz", **arrays)
+    events, _ = Q.build_events(pkg)
+    (pkg / Q.FOLDER).mkdir()
+    events.to_csv(pkg / Q.FOLDER / "events.csv", index=False)
+    ev = Q.load_events(pkg / Q.FOLDER)
+    disc = ev[ev.kind == "discarded"].iloc[0]
+    a, b = int(disc.start), int(disc.end)
+    plan = Q.empty_plan()
+    plan["guide"] = {"a": a, "b": b, "labels": [0, 1, 2], "keys": {}}
+    rows = [{"event_id": e.event_id, "decision": "edit" if e.event_id == disc.event_id else "keep",
+             "start": e.start, "end": e.end, "reviewer": "t", "saved_at": "", "seconds_on_item": 0, "note": "",
+             "tracks": "", "anchors": "", "views": "", "top_anchor": "",
+             "plan": Q.format_plan(plan) if e.event_id == disc.event_id else ""} for e in ev.itertuples()]
+    pd.DataFrame(rows).to_csv(pkg / Q.FOLDER / "decisions.csv", index=False)
+    table, rec = X.build(pkg)
+    inside = table[(table.frame >= a) & (table.frame <= b)]
+    assert len(inside) == 3 * (b - a + 1) and (inside.position_source_name == "guided").all()
+    assert inside.identity_ok.all() and inside.position_ok.all()
+    outside = table[(table.frame == a - 1)]
+    assert (outside.position_source_name != "guided").all()
+    assert rec["checks"]["nan_positions"] == 0
+
+
+def test_guide_key_depth_from_both_side_cameras_and_not_when_ambiguous():
+    from scripts.review import dlt
+
+    cams, true, kp, names, tracked = _guide_scene()
+    lab, f = 0, 15
+    deeper = true[f, lab, 1] + [0.0, 0.0, 20.0]
+    # every SLEAP detection (n, V, D, N, 2): fish 0 deeper than tracked in both side cameras, the others as tracked
+    det = np.full((30, 3, 3, 3, 2), np.nan)
+    for t in range(30):
+        for k in range(3):
+            body = true[t, k] + ([0.0, 0.0, 20.0] if (t, k) == (f, lab) else 0.0)
+            for v in range(3):
+                det[t, v, k] = dlt.project(cams[v], body)
+    plan = Q.empty_plan()
+    plan["guide"] = {"a": 10, "b": 19, "labels": [lab], "keys": {str(lab): {str(f): _key(cams, deeper)}}}
+    seg, _src, _claimed = Q.apply_plan(tracked, kp, cams, plan, {}, 0, 0, 29, det=det, names=names)
+    k = int(np.flatnonzero(names[f] == lab)[0])
+    assert np.allclose(seg[f, k, 1], deeper, atol=1e-4)
+    depths = Q.guide_key_depths(Q.normalize_guide(plan["guide"]), lab, [], cams, det, 0)
+    assert depths[f][1] == "auto"
+    det2 = det.copy()                                                # side1 only sees it: no two-camera agreement
+    det2[f, 2] = np.nan
+    assert Q.side_depth(det2[f], cams, plan["guide"]["keys"][str(lab)][str(f)]["top"]) is None
+
+
+def test_guide_key_frames_are_capped_for_long_stretches():
+    fps = 166.0
+    a, b = 327005, 329407                                            # P_1_2 item 82, 14.5 s
+    frames = Q.guide_key_frames(a, b, fps)
+    assert len(frames) == Q.GUIDE_MAX_KEYS
+    assert Q.guide_tolerance(a, b, fps) >= 2
+
+
+def test_guide_swap_hint_only_for_a_clear_exchange():
+    near = {0: [0.0, 0, 0], 1: [50.0, 0, 0], 2: [0.0, 80, 0]}
+    assert Q.guide_swap_hint(near, {0: [1.0, 0, 0], 1: [51.0, 0, 0], 2: [0, 81.0, 0]}) is None
+    hint = Q.guide_swap_hint(near, {0: [51.0, 0, 0], 1: [1.0, 0, 0], 2: [0, 81.0, 0]})
+    assert hint == ((0, 1), (1, 0))
+    assert Q.guide_swap_hint({0: [0.0, 0, 0], 1: [5.0, 0, 0]}, {0: [5.0, 0, 0], 1: [0.0, 0, 0]}) is None  # too close

@@ -348,7 +348,9 @@ def merged_decision(event, raw: pd.DataFrame, decisions: dict) -> dict | None:
                 tgt = fish_plan(plan, int(k))
                 tgt["drop"] = normalize_drop(tgt["drop"] + fp["drop"])
                 tgt["views"] = fp["views"]
-    has_plan = any(fp["drop"] for fp in plan["fish"].values())
+            if sub.get("guide"):
+                plan["guide"] = sub["guide"]
+    has_plan = any(fp["drop"] for fp in plan["fish"].values()) or bool(plan.get("guide"))
     pos = "discard" if discard else ("edit" if has_plan else "keep")
     last = max(got, key=lambda md: str(md[1].get("saved_at", "")))[1]
     return {"decision": compose_decision(names_app, pos), "start": int(event.start), "end": int(event.end),
@@ -398,7 +400,7 @@ def format_views(views) -> str:
 
 
 # ---- per-fish plans (decision "edit"): what event_gui shows and export_events writes ------------------
-PLAN_SOURCES = ("tracked", "interp", "from_2d", "manual", "partner")
+PLAN_SOURCES = ("tracked", "interp", "from_2d", "manual", "partner", "guide")
 CLAIM_PX = 10.0      # source pixels (about a third of a mouth-pectoral distance): a detection this close to
                      # another fish's corrected node in the same view and frame belongs to that fish
 
@@ -473,6 +475,10 @@ def parse_plan(field) -> dict:
                 run = [f for f in range(int(s_) + 1, int(e_)) if f not in anchors]
                 runs += [[f, f, str(m_)] for f in run]
             new["drop"] = normalize_drop(runs)
+    if "guide" in plan:
+        plan["guide"] = normalize_guide(plan["guide"])
+        if plan["guide"] is None:
+            plan.pop("guide")
     return plan
 
 
@@ -480,16 +486,303 @@ def format_plan(plan: dict) -> str:
     fish = {k: {"drop": normalize_drop(fp.get("drop", [])), "views": sorted(int(v) for v in fp.get("views", [0, 1, 2]))}
             for k, fp in sorted(plan.get("fish", {}).items())
             if fp.get("drop") or sorted(fp.get("views", [0, 1, 2])) != [0, 1, 2]}
-    return json.dumps({"fish": fish, "top_anchor": bool(plan.get("top_anchor", True)),
-                       "partner": bool(plan.get("partner", True))}, separators=(",", ":"))
+    out = {"fish": fish, "top_anchor": bool(plan.get("top_anchor", True)), "partner": bool(plan.get("partner", True))}
+    guide = normalize_guide(plan.get("guide"))
+    if guide is not None:
+        out["guide"] = guide
+    return json.dumps(out, separators=(",", ":"))
 
 
 def plan_frames(plan: dict, manual: dict) -> tuple[int, int] | None:
     """First and last frame a plan (with its hand-placed frames ``{(frame, track): nodes}``) touches: the
-    dropped frames and the kept frame on each side of them."""
+    dropped frames and the kept frame on each side of them (a guide: its range and the frame on each side)."""
     fr = [x for fp in plan.get("fish", {}).values() for a, b, _m in fp.get("drop", []) for x in (int(a) - 1, int(b) + 1)]
     fr += [int(f) for f, _k in manual]
+    guide = normalize_guide(plan.get("guide"))
+    if guide is not None:
+        fr += [guide["a"] - 1, guide["b"] + 1]
     return (min(fr), max(fr)) if fr else None
+
+
+# ---- guide (decision "edit", plan["guide"]): a chaotic stretch fixed per NAME from a few clicks ---------------
+# Where the fish are too entangled for node-by-node repair, identity and the rough 3D course are what matter.
+# Over frames a..b each guided name (index into LABELS: F, M1, M2) is moved as one rigid body: its pectoral
+# follows the reviewer's clicks in the top camera (``guide_key_frames``: about every GUIDE_STEP_S, at most
+# GUIDE_MAX_KEYS per name), linearly in time from the tracked pose on frame a - 1 through the clicks to the
+# tracked pose on frame b + 1 (the fish named so there). A click lies on the top camera's ray; its depth (along
+# the top camera's axis) is, in this order: from the reviewer's click in a side camera; from the SLEAP
+# detections when both side cameras show a body (pectoral) on that ray at one depth (``side_depth``); else
+# interpolated in time between the ends and the other keys. A drag from the body toward the head gives the
+# heading at that key; between headings the angle is interpolated. The body shape (each node's offset from the
+# pectoral relative to the heading) goes from the entry pose to the exit pose (an end whose node lies more than
+# GUIDE_SHAPE_TOL off the fish's usual length is not used for it). No SLEAP body part is used inside the range
+# (only the depth of a key), so parts of different fish cannot be mixed; positions are written to whichever
+# track carries the name on each frame (names may change inside the range).
+GUIDE_STEP_S = 0.5           # suggested keys this far apart ...
+GUIDE_MAX_KEYS = 5           # ... but at most this many per name (long stretches: further apart)
+GUIDE_SHAPE_TOL = 0.25
+DEPTH_GATE_PX = 25.0         # side detection's pectoral this close to the key's top ray (about 5 mm on P_1_2)
+DEPTH_AGREE_MM = 6.0         # both side cameras must give the same depth within this
+
+
+def normalize_guide(g) -> dict | None:
+    """``{"a", "b", "labels", "keys": {label: {frame: {"top": [u, v], "head": [u, v] | None,
+    "side": [view, u, v] | None}}}}`` with int labels / frames as strings, sorted; None if empty."""
+    if not g:
+        return None
+    keys = {}
+    for lab, frames in (g.get("keys") or {}).items():
+        out = {}
+        for f, key in (frames or {}).items():
+            top = key.get("top") if isinstance(key, dict) else None
+            if top is None:
+                continue
+            head, side = key.get("head"), key.get("side")
+            out[str(int(f))] = {"top": [float(top[0]), float(top[1])],
+                                "head": None if head is None else [float(head[0]), float(head[1])],
+                                "side": None if side is None else [int(side[0]), float(side[1]), float(side[2])]}
+        if out:
+            keys[str(int(lab))] = dict(sorted(out.items(), key=lambda kv: int(kv[0])))
+    return {"a": int(g["a"]), "b": int(g["b"]), "labels": sorted({int(x) for x in g.get("labels", [])}),
+            "keys": dict(sorted(keys.items()))}
+
+
+def guide_step(a: int, b: int, fps: float) -> float:
+    """Frames between suggested keys of a guide over ``a..b``."""
+    return max(1.0, GUIDE_STEP_S * fps, (b - a + 2) / (GUIDE_MAX_KEYS + 1))
+
+
+def guide_key_frames(a: int, b: int, fps: float) -> list[int]:
+    """Suggested key frames inside ``a..b``: evenly spaced, about GUIDE_STEP_S apart, at most GUIDE_MAX_KEYS."""
+    n = max(1, int(np.ceil((b - a + 2) / guide_step(a, b, fps))) - 1)
+    return sorted({int(np.clip(round(a - 1 + (b - a + 2) * i / (n + 1)), a, b)) for i in range(1, n + 1)})
+
+
+def guide_tolerance(a: int, b: int, fps: float) -> int:
+    """A key this many frames from a suggested key frame counts for it (the reviewer may step to a clearer frame)."""
+    return max(2, int(0.25 * guide_step(a, b, fps)))
+
+
+def guide_key_near(guide: dict, lab: int, f: int, tol: int) -> int | None:
+    """The frame of the name's key nearest ``f`` within ``tol``, else None."""
+    frames = [int(x) for x in guide["keys"].get(str(int(lab)), {})]
+    near = [x for x in frames if abs(x - f) <= tol]
+    return min(near, key=lambda x: abs(x - f)) if near else None
+
+
+def camera_center_axis(P: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """Centre and unit viewing direction of a 3x4 camera."""
+    M = P[:, :3]
+    C = -np.linalg.solve(M, P[:, 3])
+    w = np.sign(np.linalg.det(M)) * M[2]
+    return C, w / np.linalg.norm(w)
+
+
+def ray_at_depth(P: np.ndarray, uv, depth: float) -> np.ndarray:
+    """The 3D point that camera ``P`` sees at ``uv`` lying ``depth`` along its viewing axis from its centre."""
+    C, w = camera_center_axis(P)
+    d = np.linalg.solve(P[:, :3], np.array([float(uv[0]), float(uv[1]), 1.0]))
+    return C + d * (float(depth) / float(np.dot(d, w)))
+
+
+def _horizontal_basis(w: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    a = np.array([1.0, 0.0, 0.0]) if abs(w[0]) < 0.9 else np.array([0.0, 1.0, 0.0])
+    e1 = a - w * float(a @ w)
+    e1 /= np.linalg.norm(e1)
+    return e1, np.cross(w, e1)
+
+
+def _interp_series(t_known, v_known, at: np.ndarray) -> np.ndarray:
+    """Linear in time through ``(t, value)`` pairs (one value per time; ends held); ``v_known`` ``(k, ...)``."""
+    order = np.argsort(t_known, kind="stable")
+    t = np.asarray(t_known, float)[order]
+    v = np.asarray(v_known, float)[order]
+    flat = v.reshape(len(v), -1)
+    out = np.stack([np.interp(at, t, flat[:, c]) for c in range(flat.shape[1])], axis=-1)
+    return out.reshape((len(at),) + v.shape[1:])
+
+
+def side_depth(det_f: np.ndarray, cams: list, uv, pect: int = 1) -> float | None:
+    """Depth (along the top camera's axis) of the point the top camera sees at ``uv``, from one frame's SLEAP
+    detections ``det_f`` ``(V, D, N, 2)``: a detection's pectoral within DEPTH_GATE_PX of that ray in side1 and
+    one in side2 that put it at the same depth (within DEPTH_AGREE_MM). None if no such pair, or if pairs at
+    different depths exist (two fish on the ray)."""
+    from scripts.review import dlt
+    C, w = camera_center_axis(cams[0])
+    cands = {}
+    for v in (1, 2):
+        got = []
+        if v < det_f.shape[0]:
+            for q in det_f[v, :, pect]:
+                if not np.isfinite(q).all():
+                    continue
+                X = dlt.triangulate_on_ray(cams[0], uv, [cams[v]], [q])
+                if X is not None and np.linalg.norm(dlt.project(cams[v], X)[0] - q) < DEPTH_GATE_PX:
+                    got.append(float((X - C) @ w))
+        cands[v] = got
+    pairs = sorted((abs(x - y), (x + y) / 2) for x in cands[1] for y in cands[2] if abs(x - y) < DEPTH_AGREE_MM)
+    if not pairs or any(abs(q[1] - pairs[0][1]) > DEPTH_AGREE_MM for q in pairs[1:]):
+        return None
+    return pairs[0][1]
+
+
+def guide_key_depths(guide: dict, lab: int, ends: list, cams: list, det: np.ndarray | None, first: int,
+                     pect: int = 1) -> dict:
+    """``{frame: (depth, source)}`` of a name's ends and keys; source ``end``, ``side click``, ``auto`` (both
+    side cameras' detections) or ``interp`` (between the others)."""
+    from scripts.review import dlt
+    C, w = camera_center_axis(cams[0])
+    out = {int(f): (float((np.asarray(x, float)[pect] - C) @ w), "end") for f, x in ends
+           if np.isfinite(np.asarray(x, float)[pect]).all()}
+    keys = {int(f): k for f, k in guide["keys"].get(str(int(lab)), {}).items()}
+    for f, key in keys.items():
+        if key.get("side"):
+            v_, u_, vv_ = key["side"]
+            X = dlt.triangulate_on_ray(cams[0], key["top"], [cams[int(v_)]], [(u_, vv_)])
+            if X is not None:
+                out[f] = (float((X - C) @ w), "side click")
+                continue
+        if det is not None and 0 <= f - first < len(det):
+            s_ = side_depth(det[f - first], cams, key["top"], pect)
+            if s_ is not None:
+                out[f] = (s_, "auto")
+    known = sorted(out)
+    for f in keys:
+        if f not in out:
+            out[f] = (float(np.interp(f, known, [out[x][0] for x in known])) if known else np.nan, "interp")
+    return out
+
+
+def guide_track(names: np.ndarray, first: int, f: int, lab: int) -> int | None:
+    """The package track named ``lab`` on frame ``f`` (absolute), else None."""
+    t = f - first
+    if not 0 <= t < len(names):
+        return None
+    hit = np.flatnonzero(np.asarray(names[t]) == lab)
+    return int(hit[0]) if len(hit) else None
+
+
+def guide_positions(guide: dict, lab: int, ends: list, cams: list, usual: np.ndarray, frames: np.ndarray,
+                    pect: int = 1, head: int = 0, det: np.ndarray | None = None, first: int = 0) -> np.ndarray | None:
+    """``(len(frames), N, 3)`` nodes of the name ``lab`` over ``frames`` from its keys and its tracked ``ends``
+    ``[(frame, (N, 3) nodes)]`` (entry and exit); ``usual`` ``(N,)`` node-to-pectoral lengths; ``det`` every
+    SLEAP detection (``load_detections``, frame index ``f - first``) for the keys' depth. None if the name has
+    neither keys nor ends."""
+    keys = {int(f): k for f, k in guide["keys"].get(str(int(lab)), {}).items()}
+    ends = [(int(f), np.asarray(x, float)) for f, x in ends if np.isfinite(np.asarray(x, float)[pect]).all()]
+    if not keys and not ends:
+        return None
+    N = len(usual)
+    _c, w = camera_center_axis(cams[0])
+    e1, e2 = _horizontal_basis(w)
+
+    def angle(v):
+        return float(np.arctan2(v @ e2, v @ e1))
+
+    def shape_ok(x, j):
+        if not np.isfinite(x[j]).all() or not np.isfinite(usual[j]) or usual[j] <= 0:
+            return False
+        return abs(np.linalg.norm(x[j] - x[pect]) / usual[j] - 1.0) <= GUIDE_SHAPE_TOL
+    depth = guide_key_depths(guide, lab, ends, cams, det, first, pect)
+    centre = {f: x[pect] for f, x in ends}
+    heading = {f: angle(x[head] - x[pect]) for f, x in ends if shape_ok(x, head)}
+    for f, key in keys.items():
+        s_ = depth[f][0]
+        if not np.isfinite(s_):
+            continue
+        X = ray_at_depth(cams[0], key["top"], s_)
+        centre[f] = X
+        if key.get("head") is not None:
+            H = ray_at_depth(cams[0], key["head"], s_)
+            if np.linalg.norm(H - X) > 1e-6:
+                heading[f] = angle(H - X)
+    if not centre:
+        return None
+    ct = sorted(centre)
+    pos = _interp_series(ct, np.stack([centre[f] for f in ct]), frames.astype(float))
+    if heading:
+        ht = sorted(heading)
+        th = np.interp(frames, ht, np.unwrap([heading[f] for f in ht]))
+    else:
+        th = np.zeros(len(frames))
+    out = np.full((len(frames), N, 3), np.nan)
+    out[:, pect] = pos
+    for j in range(N):
+        if j == pect:
+            continue
+        samples = []
+        for f, x in ends:
+            if not (shape_ok(x, j) and shape_ok(x, head)):
+                continue
+            off = x[j] - x[pect]
+            vz = float(off @ w)
+            h = off - vz * w
+            samples.append((f, angle(h) - angle(x[head] - x[pect]), float(np.linalg.norm(h)), vz))
+        if not samples:
+            samples = [(int(frames[0]), 0.0 if j == head else np.pi, float(usual[j]), 0.0)]
+        st = [x[0] for x in samples]
+        phi = np.interp(frames, st, np.unwrap([x[1] for x in samples]))
+        hl = np.interp(frames, st, [x[2] for x in samples])
+        vz = np.interp(frames, st, [x[3] for x in samples])
+        ang = th + phi
+        out[:, j] = pos + hl[:, None] * (np.cos(ang)[:, None] * e1 + np.sin(ang)[:, None] * e2) + vz[:, None] * w
+    return out
+
+
+def guide_swap_hint(near: dict, ends: dict, min_gain_mm: float = 20.0) -> tuple | None:
+    """Names whose key next to an end fits another name's end clearly better: ``near`` / ``ends`` ``{label:
+    (3,) pectoral}``. Returns the better assignment ``((label, end label), ...)`` (only the names that change)
+    if it is at least ``min_gain_mm`` shorter in total and under half the given one, else None."""
+    from itertools import permutations
+    labs = sorted(set(near) & set(ends))
+    if len(labs) < 2:
+        return None
+
+    def cost(perm):
+        return sum(float(np.linalg.norm(np.asarray(near[x]) - np.asarray(ends[y]))) for x, y in zip(labs, perm))
+    given = cost(labs)
+    best = min(permutations(labs), key=cost)
+    if list(best) != labs and given - cost(best) >= min_gain_mm and cost(best) < 0.5 * given:
+        return tuple((x, y) for x, y in zip(labs, best) if x != y)
+    return None
+
+
+def apply_guide(seg: np.ndarray, src: np.ndarray, nodes: np.ndarray, names: np.ndarray, guide, cams: list,
+                first: int, lo: int, usual: np.ndarray, pect: int = 1, head: int = 0,
+                det: np.ndarray | None = None) -> np.ndarray:
+    """A plan's guide applied in place to ``seg`` (frames ``lo..``; ``src`` set to the ``guide`` source).
+    ``names`` ``(n, K)``: the name (index into LABELS) of each track on each frame, as exported; ``usual``
+    ``(K, N)``. Returns the guided mask ``(m, K)``."""
+    g = normalize_guide(guide)
+    m, K = seg.shape[:2]
+    mask = np.zeros((m, K), bool)
+    if g is None or not g["labels"]:
+        return mask
+    a, b = max(g["a"], lo), min(g["b"], lo + m - 1)
+    if a > b:
+        return mask
+    frames = np.arange(a, b + 1)
+    with np.errstate(all="ignore"):
+        usual_n = np.nanmedian(usual, axis=0)
+    for lab in g["labels"]:
+        ends = []
+        for f in (g["a"] - 1, g["b"] + 1):
+            k = guide_track(names, first, f, lab)
+            if k is None:
+                continue
+            i = f - lo
+            ends.append((f, seg[i, k] if 0 <= i < m else nodes[f - first, k]))
+        out = guide_positions(g, lab, ends, cams, usual_n, frames, pect, head, det, first)
+        if out is None:
+            continue
+        for i, f in enumerate(frames):
+            k = guide_track(names, first, int(f), lab)
+            if k is None:
+                continue
+            seg[f - lo, k] = out[i]
+            src[f - lo, k] = PLAN_SOURCES.index("guide")
+            mask[f - lo, k] = True
+    return mask
 
 
 def _fill_linear(values: np.ndarray, keys: list[int], at: np.ndarray) -> np.ndarray:
@@ -523,7 +816,8 @@ def manual_clicks(manual: pd.DataFrame) -> dict:
 
 def apply_plan(nodes: np.ndarray, kp: np.ndarray, cams: list, plan: dict, manual: dict, first: int, lo: int,
                hi: int, clicks: dict | None = None, det: np.ndarray | None = None,
-               slots: np.ndarray | None = None, pect: int = 1) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+               slots: np.ndarray | None = None, pect: int = 1, names: np.ndarray | None = None,
+               head: int = 0) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     """Positions of every fish on frames ``lo..hi`` (absolute) after a plan.
 
     ``nodes`` ``(n, K, N, 3)`` tracked (despiked) nodes, ``kp`` ``(n, K, V, N, 2)`` 2D detections,
@@ -543,6 +837,9 @@ def apply_plan(nodes: np.ndarray, kp: np.ndarray, cams: list, plan: dict, manual
     there (``clicks`` ``{(frame, track): {view: {node name: (u, v)}}}``) is taken to belong to the corrected
     fish: the other fish's node is rebuilt without it from its other cameras, else interpolated in time.
     Fish corrected themselves on that frame are left alone.
+
+    ``guide`` (``plan["guide"]``, needs ``names`` ``(n, K)``, the name of each track on each frame): applied
+    last, over everything else, per name (``apply_guide``); it does not trigger the partner fix.
 
     Returns ``(seg (m, K, N, 3), source (m, K) index into PLAN_SOURCES, claimed (m, K, V, N))``."""
     from scripts.review import dlt
@@ -658,6 +955,10 @@ def apply_plan(nodes: np.ndarray, kp: np.ndarray, cams: list, plan: dict, manual
                         seg[bad, j, n_, c] = np.interp(np.flatnonzero(bad), np.flatnonzero(usable),
                                                        seg[usable, j, n_, c])
             src[rows, j] = np.where(src[rows, j] == 0, 4, src[rows, j])
+    if plan.get("guide"):
+        if names is None:
+            raise ValueError("a plan with a guide needs the names of the tracks")
+        apply_guide(seg, src, nodes, names, plan["guide"], cams, first, lo, usual, pect, head, det)
     return seg, src, claimed
 
 

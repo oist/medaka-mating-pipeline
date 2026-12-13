@@ -37,6 +37,20 @@ The steps (decision ``edit``; ``event_queue.apply_plan``, the same code the expo
    depth. Turn it off where the fish points at the top camera (stands up, dives)
 5. Enter saves; Ctrl+Z undoes step by step
 
+Too tangled to repair node by node (body parts of different fish mixed): G, the guide. Identity and the
+rough 3D course are what is kept; every node is not. G guides the event's stretch for all its fish by NAME,
+widens the top camera and plays from 0.3 s before the stretch, slowly (the stretch in at most 15 s): follow
+the fish. It stops at each key frame (about every 0.5 s, at most 5 per name); names not yet clicked there are
+not drawn. In the top camera click F's, M1's, M2's body (press on the body, release toward the head for its
+heading); then it plays on. Left / Right first if another frame nearby is clearer. It stops on the first
+frame after the stretch: check the names (a red CHECK line if the first / last clicks fit the names exchanged),
+Enter. Each name is moved as one rigid body from the tracked pose before the stretch through the clicks to the
+tracked pose after it (``event_queue.apply_guide``); no SLEAP body part is used inside. A key's depth: a side
+click right after the top click, else both side cameras' SLEAP detections when they agree, else interpolated.
+7 / 8 / 9 choose F / M1 / M2, right-click in the top camera removes a key, X all keys of the frame, [ / ] move
+the stretch's first / last frame, G again plays on, Shift+G drops the guide. Exported as position_source 10
+``guided``.
+
 P - partner fix (default on): where a fish was corrected, another fish's detection lying within
 ``CLAIM_PX`` of its corrected nodes or of a point the reviewer placed for it (same camera, same frame) is
 taken to belong to the corrected fish; the other fish's node is rebuilt without it from its other
@@ -102,6 +116,8 @@ KEYS = {"appearance": "1", "bridge": "2", "keep": "3", "discard": "4", "from2d":
 METHOD_TEXT = {"interp": "interpolated", "sleap": "rebuilt from SLEAP 2D", "from2d": "rebuilt from 2D (given detections)"}
 REBUILT = ("sleap", "from2d")
 TOP_ERR_PX = 15.0       # source px: the 3D projected into the top camera this far from the top detection
+GUIDE_LEAD_S = 0.3      # the guide's playback starts this long before the stretch (names still trusted there)
+GUIDE_PLAY_S = 15.0     # ... and plays the stretch in about this long at most (0.25x - 1x)
 TEXT = {"appearance": "names: ID-pass / appearance",
         "bridge": "fill dropped frames: interpolate only",
         "keep": "this fish back to my 3D (clears its drops, hand frames)",
@@ -385,6 +401,14 @@ class Timeline(QtWidgets.QWidget):
         p.setPen(QtGui.QPen(QtGui.QColor(230, 200, 0), 2))
         p.setBrush(QtCore.Qt.NoBrush)
         p.drawRect(self._rect(int(cur.start), int(cur.end), tops[0], hs[0], 0.15))
+        g = win.plan.get("guide")
+        if g:                                                   # the guide's range and its suggested key frames
+            p.setPen(QtGui.QPen(QtGui.QColor(0, 200, 240), 2))
+            p.drawRect(self._rect(g["a"], g["b"], tops[0], hs[0], 0.3))
+            for fk in win.guide_suggested():
+                done = not win.guide_missing(fk)
+                p.fillRect(QtCore.QRectF(self._x(fk) - 2, tops[0], 4, hs[0]),
+                           QtGui.QColor(40, 220, 120) if done else QtGui.QColor(255, 255, 255))
         # one lane per fish: intervals (interpolated: solid; from 2D: hatched), key frames (white), anchors,
         # hand-placed frames (green), frames fixed as a partner (thin band below)
         for k in range(3):
@@ -416,6 +440,20 @@ class Timeline(QtWidgets.QWidget):
                     p.fillRect(QtCore.QRectF(self._x(a + run[0]), top + hh * 0.78,
                                              max(self._x(a + run[-1] + 1) - self._x(a + run[0]), 2), hh * 0.2),
                                QtGui.QColor(255, 120, 120))
+            guided = np.flatnonzero(np.asarray(src) == Q.PLAN_SOURCES.index("guide"))
+            if len(guided):                                     # guided frames: cyan, hatched
+                for run in np.split(guided, np.flatnonzero(np.diff(guided) > 1) + 1):
+                    r_ = QtCore.QRectF(self._x(a + run[0]), top + hh * 0.25,
+                                       max(self._x(a + run[-1] + 1) - self._x(a + run[0]), 2), hh * 0.5)
+                    p.fillRect(r_, QtGui.QColor(0, 170, 210))
+                    p.fillRect(r_, QtGui.QBrush(QtGui.QColor(230, 250, 255), QtCore.Qt.FDiagPattern))
+            g = win.plan.get("guide")
+            if g:                                               # its keys, on the track named so on that frame
+                for lab in g["labels"]:
+                    for fk in g["keys"].get(str(lab), {}):
+                        if Q.guide_track(d.names, d.first, int(fk), lab) == k:
+                            p.fillRect(QtCore.QRectF(self._x(int(fk)) - 2.5, top + 1, 5, hh - 2),
+                                       QtGui.QColor(255, 255, 255))
             if win.pending is not None and k in win.tracks:
                 p.setPen(QtGui.QPen(QtGui.QColor(255, 255, 255), 2, QtCore.Qt.DashLine))
                 p.drawLine(QtCore.QPointF(self._x(win.pending), top), QtCore.QPointF(self._x(win.pending), top + hh))
@@ -521,6 +559,8 @@ class Main(QtWidgets.QMainWindow):
         self.manual_box, self.view_box, self.view_shape, self.pick_pts = {}, {}, {}, {}
         self.drag, self.press_on_point = None, False          # (view, node) being dragged while placing nodes
         self.show_tracked = False                             # T: the tracked skeleton under a correction (grey)
+        self.guide_label, self.guide_press, self.guide_cur, self.guide_last = 0, None, None, None
+        self.guide_play, self.speed_saved = False, None        # guided playback: stops at each key frame
         self.undo_stack, self.pending, self.result_key = [], None, None
         self.result = self.result_src = self.claimed = self.top_err = None
         self.manual_path = self.d.folder / Q.MANUAL_FILE
@@ -553,6 +593,7 @@ class Main(QtWidgets.QMainWindow):
         self.split.setHandleWidth(8)
         views = QtWidgets.QWidget()
         grid = QtWidgets.QHBoxLayout(views)
+        self.cam_grid = grid
         grid.setContentsMargins(0, 0, 0, 0)
         grid.setSpacing(3)
         self.cams = []
@@ -674,6 +715,10 @@ class Main(QtWidgets.QMainWindow):
                     fp["views"] = Q.parse_views(prev.get("views", ""))
             self.plan["top_anchor"] = top_anchor_of(prev.get("top_anchor", True))
         self.edit, self.pending, self.undo_stack, self.result_key = None, None, [], None
+        self.guide_press = self.guide_cur = self.guide_last = None
+        self.guide_stop_play()
+        if self.plan.get("guide"):
+            self.guide_label = self.plan["guide"]["labels"][0] if self.plan["guide"]["labels"] else 0
         mine = Q.manual_for(self.manual_saved, r)
         self.manual = {key: {"nodes": nodes, **self.clicks_of(mine, *key)}
                        for key, nodes in Q.manual_nodes(mine, list(d.pkg["node_names"])).items()}
@@ -683,6 +728,7 @@ class Main(QtWidgets.QMainWindow):
         self.app_names = (Q.appearance_naming(d.app_bins, d.names, d.first, *self.span, d.app_logp, d.pect_pos)
                           if d.app_bins is not None else None)
         self.pos = float(self.focus_frame(r))
+        self.fit_layout()
         self.update_preview()
         for dec, btn in self.buttons.items():
             on = dec in allowed or dec != "appearance"
@@ -745,7 +791,8 @@ class Main(QtWidgets.QMainWindow):
         if key != self.result_key:
             self.result, self.result_src, self.claimed = Q.apply_plan(d.nodes, d.kp, d.cam, self.plan, hand, d.first,
                                                                       *self.span, clicks=placed, det=d.det,
-                                                                      slots=d.slots)
+                                                                      slots=d.slots, pect=d.pect, names=d.names,
+                                                                      head=d.head)
             self.result_key = key
             lo, hi = d.t(self.span[0]), d.t(self.span[1])
             m_, K_, N_ = self.result.shape[:3]
@@ -801,7 +848,8 @@ class Main(QtWidgets.QMainWindow):
         return Q.drop_run_at(self.plan["fish"].get(str(k)), f)
 
     def has_plan(self) -> bool:
-        return bool(self.manual) or any(fp.get("drop") for fp in self.plan["fish"].values())
+        return (bool(self.manual) or any(fp.get("drop") for fp in self.plan["fish"].values())
+                or bool(self.plan.get("guide")))
 
     def mark_start(self):
         """[ : the first wrong frame of the chosen fish."""
@@ -892,12 +940,292 @@ class Main(QtWidgets.QMainWindow):
         self.changed()
 
     def toggle_names(self):
+        if self.plan.get("guide"):
+            self.statusBar().showMessage("the guide names the fish by your clicks: no appearance names with it "
+                                         "(Shift+G removes the guide)", 5000)
+            return
         if "appearance" not in Q.event_options(self.row(), self.d.app_bins is not None):
             self.statusBar().showMessage(DISABLED_TIP, 4000)
             return
         self.snapshot()
         self.names_app = not self.names_app
         self.changed()
+
+    # ---- guide (G): a chaotic stretch fixed per name from a few clicks in the top camera
+    def guide_on(self) -> bool:
+        return bool(self.plan.get("guide")) and self.edit is None
+
+    def guide_tol(self) -> int:
+        g = self.plan["guide"]
+        return Q.guide_tolerance(g["a"], g["b"], self.d.fps)
+
+    def guide_missing(self, f: int) -> list[int]:
+        """Guided names without a key within the tolerance of frame ``f``."""
+        g, tol = self.plan["guide"], self.guide_tol()
+        return [lab for lab in g["labels"] if Q.guide_key_near(g, lab, f, tol) is None]
+
+    def guide_suggested(self) -> list[int]:
+        g = self.plan["guide"]
+        return Q.guide_key_frames(g["a"], g["b"], self.d.fps)
+
+    def guide_stop_play(self):
+        self.guide_play = False
+        if self.speed_saved is not None:
+            self.speed, self.speed_saved = self.speed_saved, None
+
+    def guide_play_from(self, f: int):
+        """Play the stretch slowly from ``f``; it stops at every key frame still missing a click and at the
+        first frame after the stretch."""
+        g, d = self.plan["guide"], self.d
+        if self.speed_saved is None:
+            self.speed_saved = self.speed
+        self.speed = float(np.clip((g["b"] - g["a"] + 1) / d.fps / GUIDE_PLAY_S, 0.25, 1.0))
+        self.guide_play, self.playing, self.last_tick = True, True, time.time()
+        self.pos = float(np.clip(f, *self.span))
+        self.statusBar().showMessage(f"watch the fish (x{self.speed:g}); it stops at each key frame: then click "
+                                     "each fish's body in the TOP camera", 6000)
+        self.changed()
+
+    def guide_stop_after(self, f: int) -> int | None:
+        """Where guided playback stops next after frame ``f``: a key frame still missing a click, else the first
+        frame after the stretch."""
+        g = self.plan["guide"]
+        todo = [x for x in self.guide_suggested() if x > f and self.guide_missing(x)]
+        if todo:
+            return todo[0]
+        return g["b"] + 1 if g["b"] + 1 > f else None
+
+    def guide_arrive(self, f: int):
+        g = self.plan["guide"]
+        self.playing = False
+        if f > g["b"]:
+            self.guide_stop_play()
+            hints = self.guide_hints()
+            self.statusBar().showMessage(
+                "end of the stretch: are the NAMES on this frame right? Space plays the clip to check, Enter saves"
+                + (" - " + "; ".join(hints) if hints else ""), 15000)
+        else:
+            self.guide_label = self.guide_missing(f)[0]
+            self.statusBar().showMessage(f"key frame {f}: click {C.LABELS[self.guide_label]}'s body in the top camera "
+                                         "(drag toward the head); Left / Right step to a clearer frame", 8000)
+        self.changed()
+
+    def start_guide(self):
+        """G: guide the event's stretch (all its fish, by name) and play it; again: continue the guided playback."""
+        if self.plan.get("guide"):
+            self.guide_next()
+            return
+        r, d = self.row(), self.d
+        a, b = max(int(r.start), self.span[0] + 1), min(int(r.end), self.span[1] - 1)
+        t = d.t(a - 1)
+        labels = sorted({int(d.names[t, k]) for k in Q.event_tracks(r) if d.names[t, k] >= 0})
+        if not labels or a > b:
+            self.statusBar().showMessage("no named fish at the start of this event: cannot guide it", 5000)
+            return
+        self.snapshot()
+        # earlier drops of the guided fish inside the range would be overridden anyway: cleared, so what is
+        # shown is the guide alone (Ctrl+Z brings them back)
+        for k in sorted({Q.guide_track(d.names, d.first, f, lab) for f in range(a - 1, b + 2) for lab in labels}
+                        - {None}):
+            fp = self.plan["fish"].get(str(k))
+            if fp is None:
+                continue
+            Q.keep_frames(fp, a, b)
+            if not fp.get("drop"):
+                self.plan["fish"].pop(str(k))
+        self.plan["guide"] = {"a": a, "b": b, "labels": labels, "keys": {}}
+        self.names_app, self.discard = False, False
+        self.guide_label, self.guide_last = labels[0], None
+        self.guide_play_from(a - 1 - int(GUIDE_LEAD_S * d.fps))
+
+    def guide_next(self):
+        """G with a guide: on a key frame missing clicks, say which; else continue the guided playback (from the
+        start when outside the stretch)."""
+        g, f = self.plan["guide"], int(self.pos)
+        if g["a"] <= f <= g["b"] and self.guide_missing(f) and any(
+                abs(x - f) <= self.guide_tol() for x in self.guide_suggested()):
+            self.guide_arrive(f)
+            return
+        start = f if g["a"] - 1 - int(GUIDE_LEAD_S * self.d.fps) <= f <= g["b"] else g["a"] - 1 - int(
+            GUIDE_LEAD_S * self.d.fps)
+        self.guide_play_from(start)
+
+    def clear_guide(self):
+        if not self.plan.get("guide"):
+            self.statusBar().showMessage("no guide on this event (G starts one)", 3000)
+            return
+        self.snapshot()
+        self.plan.pop("guide")
+        self.guide_stop_play()
+        self.statusBar().showMessage("guide dropped (Ctrl+Z brings it back)", 4000)
+        self.changed()
+
+    def guide_bound(self, end: bool):
+        """[ / ] with a guide: its first / last frame here (keys outside go)."""
+        g, f = self.plan["guide"], int(self.pos)
+        lo, hi = self.span[0] + 1, self.span[1] - 1
+        if not lo <= f <= hi:
+            self.statusBar().showMessage("the guide must keep one tracked frame on each side inside the clip", 4000)
+            return
+        if (end and f < g["a"]) or (not end and f > g["b"]):
+            self.statusBar().showMessage("the guide's start must stay before its end", 4000)
+            return
+        self.snapshot()
+        g["b" if end else "a"] = f
+        for lab in list(g["keys"]):
+            g["keys"][lab] = {x: k for x, k in g["keys"][lab].items() if g["a"] <= int(x) <= g["b"]}
+        self.statusBar().showMessage(f"guide {g['a']}-{g['b']} (the tracked frames {g['a'] - 1} and {g['b'] + 1} "
+                                     "are its ends: check the names there); G plays it", 6000)
+        self.changed()
+
+    def guide_place(self, x0: float, y0: float, x1: float, y1: float):
+        """A key of the chosen name on this frame: body at (x0, y0) of the top camera, head toward (x1, y1). A
+        key of that name close to this frame (within the tolerance) is replaced. When every name has its key
+        here, guided playback goes on by itself."""
+        g, f = self.plan["guide"], int(self.pos)
+        if not g["a"] <= f <= g["b"]:
+            self.statusBar().showMessage(f"keys go inside the guide ({g['a']}-{g['b']}); [ / ] move it", 4000)
+            return
+        lab = self.guide_label if self.guide_label in g["labels"] else g["labels"][0]
+        top = self.to_source(0, x0, y0)
+        head = self.to_source(0, x1, y1) if np.hypot(x1 - x0, y1 - y0) > 8 else None
+        self.snapshot()
+        mine = g["keys"].setdefault(str(lab), {})
+        old = None
+        while (near := Q.guide_key_near(g, lab, f, self.guide_tol())) is not None:
+            old = mine.pop(str(near))
+        mine[str(f)] = {"top": [float(top[0]), float(top[1])],
+                        "head": None if head is None else [float(head[0]), float(head[1])],
+                        "side": old.get("side") if old else None}       # a depth set in a side camera stays
+        self.guide_last = (f, lab)
+        missing = self.guide_missing(f)
+        if missing:
+            order = g["labels"][g["labels"].index(lab) + 1:] + g["labels"][:g["labels"].index(lab) + 1]
+            self.guide_label = next(x for x in order if x in missing)
+            self.statusBar().showMessage(f"{C.LABELS[lab]} placed; now {C.LABELS[self.guide_label]}", 4000)
+            self.changed()
+        elif self.guide_play:
+            self.playing, self.last_tick = True, time.time()
+            self.changed()
+        else:
+            self.statusBar().showMessage(f"{C.LABELS[lab]} placed on {f}; G plays on", 4000)
+            self.changed()
+
+    def guide_side(self, v: int, x: float, y: float):
+        """A click in a side camera: the depth of a key on this frame (the one just placed, else the nearest)."""
+        g, f, d = self.plan["guide"], int(self.pos), self.d
+        keyed = [lab for lab in g["labels"] if str(f) in g["keys"].get(str(lab), {})]
+        if not keyed:
+            self.statusBar().showMessage("click the fish in the TOP camera first; a side click then sets its depth", 5000)
+            return
+        uv = self.to_source(v, x, y)
+        if self.guide_last and self.guide_last[0] == f and self.guide_last[1] in keyed:
+            lab = self.guide_last[1]
+        else:
+            def dist(lab):
+                k = Q.guide_track(d.names, d.first, f, lab)
+                if k is None:
+                    return np.inf
+                pt = project(d.cam[v], self.at(f, k)[0][d.pect])[0]
+                return float(np.hypot(pt[0] - uv[0], pt[1] - uv[1])) if np.isfinite(pt).all() else np.inf
+            lab = min(keyed, key=dist)
+        self.snapshot()
+        g["keys"][str(lab)][str(f)]["side"] = [int(v), float(uv[0]), float(uv[1])]
+        self.statusBar().showMessage(f"depth of {C.LABELS[lab]} on {f} from {VIEWS[v]}", 4000)
+        self.changed()
+
+    def guide_remove(self, x: float, y: float):
+        """Right-click in the top camera: remove the key nearest the click on this frame."""
+        g, f = self.plan["guide"], int(self.pos)
+        x0, y0, z, ox, oy, s = self.view_tf[0]
+        best, best_d = None, PICK_PX
+        for lab in g["labels"]:
+            key = g["keys"].get(str(lab), {}).get(str(f))
+            if key:
+                sx, sy = (key["top"][0] * s - x0) * z + ox, (key["top"][1] * s - y0) * z + oy
+                dist = float(np.hypot(sx - x, sy - y))
+                if dist < best_d:
+                    best, best_d = lab, dist
+        if best is None:
+            self.statusBar().showMessage("right-click on a key (a circle) to remove it", 3000)
+            return
+        self.snapshot()
+        g["keys"][str(best)].pop(str(f))
+        self.guide_label = best
+        self.statusBar().showMessage(f"key of {C.LABELS[best]} on {f} removed; click it again", 4000)
+        self.changed()
+
+    def guide_drop_frame(self):
+        """X with a guide: remove every key on this frame."""
+        g, f = self.plan["guide"], int(self.pos)
+        if not any(str(f) in g["keys"].get(str(lab), {}) for lab in g["labels"]):
+            self.statusBar().showMessage("no key on this frame", 3000)
+            return
+        self.snapshot()
+        for lab in g["labels"]:
+            g["keys"].get(str(lab), {}).pop(str(f), None)
+        self.guide_label = g["labels"][0]
+        self.changed()
+
+    def guide_pect(self, f: int, lab: int):
+        """The pectoral of the name on frame ``f`` as shown (after the plan), else None."""
+        k = Q.guide_track(self.d.names, self.d.first, f, lab)
+        if k is None:
+            return None
+        x = self.at(f, k)[0][self.d.pect]
+        return x if np.isfinite(x).all() else None
+
+    def guide_hints(self) -> list[str]:
+        """Warnings: the first / last keys fit the names at the start / end better exchanged."""
+        g = self.plan["guide"]
+        out = []
+        for where, end_f, pick in (("start", g["a"] - 1, min), ("end", g["b"] + 1, max)):
+            ends, near = {}, {}
+            for lab in g["labels"]:
+                keys = [int(x) for x in g["keys"].get(str(lab), {})]
+                e, n = self.guide_pect(end_f, lab), self.guide_pect(pick(keys), lab) if keys else None
+                if e is not None and n is not None:
+                    ends[lab], near[lab] = e, n
+            hint = Q.guide_swap_hint(near, ends)
+            if hint:
+                pairs = ", ".join(f"{C.LABELS[x]} near {C.LABELS[y]}" for x, y in hint)
+                out.append(f"your {'first' if where == 'start' else 'last'} clicks fit the names at the {where} "
+                           f"better exchanged ({pairs}): a wrong click (re-click it), or wrong names at the {where}")
+        return out
+
+    def guide_depth_text(self) -> str:
+        g, d = self.plan["guide"], self.d
+        count: dict = {}
+        for lab in g["labels"]:
+            ends = [(f, self.at(f, k)[0]) for f in (g["a"] - 1, g["b"] + 1)
+                    if (k := Q.guide_track(d.names, d.first, f, lab)) is not None]
+            for f, (_s, how) in Q.guide_key_depths(g, lab, ends, d.cam, d.det, d.first, d.pect).items():
+                if g["a"] <= f <= g["b"]:
+                    count[how] = count.get(how, 0) + 1
+        return ", ".join(f"{n} {how}" for how, n in sorted(count.items())) or "no keys yet"
+
+    def guide_hidden(self, f: int, k: int) -> bool:
+        """While the guided playback runs, a name is not drawn after its last key (its course there is only a
+        guess): you follow the fish yourself."""
+        g = self.plan.get("guide")
+        if not g or not self.guide_play or not g["a"] <= f <= g["b"]:
+            return False
+        lab = int(self.d.names[self.d.t(f), k])
+        keys = [int(x) for x in g["keys"].get(str(lab), {})]
+        return lab in g["labels"] and (not keys or f > max(keys))
+
+    def guide_text(self) -> str:
+        g = self.plan.get("guide")
+        if not g:
+            return ""
+        counts = ", ".join(f"{C.LABELS[lab]} {len(g['keys'].get(str(lab), {}))}" for lab in g["labels"])
+        sug = self.guide_suggested()
+        done = sum(1 for x in sug if not self.guide_missing(x))
+        hints = self.guide_hints() if done == len(sug) else []
+        return (f"<span style='color:#0a6b8a'><b>GUIDE {g['a']}-{g['b']}</b> (names {', '.join(C.LABELS[x] for x in g['labels'])}"
+                f" as on frames {g['a'] - 1} / {g['b'] + 1}): keys {counts}; key frames done {done}/{len(sug)}; "
+                f"next click: <b>{C.LABELS[self.guide_label]}</b>; depth of keys: {self.guide_depth_text()}.</span>"
+                + "".join(f"<br><span style='color:#c00'><b>CHECK</b>: {h}</span>" for h in hints) + "<br>")
 
     # ---- nodes placed by hand
     def clicks_of(self, rows: pd.DataFrame, frame: int, k: int) -> dict:
@@ -1018,6 +1346,12 @@ class Main(QtWidgets.QMainWindow):
     def view_click(self, v: int, x: float, y: float, right: bool):
         if v not in self.view_tf:
             return
+        if self.guide_on():                                     # top: keys (left: on release, view_drag)
+            if v == 0 and right:
+                self.guide_remove(x, y)
+            elif v != 0 and not right:
+                self.guide_side(v, x, y)
+            return
         if not self.edit:
             if not right:
                 self.pick_fish(v, x, y)
@@ -1057,7 +1391,18 @@ class Main(QtWidgets.QMainWindow):
                 for q in self.edit["clicks"].get(v, [])]
 
     def view_drag(self, v: int, x: float, y: float, phase: int):
-        """Left drag on a point while placing nodes: move it; the 3D follows at once."""
+        """Left drag on a point while placing nodes: move it; the 3D follows at once. Guide: a left press and
+        release in the top camera places a key (body at the press, head toward the release)."""
+        if self.guide_on() and v == 0 and v in self.view_tf:
+            if phase == 0:
+                self.guide_press = self.guide_cur = (x, y)
+            elif phase == 1 and self.guide_press is not None:
+                self.guide_cur = (x, y)
+                self.render()
+            elif phase == 2 and self.guide_press is not None:
+                (x0, y0), self.guide_press, self.guide_cur = self.guide_press, None, None
+                self.guide_place(x0, y0, x, y)
+            return
         if not self.edit or v not in self.view_tf:
             return
         if phase == 0:
@@ -1149,7 +1494,15 @@ class Main(QtWidgets.QMainWindow):
         self.statusBar().showMessage(msg, 3000)
         self.render()
 
+    def fit_layout(self):
+        """The top camera twice as wide while a guide is on (its clicks need room)."""
+        big = 2 if self.plan.get("guide") else 1
+        if self.cam_grid.stretch(0) != big:
+            self.cam_grid.setStretch(0, big)
+            self.crops = {}
+
     def changed(self):
+        self.fit_layout()
         self.update_preview()
         self.style_buttons()
         self.update_info()
@@ -1200,7 +1553,7 @@ class Main(QtWidgets.QMainWindow):
         methods = {r[2] for r in runs if r}
         on = {"appearance": self.names_app, "bridge": "interp" in methods, "from2d": bool(methods & set(REBUILT)),
               "discard": self.discard,
-              "keep": not self.discard and not any(self.plan["fish"].get(str(k), {}).get("drop")
+              "keep": not self.discard and not self.plan.get("guide") and not any(self.plan["fish"].get(str(k), {}).get("drop")
                                                    or any(kk == k for _f, kk in self.manual) for k in self.tracks)}
         for dec, btn in self.buttons.items():
             btn.setStyleSheet(("font-weight:bold; background:#f3c6ef;" if dec == "appearance" else
@@ -1243,6 +1596,9 @@ class Main(QtWidgets.QMainWindow):
                              f" dropped " + "; ".join(parts))
         if self.pending is not None:
             lines.append(f"<b>[ at {self.pending}</b> - press ] at the last wrong frame")
+        if self.plan.get("guide"):
+            g = self.plan["guide"]
+            lines.append(f"guided {g['a']}-{g['b']}: " + ", ".join(C.LABELS[x] for x in g["labels"]))
         state = "<br>".join(lines) if lines else "nothing changed: your 3D as tracked"
         self.info.setText(
             f"<b>{r.event_id}</b> {r.kind} - frames {r.start}-{r.end} ({r.start / d.fps:.2f}-{r.end / d.fps:.2f} s) - "
@@ -1251,8 +1607,11 @@ class Main(QtWidgets.QMainWindow):
             f"<b>STEPS</b>: choose a fish &rarr; <b>[</b> first wrong frame, <b>]</b> last wrong frame (or <b>D</b> one "
             f"frame) &rarr; <b>E</b> on a few of them (mouse on the wrong camera) &rarr; they are rebuilt from SLEAP 2D "
             f"(<b>5</b>, default) or <b>2</b> interpolated &rarr; <b>Enter</b>. &nbsp; Ctrl+Z undo, 3 restore the fish, "
-            f"orange in its lane: 3D off the top 2D<br><b>now</b> (saved with Enter): {state}<br>"
-            f"names <b>{'APPEARANCE' if self.names_app else 'ID-pass'}</b>"
+            f"orange in its lane: 3D off the top 2D<br><b>TOO TANGLED</b>: <b>G</b> - it plays slowly and stops at a "
+            f"few frames: click F, M1, M2's bodies in the top camera (drag toward the head) - IDs right, 3D roughly<br>"
+            f"<b>now</b> (saved with Enter): {state}<br>"
+            + self.guide_text()
+            + f"names <b>{'APPEARANCE' if self.names_app else 'ID-pass'}</b>"
             f"{' &nbsp; <b>DISCARD</b> ' + ', '.join(map(self.fish_label, self.tracks)) if self.discard else ''}"
             f" &nbsp; top anchor {'on' if self.plan.get('top_anchor', True) else 'off'} (Shift+5) &nbsp; partner fix "
             f"{'on' if self.plan.get('partner', True) else 'off'} (P)<br>"
@@ -1439,7 +1798,14 @@ class Main(QtWidgets.QMainWindow):
         dt, self.last_tick = now - self.last_tick, now
         if not self.playing or self.edit:
             return
-        self.pos += self.speed * self.d.fps * min(dt, 0.2)
+        new = self.pos + self.speed * self.d.fps * min(dt, 0.2)
+        if self.guide_play and self.plan.get("guide"):
+            stop = self.guide_stop_after(int(self.pos))
+            if stop is not None and new >= stop:
+                self.pos = float(stop)
+                self.guide_arrive(stop)
+                return
+        self.pos = new
         if self.pos > self.span[1]:
             self.pos = float(self.span[0])
         self.render()
@@ -1469,6 +1835,10 @@ class Main(QtWidgets.QMainWindow):
         d = self.d
         a, b = d.t(self.span[0]), d.t(self.span[1])
         shown = sorted(set(self.tracks) | set(Q.event_tracks(self.row())))
+        g = self.plan.get("guide")
+        if g:                                                   # the guide: where its fish are, around it
+            a, b = d.t(g["a"] - 1 - int(GUIDE_LEAD_S * d.fps)), d.t(g["b"] + 1)
+            shown = [0, 1, 2]
         pts = (d.proj[a:b + 1][:, shown, v] * d.scale[v]).reshape(-1, 2)
         H, W = shape
         box = fit_box(pts, aspect, W, H, CROP_PAD, CROP_MIN)
@@ -1538,6 +1908,8 @@ class Main(QtWidgets.QMainWindow):
                 self.pick_pts[v][k] = ((pts[np.isfinite(pts).all(axis=1)] * s - [x0, y0]) * z + [ox, oy])
             i_clip = k_frame - self.span[0]
             for k in (self.shown_tracks() if self.overlay else []):
+                if self.guide_hidden(k_frame, k):
+                    continue
                 name, alt_name = self.shown_name(r, k_frame, k, inside)
                 col = LABEL_COLORS.get(name, GREY)
                 if self.edit and self.edit["frame"] == k_frame and self.edit["track"] == k:
@@ -1620,8 +1992,9 @@ class Main(QtWidgets.QMainWindow):
                     msg = "detections: drag a wrong one, right-click removes it" if pts else "not used"
                 cv2.putText(out, msg, (8, out.shape[0] - int(12 * m)), cv2.FONT_HERSHEY_SIMPLEX, 0.6 * m,
                             (60, 60, 255), th, cv2.LINE_AA)
+            guide_lines = self.draw_guide(out, v, k_frame, (x0, y0, z, s), m, th) if self.plan.get("guide") else []
             # what happens to the chosen fish on this frame (border in the fish's colour)
-            lines = []
+            lines = list(guide_lines)
             for k in self.tracks:
                 col_k = LABEL_COLORS.get(d.name(t, k), GREY)
                 run = self.run_at(k, k_frame)
@@ -1661,6 +2034,67 @@ class Main(QtWidgets.QMainWindow):
                                  f"F follow {'ON' if self.follow else 'off'} | wheel zoom, right-drag pan, Z reset | "
                                  f"+/- line x{self.line_scale:g}")
 
+    def draw_guide(self, out: np.ndarray, v: int, f: int, tf, m: float, th: int) -> list:
+        """The guide's keys on this frame (top: body circle, head arrow; sides: depth clicks), the drag being
+        made, and what to click next. Returns text lines for the camera."""
+        g = self.plan["guide"]
+        x0, y0, z, s = tf
+
+        def sc(q):
+            return int((q[0] * s - x0) * z), int((q[1] * s - y0) * z)
+        for lab in g["labels"]:
+            key = g["keys"].get(str(lab), {}).get(str(f))
+            if not key:
+                continue
+            col = LABEL_COLORS.get(C.LABELS[lab], GREY)
+            if v == 0:
+                c = sc(key["top"])
+                cv2.circle(out, c, int(11 * m), (255, 255, 255), th + 2, cv2.LINE_AA)
+                cv2.circle(out, c, int(11 * m), col, th, cv2.LINE_AA)
+                if key.get("head"):
+                    cv2.arrowedLine(out, c, sc(key["head"]), col, th, cv2.LINE_AA, tipLength=0.3)
+            elif key.get("side") and int(key["side"][0]) == v:
+                c = sc(key["side"][1:])
+                cv2.drawMarker(out, c, col, cv2.MARKER_DIAMOND, int(16 * m), th, cv2.LINE_AA)
+        if v == 0 and self.guide_press is not None and self.guide_cur is not None:
+            _x0, _y0, _z, ox, oy, _s = self.view_tf[0]
+            p0 = (int(self.guide_press[0] - ox), int(self.guide_press[1] - oy))
+            p1 = (int(self.guide_cur[0] - ox), int(self.guide_cur[1] - oy))
+            col = LABEL_COLORS.get(C.LABELS[self.guide_label], GREY)
+            cv2.circle(out, p0, int(11 * m), col, th, cv2.LINE_AA)
+            if np.hypot(p1[0] - p0[0], p1[1] - p0[1]) > 8:
+                cv2.arrowedLine(out, p0, p1, col, th, cv2.LINE_AA, tipLength=0.3)
+        if v != 0:
+            return []
+        d = self.d
+        trail = int(TRAIL_S * d.fps)                            # each name's course over the last 0.5 s
+        for lab in g["labels"]:
+            pts = []
+            for ff in range(max(self.span[0], g["a"] - 1, f - trail), f + 1):
+                k = Q.guide_track(d.names, d.first, ff, lab)
+                if k is None or self.guide_hidden(ff, k):
+                    continue
+                x = self.at(ff, k)[0][d.pect]
+                if np.isfinite(x).all():
+                    pts.append(sc(project(d.cam[0], x)[0]))
+            if len(pts) > 1:
+                cv2.polylines(out, [np.asarray(pts, np.int32)], False, LABEL_COLORS.get(C.LABELS[lab], GREY),
+                              max(1, th - 1), cv2.LINE_AA)
+        col = LABEL_COLORS.get(C.LABELS[self.guide_label], GREY)
+        if g["a"] <= f <= g["b"]:
+            missing = self.guide_missing(f)
+            if self.playing:
+                text = "GUIDE: follow the fish with your eyes"
+            elif missing:
+                text = f"GUIDE: click {C.LABELS[self.guide_label]}'s body (drag to head)"
+            else:
+                text = "GUIDE: all keyed here (G plays on)"
+        elif f == g["a"] - 1 or f == g["b"] + 1:
+            text, col = "GUIDE END: tracked frame - are the NAMES right?", (0, 230, 255)
+        else:
+            text, col = f"GUIDE {g['a']}-{g['b']} (outside)", (200, 200, 200)
+        return [(text, col)]
+
     def hand_nodes(self, frame: int, k: int) -> np.ndarray | None:
         """Nodes placed by hand for track ``k`` on ``frame``: the edit in progress, else a finished one."""
         if self.edit and self.edit["frame"] == frame and self.edit["track"] == k:
@@ -1678,6 +2112,8 @@ class Main(QtWidgets.QMainWindow):
         trail = np.arange(max(0, t - int(TRAIL_S * d.fps)), t + 1, 3)
         fish = []
         for k in self.shown_tracks():
+            if self.guide_hidden(d.first + t, k):
+                continue
             name = self.shown_name(r, d.first + t, k, inside)[0]
             ring = k in self.tracks and (r.group == "geometry" or len(self.tracks) < 3)
             editing = self.edit is not None and self.edit["frame"] == d.first + t and self.edit["track"] == k
@@ -1714,6 +2150,9 @@ class Main(QtWidgets.QMainWindow):
         elif key == QtCore.Qt.Key_Space:
             self.playing = not self.playing
             self.last_tick = time.time()
+            if self.playing and self.plan.get("guide") and self.guide_stop_after(int(self.pos)) is not None \
+                    and self.guide_stop_after(int(self.pos)) <= self.plan["guide"]["b"]:
+                self.guide_play_from(int(self.pos))            # keys still missing: keep stopping at them
         elif key == QtCore.Qt.Key_R:
             self.pos, self.playing = float(self.span[0]), True
         elif key == QtCore.Qt.Key_Left:
@@ -1734,9 +2173,16 @@ class Main(QtWidgets.QMainWindow):
             self.press(Q.DECISIONS[key - QtCore.Qt.Key_1])
         elif key in (QtCore.Qt.Key_D, QtCore.Qt.Key_A):
             self.toggle_drop_frame()
+        elif key == QtCore.Qt.Key_G:
+            if shift:
+                self.clear_guide()
+            else:
+                self.start_guide()
         elif key == QtCore.Qt.Key_E:
             if self.edit:
                 self.finish_edit()
+            elif self.plan.get("guide"):
+                self.statusBar().showMessage("E is off while the event is guided (Shift+G drops the guide)", 4000)
             else:
                 self.start_edit(from_2d=shift)
         elif key == QtCore.Qt.Key_Escape and self.edit:
@@ -1745,7 +2191,12 @@ class Main(QtWidgets.QMainWindow):
                 self.undo_stack.pop()                            # the snapshot taken when the edit began
             self.changed()
         elif key == QtCore.Qt.Key_X:
-            self.drop_manual()
+            if self.plan.get("guide"):
+                self.guide_drop_frame()
+            else:
+                self.drop_manual()
+        elif key in (QtCore.Qt.Key_BracketLeft, QtCore.Qt.Key_BracketRight) and self.plan.get("guide"):
+            self.guide_bound(end=key == QtCore.Qt.Key_BracketRight)
         elif key == QtCore.Qt.Key_BracketLeft:
             self.mark_start()
         elif key == QtCore.Qt.Key_BracketRight:
@@ -1776,6 +2227,14 @@ class Main(QtWidgets.QMainWindow):
                 self.join_split()
             else:
                 self.split_here()
+        elif QtCore.Qt.Key_7 <= key <= QtCore.Qt.Key_9 and self.plan.get("guide"):
+            lab = key - QtCore.Qt.Key_7
+            if lab in self.plan["guide"]["labels"]:
+                self.guide_label = lab
+                self.statusBar().showMessage(f"next click in the top camera: {C.LABELS[lab]}", 3000)
+                self.changed()
+            else:
+                self.statusBar().showMessage(f"{C.LABELS[lab]} is not guided in this event", 3000)
         elif QtCore.Qt.Key_7 <= key <= QtCore.Qt.Key_9:
             self.toggle_track(key - QtCore.Qt.Key_7)
         else:
