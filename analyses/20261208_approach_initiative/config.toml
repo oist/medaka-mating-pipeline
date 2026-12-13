@@ -1,0 +1,43 @@
+# Who drives female-male approaches, and how does the female respond to courtship?
+#
+# Registered 2026-12-08 before any number of this configuration existed.
+# Inputs are the recordings, packages, BORIS files and SHA-256 pins of
+# analyses/20261124_mate_choice_replication (its config.toml and inputs.lock.json);
+# nothing is re-pinned here. The preferred male of each recording is read from that
+# analysis's r4 output (per_recording.csv), pinned below by hash.
+# Machine-specific roots go on the command line (--review-root, --boris-root,
+# --association-csv, --out).
+
+run_id = "approach_20261208_r2"   # r2: adds speeds.csv (median swimming speeds); nothing else changed
+source_config = "../20261124_mate_choice_replication/config.toml"
+association_csv_sha256 = "9d6b70391f10f8d60f0081828cc591a1ff641c4bebd49d05f0ad189c1cd7816b"  # mate_choice_20261127_r4
+
+fps = 166.0
+analysis_start_s = 60.0          # same coverage start as mate_choice r4
+node = "pectoral"                # the body point of the association metric
+threshold_mm = 30.0              # "close" = female-male pectoral distance below this
+
+# Close bouts: runs of close frames. An apart stretch shorter than merge_gap_s (and fully
+# usable) does not end a bout, so jitter around 30 mm does not make extra events.
+merge_gap_s = 0.5
+
+# Who moved: per-frame displacement of each fish along the line joining them, summed over
+# a window centred on the 30-mm crossing (crossing frame +- window_half_s).
+window_half_s = 0.5
+sensitivity_window_half_s = [0.25, 1.0]
+
+# Swimming speed of each fish (context for "who led"): displacement over speed_step_s steps,
+# usable frames after the analysis start.
+speed_step_s = 0.1
+
+# Female response to courtship: a BORIS male->female courtship bout is followed from its
+# start to its end + response_post_s.
+response_post_s = 1.0
+response_min_valid_frac = 0.8    # below this share of usable frames the bout is unscorable
+courtship_behaviours = ["courtship", "quick circle", "incomplete qc"]   # K/E/O and P ethograms
+wrap_behaviour = "wrap"
+
+# Recordings analysed: every recording of the source config with a finished, pinned
+# ID-pass. H_1 and N_1 have no ID-pass yet. G_1 has no BORIS behaviour, so it enters the
+# approach analysis only.
+trials = ["K_1", "P_1", "E_1", "O_1", "G_1"]
